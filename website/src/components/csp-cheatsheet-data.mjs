@@ -46,10 +46,10 @@ const INSTALL = [
     ],
   },
   {
-    chips: [{ kind: 'agent', text: '/csp:connect https://github.com/craftsharingprotocol/csp-demo-store as source+destination' }],
+    chips: [{ kind: 'agent', text: '/csp:connect https://github.com/craftsharingprotocol/csp-demo-store as source' }],
     note: [
       [{ t: 'Registers the GitHub backend, then adds the store as an untrusted source' }],
-      [{ t: 'and a publishing destination. Add as many stores as you like.' }],
+      [{ t: 'to read crafts from. Add as many stores as you like.' }],
     ],
   },
   {
