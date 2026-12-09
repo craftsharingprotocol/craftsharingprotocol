@@ -57,6 +57,7 @@ const config = {
 
   ],
   themeConfig: {
+    image: 'media/csp-social-card.png',
     docs: {
       sidebar: {
         hideable: true,
