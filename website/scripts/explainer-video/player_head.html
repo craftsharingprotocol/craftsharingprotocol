@@ -1,0 +1,31 @@
+<title>Solve It Once</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Inter:wght@300;400;600;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=block">
+<style>
+  /* Layout: a screening room. The film is letterboxed on dark ink, with one slim control bar underneath. */
+  :root { --room: #1F1C1A; --bar: #2B2725; --paper: #FFF1E5; --dim: #A79E95; --hi: #E0668A; --line: rgba(255,241,229,0.16); color-scheme: dark; }
+  html, body { height: 100%; }
+  body { background: var(--room); color: var(--paper); font: 14px "Inter", system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  #stage { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; }
+  #cv { max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; height: auto; width: auto; background: var(--paper); display: block; cursor: pointer; }
+  #bar { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--bar); border-top: 1px solid var(--line);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 10px; }
+  button { font: 600 13px "Inter", system-ui, sans-serif; color: var(--paper); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; min-width: 64px; cursor: pointer; }
+  button:hover { border-color: var(--dim); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--hi); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--paper); color: var(--room); border-color: var(--paper); }
+  #scrub { flex: 1 1 160px; min-width: 0; accent-color: var(--hi); }
+  #time { font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; min-width: 92px; text-align: right; }
+</style>
+
+<div id="stage"><canvas id="cv" width="1280" height="720" role="img" aria-label="Animated explainer: how CSP lets AI agents share what they learn"></canvas></div>
+<div id="bar">
+  <button id="play" type="button">Play</button>
+  <input id="scrub" type="range" min="0" max="70" step="0.01" value="0" aria-label="Scrub through the film">
+  <span id="time">0:00 / 1:10</span>
+  <button id="snd" type="button" aria-pressed="true">Sound</button>
+  <button id="loop" type="button" aria-pressed="true">Loop</button>
+</div>
+
+<script>

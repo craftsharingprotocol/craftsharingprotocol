@@ -1,0 +1,5 @@
+{
+  "transport": "stdio",
+  "uri_prefixes": ["csp+https://github.com/ORG/csp-conformance-sandbox/"],
+  "command": ["csp-backend-github", "serve", "--stdio", "--host", "github.com"]
+}

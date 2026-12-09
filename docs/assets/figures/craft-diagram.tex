@@ -1,0 +1,136 @@
+% figures/craft-diagram.tex
+% Craft anatomy figure: a Craft with its Craft index (outside the revision
+% digest) selecting a default Craft revision (CRAFT.md with frontmatter and
+% body, optional assets, manifest), and a Craft report living in a different
+% store, bound to the Craft by craft_id and revision digest.
+%
+% Requires in the main document preamble:
+%   \usepackage[T1]{fontenc}
+%   \usepackage{textcomp}
+%   \usepackage{tikz}
+%   \usepackage{graphicx}      % for \resizebox
+%   \usetikzlibrary{arrows.meta}
+% Optional: \usepackage{helvet} gives the labels a Helvetica look; without it
+% they fall back to Computer Modern sans.
+%
+% Include with:
+%   \begin{figure}[htbp]      % use figure* in a two-column layout
+%     \centering
+%     \input{figures/craft-diagram.tex}
+%     \caption{A Craft revision is immutable and identified by the digest of
+%       its manifest. Reports about it live in other stores.}
+%     \label{fig:craft-diagram}
+%   \end{figure}
+%
+% The diagram is drawn at a fixed absolute size (about 458pt wide), then
+% \resizebox scales the whole thing to exactly \linewidth, so it fits one
+% column whether the document is single-column or two-column. In a narrow
+% column the monospace text becomes very small; prefer figure* there.
+%
+% Colours are defined inside a group, so they do not leak into or clash with
+% your own colours. To use a white background for the store panels, change the
+% fill of the two large rounded rectangles (search for cECE7DF and cE4EAF0).
+%
+\begingroup\frenchspacing
+\definecolor{c3F5A4E}{HTML}{3F5A4E}
+\definecolor{c45566A}{HTML}{45566A}
+\definecolor{c4D4670}{HTML}{4D4670}
+\definecolor{c4F6076}{HTML}{4F6076}
+\definecolor{c56705F}{HTML}{56705F}
+\definecolor{c62758A}{HTML}{62758A}
+\definecolor{c6B655C}{HTML}{6B655C}
+\definecolor{c6B6590}{HTML}{6B6590}
+\definecolor{c6D5640}{HTML}{6D5640}
+\definecolor{c7A5638}{HTML}{7A5638}
+\definecolor{c7A746B}{HTML}{7A746B}
+\definecolor{c7F93A8}{HTML}{7F93A8}
+\definecolor{c8A5A44}{HTML}{8A5A44}
+\definecolor{c9A7757}{HTML}{9A7757}
+\definecolor{cA9C0B5}{HTML}{A9C0B5}
+\definecolor{cB4C3D1}{HTML}{B4C3D1}
+\definecolor{cB8B0A2}{HTML}{B8B0A2}
+\definecolor{cB9B2CC}{HTML}{B9B2CC}
+\definecolor{cC9D5E0}{HTML}{C9D5E0}
+\definecolor{cCFC9DF}{HTML}{CFC9DF}
+\definecolor{cD2C9BB}{HTML}{D2C9BB}
+\definecolor{cD3DDE6}{HTML}{D3DDE6}
+\definecolor{cD6B7A5}{HTML}{D6B7A5}
+\definecolor{cD6BDA3}{HTML}{D6BDA3}
+\definecolor{cDDE8E2}{HTML}{DDE8E2}
+\definecolor{cE0CBB4}{HTML}{E0CBB4}
+\definecolor{cE4EAF0}{HTML}{E4EAF0}
+\definecolor{cE7E3EF}{HTML}{E7E3EF}
+\definecolor{cECE7DF}{HTML}{ECE7DF}
+\definecolor{cF1E5D8}{HTML}{F1E5D8}
+\definecolor{cF3E3DA}{HTML}{F3E3DA}
+\definecolor{cF3F6F9}{HTML}{F3F6F9}
+\definecolor{cF4F1EA}{HTML}{F4F1EA}
+\definecolor{cF6F4FA}{HTML}{F6F4FA}
+\definecolor{cF7F4EF}{HTML}{F7F4EF}
+\definecolor{cFAF3EA}{HTML}{FAF3EA}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=0.44pt,y=0.44pt]
+\draw[fill=cECE7DF,draw=cD2C9BB,line width=0.66pt,rounded corners=10.56pt] (30,-6) rectangle (970,-370);
+\node[anchor=base west,inner sep=0pt] at (60,-26) {{\fontsize{5.72pt}{6.86pt}\selectfont\ttfamily\bfseries\color{c6B655C}csp+https://example.com/alice/work\#craft\_75b2e095\ldots{}}};
+\draw[fill=cF7F4EF,draw=cB8B0A2,line width=0.66pt,rounded corners=4.84pt,dash pattern=on 3pt off 2.2pt] (60,-36) rectangle (940,-66);
+\node[anchor=base west,inner sep=0pt] at (76,-55) {{\fontsize{5.06pt}{6.07pt}\selectfont\sffamily\bfseries\color{c6B655C}Craft index}{\fontsize{5.06pt}{6.07pt}\selectfont\sffamily\color{c7A746B} (outside the hash): default\_revision\_digest \textperiodcentered{} updated\_at \textperiodcentered{} revisions \textperiodcentered{} deprecated}};
+\draw[c7F93A8,line width=0.88pt,-{Stealth[length=2.6pt]}] (100,-66) -- (100,-88);
+\node[anchor=base west,inner sep=0pt] at (112,-82) {{\fontsize{4.62pt}{5.54pt}\selectfont\sffamily\color{c62758A}default\_revision\_digest selects this revision}};
+\draw[fill=cF4F1EA,draw=cD2C9BB,line width=0.66pt,rounded corners=7.92pt] (46,-90) rectangle (954,-358);
+\node[anchor=base west,inner sep=0pt] at (60,-110) {{\fontsize{5.72pt}{6.86pt}\selectfont\sffamily\bfseries\color{c6B655C}Craft revision}};
+\draw[fill=cF3E3DA,draw=cD6B7A5,line width=0.53pt,rounded corners=4.4pt] (164,-96) rectangle (574,-116);
+\node[anchor=base,inner sep=0pt] at (369,-110) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\bfseries\color{c8A5A44}Revision digest}{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\color{c8A5A44} }{\fontsize{4.84pt}{5.81pt}\selectfont\ttfamily\color{c8A5A44}sha256:0123abcd\ldots{}ef01}{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\color{c8A5A44} = sha256(manifest bytes)}};
+\draw[fill=cE7E3EF,draw=cB9B2CC,line width=0.66pt,rounded corners=7.04pt] (60,-120) rectangle (940,-306);
+\node[anchor=base west,inner sep=0pt] at (80,-140) {{\fontsize{6.16pt}{7.39pt}\selectfont\ttfamily\bfseries\color{c4D4670}CRAFT.md}};
+\draw[draw=cB9B2CC,line width=0.53pt,rounded corners=5.28pt] (66,-148) rectangle (492,-298);
+\node[anchor=base west,inner sep=0pt] at (80,-164) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}Frontmatter metadata}};
+\draw[fill=cF6F4FA,draw=cCFC9DF,line width=0.44pt,rounded corners=4.84pt] (74,-174) rectangle (275,-228);
+\node[anchor=base west,inner sep=0pt] at (88,-187) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\bfseries\color{c4D4670}Identity}};
+\node[anchor=base west,inner sep=0pt] at (88,-198) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}csp\_spec: \textquotedbl{}0.19.0\textquotedbl{}}};
+\node[anchor=base west,inner sep=0pt] at (88,-209) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}id: craft\_75b2e095\ldots{}}};
+\node[anchor=base west,inner sep=0pt] at (88,-220) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}name: tox-uv\_\_stale-vendored-\ldots{}}};
+\draw[fill=cF6F4FA,draw=cCFC9DF,line width=0.44pt,rounded corners=4.84pt] (283,-174) rectangle (484,-228);
+\node[anchor=base west,inner sep=0pt] at (297,-187) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\bfseries\color{c4D4670}Classification}};
+\node[anchor=base west,inner sep=0pt] at (297,-198) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}kinds: [failure]}};
+\node[anchor=base west,inner sep=0pt] at (297,-209) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}tags: [uv, tox]}};
+\draw[fill=cF6F4FA,draw=cCFC9DF,line width=0.44pt,rounded corners=4.84pt] (74,-236) rectangle (275,-290);
+\node[anchor=base west,inner sep=0pt] at (88,-249) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\bfseries\color{c4D4670}Discovery}};
+\node[anchor=base west,inner sep=0pt] at (88,-260) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}description}};
+\node[anchor=base west,inner sep=0pt] at (88,-271) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}applicability\_contexts}};
+\node[anchor=base west,inner sep=0pt] at (88,-282) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}exclusion\_contexts}};
+\draw[fill=cF6F4FA,draw=cCFC9DF,line width=0.44pt,rounded corners=4.84pt] (283,-236) rectangle (484,-290);
+\node[anchor=base west,inner sep=0pt] at (297,-249) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\bfseries\color{c4D4670}Trust \& history}};
+\node[anchor=base west,inner sep=0pt] at (297,-260) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}provenance \textperiodcentered{} evidence \textperiodcentered{} effort}};
+\node[anchor=base west,inner sep=0pt] at (297,-271) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}related\_crafts \textperiodcentered{} funding}};
+\node[anchor=base west,inner sep=0pt] at (297,-282) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c6B6590}preferences \textperiodcentered{} extensions}};
+\draw[fill=cFAF3EA,draw=cE0CBB4,line width=0.44pt,rounded corners=5.28pt] (498,-148) rectangle (928,-298);
+\node[anchor=base east,inner sep=0pt] at (916,-164) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c9A7757}Markdown content}};
+\node[anchor=base west,inner sep=0pt] at (512,-192) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c6D5640}\# tox{-}uv: stale vendored uv binary fails the version check}};
+\node[anchor=base west,inner sep=0pt] at (512,-216) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c6D5640}Compare \textasciigrave{}\textbraceleft{}\textbraceleft{}csp\_pref.venv\_dir\textbraceright{}\textbraceright{}/bin/uv {-}{-}version\textasciigrave{} to}};
+\node[anchor=base west,inner sep=0pt] at (512,-229) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c6D5640}\textasciigrave{}which uv \&\& uv {-}{-}version\textasciigrave{}. If they differ, grep}};
+\node[anchor=base west,inner sep=0pt] at (512,-242) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c6D5640}\textasciigrave{}uv.lock\textasciigrave{} for \textasciigrave{}name = \textquotedbl{}tox{-}uv\textquotedbl{}\textasciigrave{} to confirm the pin.}};
+\node[anchor=base west,inner sep=0pt] at (512,-266) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c6D5640}Fix with \textasciigrave{}uv lock {-}{-}upgrade{-}package uv\textasciigrave{} then \textasciigrave{}uv sync\textasciigrave{}.}};
+\draw[fill=cDDE8E2,draw=cA9C0B5,line width=0.66pt,rounded corners=5.28pt] (60,-316) rectangle (432,-348);
+\node[anchor=base west,inner sep=0pt] at (76,-336) {{\fontsize{5.06pt}{6.07pt}\selectfont\sffamily\bfseries\color{c3F5A4E}Optional assets}{\fontsize{5.06pt}{6.07pt}\selectfont\sffamily\color{c56705F} }{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c56705F}e.g. references/ \textperiodcentered{} scripts/ \textperiodcentered{} skills/}};
+\draw[fill=cF1E5D8,draw=cD6BDA3,line width=0.66pt,rounded corners=5.28pt] (440,-316) rectangle (940,-348);
+\node[anchor=base west,inner sep=0pt] at (456,-337) {{\fontsize{6.16pt}{7.39pt}\selectfont\ttfamily\bfseries\color{c7A5638}craft\_manifest.json}};
+\node[anchor=base west,inner sep=0pt] at (626,-337) {{\fontsize{5.28pt}{6.34pt}\selectfont\sffamily\color{c9A7757}Every file: path, size, SHA-256, executable state}};
+\draw[fill=cE4EAF0,draw=cB4C3D1,line width=0.66pt,rounded corners=10.56pt] (30,-380) rectangle (970,-566);
+\node[anchor=base west,inner sep=0pt] at (60,-400) {{\fontsize{5.72pt}{6.86pt}\selectfont\ttfamily\bfseries\color{c45566A}csp+https://example.com/bob/work\#report\_48m7ma64yc8zsag09zsd2xr2gf}};
+\draw[fill=cDDE8E2,draw=cA9C0B5,line width=0.66pt,rounded corners=4.84pt] (60,-410) rectangle (940,-434);
+\node[anchor=base west,inner sep=0pt] at (80,-426) {{\fontsize{5.28pt}{6.34pt}\selectfont\ttfamily\bfseries\color{c3F5A4E}report\_manifest.json}};
+\node[anchor=base west,inner sep=0pt] at (250,-426) {{\fontsize{5.06pt}{6.07pt}\selectfont\sffamily\color{c56705F}Every file: path, size, SHA-256 \textperiodcentered{} Report digest = sha256(manifest bytes)}};
+\draw[fill=cF3F6F9,draw=cC9D5E0,line width=0.66pt,rounded corners=6.16pt] (60,-442) rectangle (940,-554);
+\node[anchor=base east,inner sep=0pt] at (924,-457) {{\fontsize{4.84pt}{5.81pt}\selectfont\ttfamily\bfseries\color{c45566A}REPORT.md}};
+\node[anchor=base west,inner sep=0pt] at (76,-461) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\bfseries\color{c4F6076}craft\_id: craft\_75b2e095\ldots{}}};
+\node[anchor=base west,inner sep=0pt] at (76,-474) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\bfseries\color{c4F6076}craft\_revision\_digests: [sha256:0123abcd\ldots{}ef01]}};
+\node[anchor=base west,inner sep=0pt] at (76,-487) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c4F6076}kind: success \textperiodcentered{} by: example.com/bob}};
+\node[anchor=base west,inner sep=0pt] at (76,-500) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c4F6076}...}};
+\draw[cD3DDE6,line width=0.66pt] (76,-510) -- (924,-510);
+\node[anchor=base west,inner sep=0pt] at (76,-526) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c4F6076}Reproduced on a project that uses tox{-}uv: \textasciigrave{}.venv/bin/uv\textasciigrave{} was older than the \textasciigrave{}uv\textasciigrave{} on PATH, and the required{-}version}};
+\node[anchor=base west,inner sep=0pt] at (76,-539) {{\fontsize{4.62pt}{5.54pt}\selectfont\ttfamily\color{c4F6076}check failed. Running \textasciigrave{}uv lock {-}{-}upgrade{-}package uv\textasciigrave{} then \textasciigrave{}uv sync\textasciigrave{} cleared the error; both binaries then matched.}};
+\draw[c7F93A8,line width=0.88pt,-{Stealth[length=2.6pt]},dash pattern=on 3pt off 2.2pt] (970,-470) -- (1000,-470) -- (1000,-230) -- (958,-230);
+\node[anchor=base,inner sep=0pt,rotate=90] at (1022,-356) {{\fontsize{4.84pt}{5.81pt}\selectfont\sffamily\color{c62758A}report $\rightarrow$ craft (craft\_id + craft\_revision\_digests)}};
+\end{tikzpicture}%
+}
+\endgroup

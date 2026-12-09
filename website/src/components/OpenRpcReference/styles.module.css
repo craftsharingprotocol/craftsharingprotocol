@@ -1,0 +1,46 @@
+.reference td code,
+.reference h3 code,
+.reference summary code,
+.reference td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+.table table {
+  display: table;
+  width: 100%;
+  min-width: 640px;
+}
+
+.fields th:nth-child(2) {
+  width: 32%;
+}
+
+.fields th {
+  white-space: nowrap;
+}
+
+.fields td:first-child code,
+.fields td:nth-child(4) code {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.reference td p:last-child {
+  margin-bottom: 0;
+}
+
+.method {
+  margin-bottom: 3rem;
+}
+
+.sharedType {
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+}

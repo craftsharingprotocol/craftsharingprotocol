@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Audience": {
+      "additionalProperties": false,
+      "description": "An audience scope without recipient identities or access guarantees.",
+      "properties": {
+        "scope": {
+          "enum": [
+            "personal",
+            "shared",
+            "organization",
+            "public"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "Audience",
+      "type": "object"
+    },
+    "AuditedFile": {
+      "additionalProperties": false,
+      "description": "Content hash and executable flag observed for a reviewed file.",
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "executable": {
+          "title": "Executable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sha256",
+        "executable"
+      ],
+      "title": "AuditedFile",
+      "type": "object"
+    },
+    "AuditorFinding": {
+      "additionalProperties": false,
+      "description": "One finding reported by an auditor.",
+      "properties": {
+        "file": {
+          "description": "Inspected file the finding concerns, relative to the craft.",
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\u0000]+(?:/[^/\\u0000]+)*$",
+          "title": "File",
+          "type": "string"
+        },
+        "severity": {
+          "description": "A critical finding blocks clearance.",
+          "enum": [
+            "warning",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "description": "Kind of risk, such as a secret or company policy.",
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the auditor found and why it matters.",
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "severity",
+        "category",
+        "description"
+      ],
+      "title": "AuditorFinding",
+      "type": "object"
+    },
+    "AuditorResult": {
+      "additionalProperties": false,
+      "description": "One auditor's completed assessment, attributed by CSP.",
+      "properties": {
+        "auditor": {
+          "description": "Registered id of the auditor.",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+          "title": "Auditor",
+          "type": "string"
+        },
+        "version": {
+          "description": "Registered version when it ran.",
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "cleared": {
+          "description": "Whether this auditor cleared the craft.",
+          "title": "Cleared",
+          "type": "boolean"
+        },
+        "findings": {
+          "description": "What this auditor flagged.",
+          "items": {
+            "$ref": "#/$defs/AuditorFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "message": {
+          "description": "Summary of the assessment or the reason it blocked.",
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "auditor",
+        "version",
+        "cleared",
+        "findings",
+        "message"
+      ],
+      "title": "AuditorResult",
+      "type": "object"
+    },
+    "SharingConditions": {
+      "additionalProperties": false,
+      "description": "The destination facts used to prepare a copy.",
+      "properties": {
+        "store_metadata_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Store Metadata Digest",
+          "type": "string"
+        },
+        "store_audience": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Audience"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "store_metadata_digest"
+      ],
+      "title": "SharingConditions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Local record of one complete pipeline run over a revision.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Audit record format version.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "audited_files": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AuditedFile"
+      },
+      "description": "Every file present during the inspection.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\u0000]+(?:/[^/\\u0000]+)*$"
+      },
+      "title": "Audited Files",
+      "type": "object"
+    },
+    "auditors": {
+      "description": "Each auditor's result, in name order. All must clear the craft.",
+      "items": {
+        "$ref": "#/$defs/AuditorResult"
+      },
+      "minItems": 1,
+      "title": "Auditors",
+      "type": "array"
+    },
+    "destinations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SharingConditions"
+      },
+      "description": "Stores the audited working copy was prepared for, keyed by store URI. The verdict clears publication only to these stores, while their conditions are unchanged.",
+      "title": "Destinations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "audited_files",
+    "auditors",
+    "destinations"
+  ],
+  "title": "PipelineAuditRecord",
+  "type": "object"
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Audience": {
+      "additionalProperties": false,
+      "description": "An audience scope without recipient identities or access guarantees.",
+      "properties": {
+        "scope": {
+          "enum": [
+            "personal",
+            "shared",
+            "organization",
+            "public"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "Audience",
+      "type": "object"
+    },
+    "AuditedFile": {
+      "additionalProperties": false,
+      "description": "Content hash and executable flag observed for a reviewed file.",
+      "properties": {
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "executable": {
+          "title": "Executable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sha256",
+        "executable"
+      ],
+      "title": "AuditedFile",
+      "type": "object"
+    },
+    "SharingConditions": {
+      "additionalProperties": false,
+      "description": "The destination facts used to prepare a copy.",
+      "properties": {
+        "store_metadata_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Store Metadata Digest",
+          "type": "string"
+        },
+        "store_audience": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Audience"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "store_metadata_digest"
+      ],
+      "title": "SharingConditions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Document sent to an auditor on stdin.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Auditor protocol version.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "craft_path": {
+      "description": "Absolute path to the CSP-owned staged craft.",
+      "minLength": 1,
+      "title": "Craft Path",
+      "type": "string"
+    },
+    "revision": {
+      "description": "Digest of the audited revision.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Revision",
+      "type": "string"
+    },
+    "files": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AuditedFile"
+      },
+      "description": "Exact inspected selection, including the manifest.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\u0000]+(?:/[^/\\u0000]+)*$"
+      },
+      "title": "Files",
+      "type": "object"
+    },
+    "destinations": {
+      "additionalProperties": {
+        "$ref": "#/$defs/SharingConditions"
+      },
+      "description": "Stores the craft is being prepared for publication to, keyed by store URI, with the conditions each reported. Empty when the craft is audited for local use.",
+      "title": "Destinations",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "craft_path",
+    "revision",
+    "files",
+    "destinations"
+  ],
+  "title": "AuditorRequest",
+  "type": "object"
+}

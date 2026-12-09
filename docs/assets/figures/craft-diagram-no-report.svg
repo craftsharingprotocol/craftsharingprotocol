@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1000 380" width="1000" height="380" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f93a8"/></marker></defs>
+<rect width="1000" height="380" fill="#f7f4ef"/>
+
+<!-- Craft store -->
+<rect x="30" y="6" width="940" height="364" rx="24" fill="#ece7df" stroke="#d2c9bb" stroke-width="1.5"/>
+<text x="60" y="26" font-size="13" font-weight="700" fill="#6b655c" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">csp+https://example.com/alice/work#craft_75b2e095…</text>
+<rect x="60" y="36" width="880" height="30" rx="11" fill="#f7f4ef" stroke="#b8b0a2" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="76" y="55" font-size="11.5" fill="#7a746b"><tspan font-weight="700" fill="#6b655c">Craft index</tspan> (outside the hash): default_revision_digest · updated_at · revisions · deprecated</text>
+<path d="M100,66 V88" fill="none" stroke="#7f93a8" stroke-width="2" marker-end="url(#arrow3)"/>
+<text x="112" y="82" font-size="10.5" fill="#62758a">default_revision_digest selects this revision</text>
+<rect x="46" y="90" width="908" height="268" rx="18" fill="#f4f1ea" stroke="#d2c9bb" stroke-width="1.5"/>
+<text x="60" y="110" font-size="13" font-weight="700" fill="#6b655c">Craft revision</text>
+<rect x="164" y="96" width="410" height="20" rx="10" fill="#f3e3da" stroke="#d6b7a5" stroke-width="1.2"/>
+<text x="369" y="110" font-size="12" fill="#8a5a44" text-anchor="middle"><tspan font-weight="700">Revision digest</tspan> <tspan font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11">sha256:0123abcd…ef01</tspan> = sha256(manifest bytes)</text>
+
+<rect x="60" y="120" width="880" height="186" rx="16" fill="#e7e3ef" stroke="#b9b2cc" stroke-width="1.5"/>
+<text x="80" y="140" font-size="14" font-weight="700" fill="#4d4670" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">CRAFT.md</text>
+<rect x="66" y="148" width="426" height="150" rx="12" fill="none" stroke="#b9b2cc" stroke-width="1.2"/>
+<text x="80" y="164" font-size="11" fill="#6b6590">Frontmatter metadata</text>
+
+<rect x="74" y="174" width="201" height="54" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="88" y="187" font-size="12" font-weight="700" fill="#4d4670">Identity</text>
+<text x="88" y="198" font-size="11" fill="#6b6590">csp_spec: "0.19.0"</text>
+<text x="88" y="209" font-size="11" fill="#6b6590">id: craft_75b2e095…</text>
+<text x="88" y="220" font-size="11" fill="#6b6590">name: tox-uv__stale-vendored-…</text>
+<rect x="283" y="174" width="201" height="54" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="297" y="187" font-size="12" font-weight="700" fill="#4d4670">Classification</text>
+<text x="297" y="198" font-size="11" fill="#6b6590">kinds: [failure]</text>
+<text x="297" y="209" font-size="11" fill="#6b6590">tags: [uv, tox]</text>
+<rect x="74" y="236" width="201" height="54" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="88" y="249" font-size="12" font-weight="700" fill="#4d4670">Discovery</text>
+<text x="88" y="260" font-size="11" fill="#6b6590">description</text>
+<text x="88" y="271" font-size="11" fill="#6b6590">applicability_contexts</text>
+<text x="88" y="282" font-size="11" fill="#6b6590">exclusion_contexts</text>
+<rect x="283" y="236" width="201" height="54" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="297" y="249" font-size="12" font-weight="700" fill="#4d4670">Trust &amp; history</text>
+<text x="297" y="260" font-size="11" fill="#6b6590">provenance · evidence · effort</text>
+<text x="297" y="271" font-size="11" fill="#6b6590">related_crafts · funding</text>
+<text x="297" y="282" font-size="11" fill="#6b6590">preferences · extensions</text>
+
+<rect x="498" y="148" width="430" height="150" rx="12" fill="#faf3ea" stroke="#e0cbb4"/>
+<text x="916" y="164" font-size="11" fill="#9a7757" text-anchor="end">Markdown content</text>
+<g xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5" fill="#6d5640">
+<text x="512" y="192"># tox-uv: stale vendored uv binary fails the version check</text>
+<text x="512" y="216">Compare `{{csp_pref.venv_dir}}/bin/uv --version` to</text>
+<text x="512" y="229">`which uv &amp;&amp; uv --version`. If they differ, grep</text>
+<text x="512" y="242">`uv.lock` for `name = "tox-uv"` to confirm the pin.</text>
+<text x="512" y="266">Fix with `uv lock --upgrade-package uv` then `uv sync`.</text>
+</g>
+
+<rect x="60" y="316" width="372" height="32" rx="12" fill="#dde8e2" stroke="#a9c0b5" stroke-width="1.5"/>
+<text x="76" y="336" font-size="11.5" fill="#56705f"><tspan font-weight="700" fill="#3f5a4e">Optional assets</tspan> <tspan font-family="ui-monospace, Menlo, Consolas, monospace" font-size="10.5">e.g. references/ · scripts/ · skills/</tspan></text>
+<rect x="440" y="316" width="500" height="32" rx="12" fill="#f1e5d8" stroke="#d6bda3" stroke-width="1.5"/>
+<text x="456" y="337" font-size="14" font-weight="700" fill="#7a5638" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">craft_manifest.json</text>
+<text x="626" y="337" font-size="12" fill="#9a7757">Every file: path, size, SHA-256, executable state</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 0 280 260" role="img" aria-labelledby="title description">
+  <title id="title">Craft Sharing Protocol clear space</title>
+  <desc id="description">The protocol mark has visible width X. The gray band around it is X divided by eight on each side.</desc>
+  <rect width="280" height="260" fill="#fff" x="60"/>
+  <g fill="#3d3d3d" font-family="system-ui, sans-serif" font-size="16">
+  <g>
+    <path fill="#eee" fill-rule="evenodd" d="M85 15.817H275V196.183H85ZM104 34.817H256V177.183H104Z"/>
+    <rect x="85" y="15.817" width="190" height="180.366" fill="none" stroke="#aaa" stroke-dasharray="4 4"/>
+    <g transform="translate(68.771 -9.413) scale(2.324)"><path d="M77.49 55.58L72.33 47.42A8.84 8.84 0 0 1 73.2 36.82A8.84 8.84 0 0 0 62.31 23.21L44.56 33.07A8.84 8.84 0 0 0 50.22 49.53L54.49 48.86A8.84 8.84 0 0 1 60.15 65.32L41.65 75.59A12.94 12.94 0 0 1 24.06 70.55L19.85 62.97A12.94 12.94 0 0 1 24.88 45.38L28.21 43.53" fill="none" stroke-width="6.11" stroke-linecap="round" stroke-linejoin="round" stroke="#3d3d3d"/></g>
+    <path d="M104 177.183V226M256 177.183V226" fill="none" stroke="#bcbcbc"/>
+    <path d="M104 222H256M104 218v8M256 218v8M256 106H275M256 102v8M275 102v8" fill="none" stroke="#666"/>
+    <text x="180" y="243" text-anchor="middle">X</text>
+    <text x="284" y="111">X/8</text>
+  </g>
+
+  </g>
+</svg>

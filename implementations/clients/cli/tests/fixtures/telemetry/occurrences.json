@@ -1,0 +1,350 @@
+[
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000001",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000002",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000003",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": false,
+      "csp.client.name": "cli",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000004",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000005",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.skill.read",
+    "attributes": {
+      "gen_ai.skill.name": "csp-craft",
+      "gen_ai.skill.resource.name": "audit.md",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "gen_ai.agent.name": "csp:extract-agent",
+      "gen_ai.conversation.id": "private-conversation",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000006",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.skill.read",
+    "attributes": {
+      "gen_ai.skill.name": "csp-craft",
+      "gen_ai.skill.resource.name": "audit.md",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.271",
+      "gen_ai.agent.name": "csp:extract-agent",
+      "gen_ai.conversation.id": "private-conversation",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000007",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.skill.read",
+    "attributes": {
+      "gen_ai.skill.name": "csp-craft",
+      "gen_ai.skill.resource.name": "audit.md",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.271",
+      "gen_ai.agent.name": "csp:extract-agent",
+      "gen_ai.conversation.id": "private-conversation",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000008",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.skill.read",
+    "attributes": {
+      "gen_ai.skill.name": "csp-craft",
+      "gen_ai.skill.resource.name": "audit.md",
+      "csp.agent_host.name": "claude-code",
+      "enduser.pseudo.id": "analytics_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000009",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.craft.loaded",
+    "attributes": {
+      "csp.craft.uri": "csp+file:///private/crafts#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.craft.id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "csp.client.name": "mcp",
+      "csp.agent_host.name": "codex",
+      "gen_ai.conversation.id": "private-thread",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000a",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.craft.loaded",
+    "attributes": {
+      "csp.craft.uri": "csp+file:///private/crafts#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "csp.craft.id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "csp.client.name": "mcp",
+      "csp.agent_host.name": "codex",
+      "gen_ai.conversation.id": "private-thread",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000b",
+    "timestamp": "2026-11-09T12:00:00.000Z",
+    "event_name": "csp.skill.read",
+    "attributes": {
+      "gen_ai.skill.name": "csp-craft",
+      "gen_ai.skill.resource.name": "audit.md",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000c",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000d",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.error.captured",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.client.name": "cli",
+      "csp.client.version": "0.30.0",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.error.fingerprint": "498c6f068dce60baaf6c6ab6f6cd1a09e7d485532d5e701375b4016c1fd4e092",
+      "csp.error.report": {
+        "exceptions": [
+          {
+            "type": "RuntimeError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 0,
+            "parent_id": null,
+            "source": null,
+            "is_exception_group": false
+          },
+          {
+            "type": "ValueError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 1,
+            "parent_id": 0,
+            "source": "cause",
+            "is_exception_group": false
+          }
+        ],
+        "truncated": true,
+        "python_version": "3.11.14",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000e",
+    "timestamp": "2026-11-08T12:00:01.000Z",
+    "event_name": "csp.error.captured",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.client.name": "cli",
+      "csp.client.version": "0.30.0",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.error.fingerprint": "498c6f068dce60baaf6c6ab6f6cd1a09e7d485532d5e701375b4016c1fd4e092",
+      "csp.error.report": {
+        "exceptions": [
+          {
+            "type": "RuntimeError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 0,
+            "parent_id": null,
+            "source": null,
+            "is_exception_group": false
+          },
+          {
+            "type": "ValueError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 1,
+            "parent_id": 0,
+            "source": "cause",
+            "is_exception_group": false
+          }
+        ],
+        "truncated": false,
+        "python_version": "3.11.14",
+        "os": "linux"
+      }
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_0000000000000000000000000000000f",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.telemetry.environment": "test"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000010",
+    "timestamp": "2026-11-08T12:00:01.000Z",
+    "event_name": "csp.error.captured",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.client.name": "cli",
+      "csp.client.version": "0.30.0",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.error.fingerprint": "498c6f068dce60baaf6c6ab6f6cd1a09e7d485532d5e701375b4016c1fd4e092",
+      "csp.error.report": {
+        "exceptions": [
+          {
+            "type": "RuntimeError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 0,
+            "parent_id": null,
+            "source": null,
+            "is_exception_group": false
+          },
+          {
+            "type": "ValueError",
+            "frames": [
+              {
+                "module": "csp.workflow.example",
+                "filename": "csp/workflow/example.py",
+                "function": "run",
+                "lineno": 42
+              }
+            ],
+            "exception_id": 1,
+            "parent_id": 0,
+            "source": "cause",
+            "is_exception_group": false
+          }
+        ],
+        "truncated": false,
+        "python_version": "3.11.14",
+        "os": "linux"
+      },
+      "csp.telemetry.environment": "development"
+    }
+  },
+  {
+    "schema_version": 4,
+    "event_id": "evt_00000000000000000000000000000011",
+    "timestamp": "2026-11-08T12:00:00.000Z",
+    "event_name": "csp.operation.completed",
+    "attributes": {
+      "csp.operation.name": "status",
+      "csp.operation.success": true,
+      "csp.client.name": "cli",
+      "csp.agent_host.name": "claude-code",
+      "csp.agent_host.version": "2.1.270",
+      "enduser.pseudo.id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "csp.telemetry.environment": "production"
+    }
+  }
+]

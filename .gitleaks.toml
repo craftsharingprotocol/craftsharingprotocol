@@ -1,0 +1,18 @@
+title = "CSP gitleaks config"
+
+[extend]
+# Use gitleaks built-in rules as the baseline
+useDefault = true
+
+[allowlist]
+description = "Test fixtures, untracked scratch dirs, and vendored/generated dependency dirs (--no-git mode ignores .gitignore, so gitleaks would otherwise walk hundreds of MB of third-party files)"
+paths = [
+    '''harness/fixtures/''',
+    '''notes/''',
+    '''\.venv/''',
+    '''node_modules/''',
+    '''\.tox/''',
+    '''^\.worktrees(/|$)''',
+    '''^\.claude/worktrees(/|$)''',
+    '''^\.harness-results(/|$)''',
+]

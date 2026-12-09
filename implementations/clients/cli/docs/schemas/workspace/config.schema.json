@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "DraftStoreConfig": {
+      "description": "The local draft store's location and writing identity.",
+      "properties": {
+        "store_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Canonical csp+file:// StoreUri of the draft store. The CLI creates the store's parent directory when it is missing. Absent means <workspace>/vault/data/drafts/store.",
+          "title": "Store Uri"
+        },
+        "user_uri": {
+          "anyOf": [
+            {
+              "pattern": "^[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+/[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Identity the CLI writes drafts as, a canonical host/username string such as local/0123456789ab or github.com/alice. csp init workspace saves the identity the user chose, or generates a local one, and drafts cannot be written until it is set. It applies only to the draft store.",
+          "title": "User Uri"
+        }
+      },
+      "title": "DraftStoreConfig",
+      "type": "object"
+    },
+    "FeatureToggle": {
+      "additionalProperties": true,
+      "description": "A default-on CSP feature switch.",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Whether the feature is active, defaulting to on",
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "FeatureToggle",
+      "type": "object"
+    },
+    "PluginConfig": {
+      "additionalProperties": true,
+      "description": "Preferences for the installed CSP plugin.",
+      "properties": {
+        "craft_hint": {
+          "$ref": "#/$defs/FeatureToggle",
+          "description": "The craft_hint prompt injected at SessionStart"
+        },
+        "craft_hint_reminder": {
+          "$ref": "#/$defs/FeatureToggle",
+          "description": "The craft hint reminder the Stop hook sends after each response"
+        },
+        "craft_used_notice": {
+          "$ref": "#/$defs/FeatureToggle",
+          "description": "The line crediting the crafts used in a turn, appended to the response by the Stop hook"
+        }
+      },
+      "title": "PluginConfig",
+      "type": "object"
+    },
+    "TelemetryConfig": {
+      "additionalProperties": true,
+      "description": "Product telemetry consent.",
+      "properties": {
+        "enabled": {
+          "default": true,
+          "description": "Whether the feature is active, defaulting to on",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "notice": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Version of the telemetry notice the user last saw when choosing. Absent means none.",
+          "title": "Notice"
+        }
+      },
+      "title": "TelemetryConfig",
+      "type": "object"
+    }
+  },
+  "description": "Optional CSP configuration stored at ~/.csp/vault/config/config.yml.\n\nHolds only behavior/preference settings. Store registry lives in\n``~/.csp/vault/config/stores.yml``. All fields are optional; absent fields fall back to\nimplementation defaults.",
+  "properties": {
+    "plugin": {
+      "$ref": "#/$defs/PluginConfig",
+      "description": "Settings for the CSP plugin."
+    },
+    "telemetry": {
+      "$ref": "#/$defs/TelemetryConfig",
+      "description": "Daily-batched usage statistics and sanitized CLI error reports"
+    },
+    "user_ids": {
+      "additionalProperties": {
+        "pattern": "^[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+/[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+(?![\\s\\S])",
+        "type": "string"
+      },
+      "description": "Identities as host/username. Host keys configure network discovery. Absolute directory keys set an identity for csp+file stores at or beneath that directory, with the longest match winning.",
+      "title": "User Ids",
+      "type": "object"
+    },
+    "draft_store": {
+      "$ref": "#/$defs/DraftStoreConfig",
+      "description": "The local draft store, which holds crafts created on this machine before they are published."
+    }
+  },
+  "title": "CspConfig",
+  "type": "object"
+}

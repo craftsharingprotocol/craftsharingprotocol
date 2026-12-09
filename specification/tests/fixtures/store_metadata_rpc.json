@@ -1,0 +1,93 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "method": "stores/create",
+    "params": {
+      "store_uri": "csp+https://github.com/example/private-store",
+      "metadata": {
+        "name": "private-store",
+        "description": "Private development store",
+        "guidelines": "Reviewed content only",
+        "tags": [],
+        "curator": {
+          "uri": "github.com/example"
+        }
+      },
+      "audience": {
+        "scope": "personal"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "store": {
+        "uri": "csp+https://github.com/example/private-store",
+        "metadata_digest": "sha256:2abc5826f92b5ab65864c9a104cccdcafe2919f1cc2c35d2e3818d8e62c508b4",
+        "audience": {
+          "scope": "personal"
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "method": "stores/update",
+    "params": {
+      "store_uri": "csp+https://github.com/example/private-store",
+      "metadata": {
+        "name": "private-store",
+        "description": "Updated private development store",
+        "guidelines": "Reviewed content only",
+        "tags": [],
+        "curator": {
+          "uri": "github.com/example"
+        }
+      },
+      "expected_metadata_digest": "sha256:2abc5826f92b5ab65864c9a104cccdcafe2919f1cc2c35d2e3818d8e62c508b4"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 5,
+    "result": {
+      "store": {
+        "metadata_digest": "sha256:fc98fbde0353467fd437bb2c181393037f31d1e1402f43c6ace8cdcf6fbc92fa"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "method": "stores/resolve",
+    "params": {
+      "store_uri": "csp+https://github.com/example/private-store"
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 6,
+    "result": {
+      "store": {
+        "metadata": {
+          "uri": "csp+https://github.com/example/private-store",
+          "name": "private-store",
+          "description": "Updated private development store",
+          "guidelines": "Reviewed content only",
+          "tags": [],
+          "curator": {
+            "uri": "github.com/example"
+          }
+        },
+        "metadata_digest": "sha256:fc98fbde0353467fd437bb2c181393037f31d1e1402f43c6ace8cdcf6fbc92fa",
+        "audience": {
+          "scope": "personal"
+        },
+        "browser_url": "https://github.com/example/private-store"
+      }
+    }
+  }
+]

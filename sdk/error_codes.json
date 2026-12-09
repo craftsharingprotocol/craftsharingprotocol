@@ -1,0 +1,20 @@
+{
+  "operation-errors": {
+    "RemoteError": {"description": "A valid remote error whose numeric code is not recognized by this client.", "action": "contact_operator"},
+    "TransportError": {"description": "Backend process or connection failed.", "action": "retry_later"},
+    "ProtocolError": {"description": "The peer did not provide a recognized protocol response.", "action": "upgrade"},
+    "UpstreamUnknown": {"description": "Upstream lifecycle state could not be verified.", "action": "retry_later"},
+    "UnsupportedRpcVersion": {"description": "The backend RPC binding version is unsupported.", "action": "upgrade"},
+    "MissingRequiredMethod": {"description": "The backend does not advertise required client methods.", "action": "upgrade"}
+  },
+  "model-errors": {
+    "invalid_data": "InvalidDataError",
+    "invalid_document": "InvalidDataError",
+    "missing_file": "IntegrityError",
+    "manifest_digest_mismatch": "IntegrityError",
+    "membership_mismatch": "IntegrityError",
+    "file_mismatch": "IntegrityError",
+    "local_data": "PublicationPolicyError",
+    "audience_mismatch": "PublicationPolicyError"
+  }
+}

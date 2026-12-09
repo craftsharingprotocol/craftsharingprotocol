@@ -1,0 +1,1220 @@
+{
+  "openrpc": "1.4.1",
+  "info": {
+    "title": "CSP Backend RPC Binding",
+    "version": "0.19.0",
+    "description": "CSP backend method signatures, parameter and result schemas, defaults, bounds, and application errors for JSON-RPC 2.0 over stdio."
+  },
+  "servers": [
+    { "name": "stdio", "summary": "A locally spawned backend adapter process", "url": "stdio://" },
+    { "name": "http", "summary": "A backend exposed as an HTTP service", "url": "https://example.invalid/rpc" }
+  ],
+  "methods": [
+    {
+      "name": "rpc.discover",
+      "x-csp-read-only": true,
+      "summary": "Describe this backend's supported methods, including discovery, and its request limits in x-csp-limits.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "openrpcDocument",
+        "schema": { "$ref": "https://raw.githubusercontent.com/open-rpc/spec/v1.4.1/spec/1.4/schema.json" }
+      }
+    },
+    {
+      "name": "auth/whoami",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Return the caller's effective identity for the requested store namespace.",
+      "params": [
+        { "name": "store_uri_prefix", "required": true, "description": "Use a prefix within the backend's registered scope.", "schema": { "$ref": "#/components/schemas/StoreUriPrefix" } }
+      ],
+      "result": {
+        "name": "identityResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "user_uri": { "anyOf": [{ "$ref": "#/components/schemas/UserUri" }, { "type": "null" }] }
+          },
+          "required": ["user_uri"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "stores/resolve",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Return store metadata and audience scope without a full clone.",
+      "params": [
+        { "name": "store_uri", "required": true, "schema": { "$ref": "#/components/schemas/StoreUri" } }
+      ],
+      "result": {
+        "name": "resolveResult",
+        "schema": {
+          "type": "object",
+          "properties": { "store": { "$ref": "#/components/schemas/ResolvedStore" } },
+          "required": ["store"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "stores/search",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Search store metadata or browse StoreUri candidates from the registered backend without subscribing. Absent from rpc.discover when Store search is unsupported.",
+      "params": [
+        { "name": "query", "required": false, "description": "Plain metadata search text with backend-defined matching. Omit to browse without text matching.", "schema": { "$ref": "#/components/schemas/StoreSearchQuery" } },
+        { "name": "limit", "required": false, "description": "Maximum candidate StoreUris to return.", "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 } },
+        { "name": "store_uri_prefix", "required": false, "description": "URI prefix applied before limit after lowercasing the scheme. Location comparison is case_sensitive. Must use the registered scheme and remain within the registered backend. Omit to discover across that backend.", "schema": { "$ref": "#/components/schemas/StoreUriPrefix" } }
+      ],
+      "result": {
+        "name": "searchResult",
+        "description": "Candidate locations, not authorization. Listings may be cached under the stores/search consistency rules in the protocol.",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "hits": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/components/schemas/StoreSearchHit" }, "uniqueItems": true }
+          },
+          "required": ["hits"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "crafts/search",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Search or browse published Crafts with bounded keyword or phrase evidence and explicit coverage.",
+      "params": [
+        { "name": "query", "required": false, "description": "Omit to browse without text matching.", "schema": { "$ref": "#/components/schemas/CraftSearchQuery" } },
+        { "name": "store_uris", "required": false, "description": "Restrict to these stores in the selected backend. Omit to search its searchable stores accessible to the caller.", "schema": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/components/schemas/StoreUri" } } },
+        { "name": "target", "required": false, "description": "Search metadata by default. Select content or all explicitly to search Craft documents and assets.", "schema": { "type": "string", "enum": ["all", "metadata", "content"], "default": "metadata" } },
+        { "name": "filters", "required": false, "schema": { "$ref": "#/components/schemas/CraftSearchFilters" } },
+        { "name": "limit", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 } }
+      ],
+      "result": { "name": "searchResult", "schema": { "$ref": "#/components/schemas/CraftSearchResult" } },
+      "errors": [
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "crafts/list",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "List Crafts in one store by selected revision name, then Craft ID, with metadata for local filtering.",
+      "params": [
+        { "name": "store_uri", "required": true, "schema": { "$ref": "#/components/schemas/StoreUri" } },
+        { "name": "limit", "required": false, "schema": { "type": "integer", "minimum": 1, "maximum": 10000, "default": 1000 } },
+        { "name": "cursor", "required": false, "description": "The next_cursor of the previous page, with the same store_uri. Omit to start at the first Craft.", "schema": { "$ref": "#/components/schemas/ListCursor" } }
+      ],
+      "result": {
+        "name": "listResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "crafts": { "type": "array", "maxItems": 10000, "items": { "$ref": "#/components/schemas/CraftListEntry" } },
+            "next_cursor": { "$ref": "#/components/schemas/ListCursor" }
+          },
+          "required": ["crafts"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "crafts/fetch",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Fetch Craft metadata, its Markdown body, a parsed manifest and current Craft index. Canonical revisions can be independently verified from this response.",
+      "params": [
+        { "name": "craft_uri", "required": true, "schema": { "$ref": "#/components/schemas/CraftUri" } }
+      ],
+      "result": {
+        "name": "fetchResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "craft": {
+              "type": "object",
+              "properties": {
+                "index": { "$ref": "schemas/craft_index.schema.json" },
+                "index_digest": { "$ref": "#/components/schemas/CraftIndexDigest" },
+                "browser_url": { "$ref": "#/components/schemas/BrowserUrl" },
+                "revision": { "$ref": "#/components/schemas/CraftRevision" }
+              },
+              "required": ["revision", "index", "index_digest"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["craft"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" },
+        { "$ref": "#/components/errors/Revoked" }
+      ]
+    },
+    {
+      "name": "crafts/assets/fetch",
+      "x-csp-read-only": true,
+      "paramStructure": "by-name",
+      "summary": "Fetch one asset from a pinned Craft revision.",
+      "params": [
+        { "name": "craft_uri", "required": true, "schema": { "$ref": "#/components/schemas/PinnedCraftUri" } },
+        { "name": "path", "required": true, "description": "Asset path relative to the Craft revision root.", "schema": { "$ref": "#/components/schemas/CraftAssetPath" } },
+        { "name": "accept", "required": false, "description": "Unordered list of acceptable response forms. The backend must return a listed form or report response_form_unavailable.", "schema": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "enum": ["text", "base64", "url"] }, "default": ["text", "base64"] } }
+      ],
+      "result": {
+        "name": "fetchAssetResult",
+        "schema": {
+          "type": "object",
+          "properties": { "asset": { "$ref": "#/components/schemas/FetchedAsset" } },
+          "required": ["asset"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/publish",
+      "paramStructure": "by-name",
+      "summary": "Create a Craft with its first complete revision. Existing Craft IDs must use crafts/update.",
+      "params": [
+        { "name": "craft_uri", "required": true, "schema": { "$ref": "#/components/schemas/UnpinnedCraftUri" } },
+        {
+          "name": "revision",
+          "required": true,
+          "description": "Complete Craft document and optional supporting assets.",
+          "schema": { "$ref": "#/components/schemas/CraftRevisionInput" }
+        },
+        {
+          "name": "expected_revision_digest",
+          "required": false,
+          "description": "Reject publication unless the generated manifest has this digest.",
+          "schema": { "$ref": "#/components/schemas/CraftRevisionDigest" }
+        },
+        {
+          "name": "source_craft_uri",
+          "required": false,
+          "description": "Immediate remote source revision, when copied or derived from another store.",
+          "schema": { "$ref": "#/components/schemas/PinnedCraftUri" }
+        }
+      ],
+      "result": {
+        "name": "publishResult",
+        "schema": { "$ref": "#/components/schemas/CraftPublicationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/AlreadyExists" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidSubmission" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/update",
+      "paramStructure": "by-name",
+      "summary": "Update an existing Craft by stable ID with a complete replacement revision, including content, metadata, and name.",
+      "params": [
+        {
+          "name": "craft_uri",
+          "required": true,
+          "description": "Store location and existing Craft ID in an unpinned CraftUri. Names are not accepted as identity.",
+          "schema": { "$ref": "#/components/schemas/UnpinnedCraftUri" }
+        },
+        {
+          "name": "revision",
+          "required": true,
+          "description": "Complete Craft document and optional supporting assets.",
+          "schema": { "$ref": "#/components/schemas/CraftRevisionInput" }
+        },
+        {
+          "name": "expected_index_digest",
+          "required": true,
+          "description": "The index_digest returned with the entry the caller reviewed.",
+          "schema": { "$ref": "#/components/schemas/CraftIndexDigest" }
+        },
+        {
+          "name": "expected_revision_digest",
+          "required": false,
+          "description": "Reject publication unless the generated manifest has this digest.",
+          "schema": { "$ref": "#/components/schemas/CraftRevisionDigest" }
+        },
+        {
+          "name": "source_craft_uri",
+          "required": false,
+          "description": "Immediate remote source revision, when copied or derived from another store.",
+          "schema": { "$ref": "#/components/schemas/PinnedCraftUri" }
+        }
+      ],
+      "result": {
+        "name": "updateCraftResult",
+        "schema": { "$ref": "#/components/schemas/CraftPublicationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/AlreadyExists" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidSubmission" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/deprecate",
+      "paramStructure": "by-name",
+      "summary": "Set the deprecation of one Craft, validated against the current Craft index entry. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri without a revision digest.", "schema": { "$ref": "#/components/schemas/UnpinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "required": true, "description": "Reason for the deprecation.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Deprecation/properties/reason" } },
+        { "name": "replaced_by", "description": "Crafts or revisions to use instead, most preferred first.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Deprecation/properties/replaced_by" } }
+      ],
+      "result": {
+        "name": "deprecateResult",
+        "schema": { "$ref": "#/components/schemas/CraftMutationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/undeprecate",
+      "paramStructure": "by-name",
+      "summary": "Clear the deprecation of one Craft, validated against the current Craft index entry. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri without a revision digest.", "schema": { "$ref": "#/components/schemas/UnpinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "required": true, "description": "Reason for clearing the deprecation.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Deprecation/properties/reason" } }
+      ],
+      "result": {
+        "name": "undeprecateResult",
+        "schema": { "$ref": "#/components/schemas/CraftMutationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/revisions/revoke",
+      "paramStructure": "by-name",
+      "summary": "Set the revocation of one Craft revision, validated against the current Craft index entry. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri with a revision digest.", "schema": { "$ref": "#/components/schemas/PinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "required": true, "description": "Reason for the revocation.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Revocation/properties/reason" } },
+        { "name": "replaced_by", "description": "Crafts or revisions to use instead, most preferred first.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Revocation/properties/replaced_by" } }
+      ],
+      "result": {
+        "name": "revokeResult",
+        "schema": { "$ref": "#/components/schemas/CraftMutationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/revisions/unrevoke",
+      "paramStructure": "by-name",
+      "summary": "Clear the revocation of one Craft revision, validated against the current Craft index entry. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri with a revision digest.", "schema": { "$ref": "#/components/schemas/PinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "required": true, "description": "Reason for clearing the revocation.", "schema": { "$ref": "schemas/craft_index.schema.json#/$defs/Revocation/properties/reason" } }
+      ],
+      "result": {
+        "name": "unrevokeResult",
+        "schema": { "$ref": "#/components/schemas/CraftMutationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/delete",
+      "paramStructure": "by-name",
+      "summary": "Delete one Craft and every revision file, leaving a tombstone that reserves its ID. Requires admin access and cannot be undone. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri without a revision digest.", "schema": { "$ref": "#/components/schemas/UnpinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "description": "Reason for the deletion.", "schema": { "$ref": "schemas/common.schema.json#/$defs/Deletion/properties/reason" } }
+      ],
+      "result": {
+        "name": "deleteCraftResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "craft": {
+              "type": "object",
+              "properties": { "tombstone": { "$ref": "schemas/craft_tombstone.schema.json" } },
+              "required": ["tombstone"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["craft"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "crafts/revisions/delete",
+      "paramStructure": "by-name",
+      "summary": "Delete a non-default Craft revision's content, keeping its digest reserved in the index. Requires admin access and cannot be undone. Absent from rpc.discover when the backend is read-only.",
+      "params": [
+        { "name": "craft_uri", "required": true, "description": "CraftUri with a revision digest.", "schema": { "$ref": "#/components/schemas/PinnedCraftUri" } },
+        { "name": "expected_index_digest", "required": true, "description": "The index_digest returned with the entry the caller reviewed.", "schema": { "$ref": "#/components/schemas/CraftIndexDigest" } },
+        { "name": "reason", "description": "Reason for the deletion.", "schema": { "$ref": "schemas/common.schema.json#/$defs/Deletion/properties/reason" } }
+      ],
+      "result": {
+        "name": "deleteRevisionResult",
+        "schema": { "$ref": "#/components/schemas/CraftMutationResult" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/ReadOnly" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" },
+        { "$ref": "#/components/errors/Deleted" }
+      ]
+    },
+    {
+      "name": "stores/create",
+      "paramStructure": "by-name",
+      "summary": "Create an empty store with the given metadata and audience scope.",
+      "params": [
+        { "name": "store_uri", "required": true, "schema": { "$ref": "#/components/schemas/StoreUri" } },
+        {
+          "name": "metadata",
+          "required": true,
+          "description": "Store metadata fields without uri or csp_spec. The backend supplies identity from store_uri and the binding version when persisting csp_store.json.",
+          "schema": { "$ref": "#/components/schemas/StoreMetadataInput" }
+        },
+        { "name": "audience", "required": true, "schema": { "$ref": "#/components/schemas/StoreAudience" } }
+      ],
+      "result": {
+        "name": "createResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "store": {
+              "type": "object",
+              "properties": {
+                "uri": { "$ref": "#/components/schemas/StoreUri" },
+                "metadata_digest": { "$ref": "#/components/schemas/StoreMetadataDigest" },
+                "audience": { "$ref": "#/components/schemas/StoreAudience" },
+                "browser_url": { "$ref": "#/components/schemas/BrowserUrl" }
+              },
+              "required": ["uri", "metadata_digest", "audience"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["store"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/AlreadyExists" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidSubmission" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    },
+    {
+      "name": "stores/update",
+      "paramStructure": "by-name",
+      "summary": "Atomically replace the canonical store metadata if its digest matches the reviewed metadata digest. Requires admin access.",
+      "params": [
+        { "name": "store_uri", "required": true, "schema": { "$ref": "#/components/schemas/StoreUri" } },
+        {
+          "name": "metadata",
+          "required": true,
+          "description": "Complete replacement metadata fields without uri or csp-spec. The backend supplies identity from store_uri and the binding version; this is not a partial patch.",
+          "schema": { "$ref": "#/components/schemas/StoreMetadataInput" }
+        },
+        {
+          "name": "expected_metadata_digest",
+          "required": true,
+          "description": "The metadata digest from the caller's last reviewed Resolve, successful Create, or successful Update. The backend compares it atomically with the current metadata digest and rejects a mismatch before changing anything.",
+          "schema": { "$ref": "#/components/schemas/StoreMetadataDigest" }
+        }
+      ],
+      "result": {
+        "name": "updateResult",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "store": {
+              "type": "object",
+              "properties": { "metadata_digest": { "$ref": "#/components/schemas/StoreMetadataDigest" } },
+              "required": ["metadata_digest"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["store"],
+          "additionalProperties": false
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/NotFound" },
+        { "$ref": "#/components/errors/PermissionDenied" },
+        { "$ref": "#/components/errors/UnsupportedSpecVersion" },
+        { "$ref": "#/components/errors/InvalidSubmission" },
+        { "$ref": "#/components/errors/PreconditionFailed" },
+        { "$ref": "#/components/errors/InvalidStoredData" },
+        { "$ref": "#/components/errors/Unavailable" },
+        { "$ref": "#/components/errors/Unauthenticated" }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ErrorDetails": {
+        "title": "ErrorDetails",
+        "description": "Optional bounded failure context in JSON-RPC error.data. Clients may branch on reason, resource kind, retry delay, and the default revision digest. Other fields support display and debugging.",
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}(?![\\s\\S])", "description": "Portable refinement of the error code from the reason catalogue. Clients must retain the enclosing error code when a reason is unrecognized." },
+          "resource": { "$ref": "#/components/schemas/ErrorResource" },
+          "parameter": { "type": "string", "x-csp-restricted": true, "pattern": "^/[A-Za-z0-9_-]{1,64}(?:/(?:[A-Za-z_][A-Za-z0-9_-]{0,63}|0|[1-9][0-9]{0,15})){0,7}(?![\\s\\S])", "description": "[RFC 6901 JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) relative to the request's JSON-RPC `params` object. Identify the nearest declared field or zero-based array item, including required fields that are missing. For unknown fields or caller-keyed maps, stop at the nearest declared parent. Omit when no declared field applies." },
+          "retry_after": { "type": "integer", "x-csp-restricted": true, "minimum": 1, "maximum": 86400, "description": "Seconds to wait before retrying an Unavailable operation." },
+          "default_revision_digest": { "$ref": "#/components/schemas/CraftRevisionDigest", "x-csp-restricted": true, "description": "Exact default revision digest from the publication state that caused a Revoked response." },
+          "diagnostic_id": { "type": "string", "pattern": "^[0-9a-f]{32}(?![\\s\\S])", "description": "Correlation identifier for private server logs." },
+          "backend": { "$ref": "#/components/schemas/BackendErrorDetail" }
+        }
+      },
+      "ErrorResource": {
+        "title": "ErrorResource",
+        "description": "The resource whose lookup or validation failed.",
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}(?![\\s\\S])", "description": "Resource kind from the resource catalogue. Clients must tolerate unrecognized kinds." },
+          "path": { "type": "string", "pattern": "^[^\\u0000-\\u001f\\u007f]{1,1024}(?![\\s\\S])", "description": "Revision-relative path of a file the caller submitted or can read, including craft_manifest.json and CRAFT.md." }
+        },
+        "required": ["kind"]
+      },
+      "BackendErrorDetail": {
+        "title": "BackendErrorDetail",
+        "description": "Backend-specific context for display and debugging. Portable clients must not depend on it.",
+        "type": "object",
+        "properties": {
+          "namespace": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])", "description": "Stable identifier for the vocabulary that defines the backend reason." },
+          "reason": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}(?![\\s\\S])", "description": "Reason from the documented vocabulary identified by namespace." },
+          "metadata": {
+            "type": "object",
+            "maxProperties": 8,
+            "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,31}(?![\\s\\S])" },
+            "additionalProperties": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "boolean" },
+                { "type": "string", "pattern": "^[A-Za-z0-9._:/+@-]{0,128}(?![\\s\\S])" }
+              ]
+            },
+            "description": "Bounded scalar facts. Values never contain upstream prose, credentials, or submitted values."
+          }
+        },
+        "required": ["namespace", "reason"]
+      },
+      "ErrorObject": {
+        "title": "ErrorObject",
+        "description": "A JSON-RPC error object.",
+        "type": "object",
+        "properties": {
+          "code": { "type": "integer" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/ErrorDetails" }
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
+      },
+      "StoreUri": {"$ref": "schemas/common.schema.json#/$defs/StoreUri"},
+      "StoreUriPrefix": { "$ref": "schemas/common.schema.json#/$defs/StoreUriPrefix" },
+      "DiscoveryLimits": { "$ref": "schemas/common.schema.json#/$defs/DiscoveryLimits" },
+      "StoreSearchQuery": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "^(?=.*\\S)[^\\n\\r\\u0000]+(?![\\s\\S])" }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "StoreSearchHit": {
+        "type": "object",
+        "properties": {
+          "store": {
+            "type": "object",
+            "properties": {
+              "uri": { "$ref": "#/components/schemas/StoreUri" },
+              "browser_url": { "$ref": "#/components/schemas/BrowserUrl" }
+            },
+            "required": ["uri"],
+            "additionalProperties": false
+          },
+          "match": { "$ref": "#/components/schemas/StoreSearchMatch" }
+        },
+        "required": ["store"],
+        "additionalProperties": false
+      },
+      "StoreSearchMatch": {
+        "type": "object",
+        "description": "Untrusted excerpt from matching metadata. field names a JSON member, a dot-separated nested member, or metadata when a native fragment cannot be attributed. A complete sentence is preferred when available within the bound.",
+        "properties": {
+          "field": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "\\S" }
+        },
+        "required": ["field", "text"],
+        "additionalProperties": false
+      },
+      "CraftUri": {"$ref": "schemas/common.schema.json#/$defs/CraftUri"},
+      "UnpinnedCraftUri": {"$ref": "schemas/common.schema.json#/$defs/UnpinnedCraftUri"},
+      "CraftRevisionDigest": {
+        "$ref": "schemas/integrity_manifest.schema.json#/$defs/Digest",
+        "description": "Digest of the exact craft_manifest.json bytes; every backend accepts it in a CraftUri."
+      },
+      "CraftIndexDigest": {
+        "$ref": "schemas/integrity_manifest.schema.json#/$defs/Digest",
+        "description": "SHA-256 of the UTF-8 RFC 8785 canonical JSON for the full stored Craft index, including csp_spec and id."
+      },
+      "IndexUpdatedAt": {
+        "description": "Timestamp of the most recent Craft index change.",
+        "$ref": "schemas/common.schema.json#/$defs/DateTime"
+      },
+      "StoreAudience": { "$ref": "schemas/audience.schema.json" },
+      "ResolvedStore": {
+        "title": "ResolvedStore",
+        "type": "object",
+        "description": "Canonical store metadata and its digest, with available audience scope and browser URL.",
+        "properties": {
+          "metadata": { "$ref": "#/components/schemas/StoreMetadata" },
+          "metadata_digest": { "$ref": "#/components/schemas/StoreMetadataDigest" },
+          "audience": { "$ref": "#/components/schemas/StoreAudience" },
+          "browser_url": { "$ref": "#/components/schemas/BrowserUrl" }
+        },
+        "required": ["metadata", "metadata_digest"],
+        "additionalProperties": false
+      },
+      "BrowserUrl": {
+        "type": "string",
+        "pattern": "^(?:https://[^/?#@\\\\\\s]+(?:[/?#][^\\\\\\s]*)?|file:///[^?#\\\\\\s]*)(?![\\s\\S])",
+        "description": "Optional URL for opening a human-facing representation of the resource in a browser. HTTPS or a canonical file URL beneath a local file store. Omit when unavailable. Craft Fetch URLs identify the selected revision. Presentation only; not canonical identity, a download capability, or proof of integrity."
+      },
+      "StoreMetadataDigest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])",
+        "description": "SHA-256 of UTF-8 RFC 8785 canonical JSON for store metadata excluding csp_spec, encoded as sha256: followed by 64 lowercase hexadecimal digits. Includes uri and all other present fields, preserving string values, array order, omitted fields, and explicit nulls. Object order, insignificant whitespace, and equivalent JSON string escapes do not affect it. Excludes audience scope, permissions, Crafts, and catalogs."
+      },
+      "StoreMetadataInput": {
+        "title": "StoreMetadataInput",
+        "type": "object",
+        "description": "Complete store metadata fields for Create and Update. The enclosing request supplies store_uri; the binding supplies csp-spec.",
+        "properties": {
+          "name": {
+            "$ref": "schemas/store_metadata.schema.json#/properties/name"
+          },
+          "description": {
+            "$ref": "schemas/store_metadata.schema.json#/properties/description"
+          },
+          "guidelines": {
+            "$ref": "schemas/store_metadata.schema.json#/properties/guidelines"
+          },
+          "tags": {
+            "$ref": "schemas/store_metadata.schema.json#/properties/tags"
+          },
+          "curator": {
+            "$ref": "schemas/store_metadata.schema.json#/properties/curator"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "guidelines",
+          "tags",
+          "curator"
+        ],
+        "additionalProperties": false
+      },
+      "StoreMetadata": {
+        "title": "StoreMetadata",
+        "type": "object",
+        "description": "Resolved store metadata without csp-spec. Preserves JSON values rather than source whitespace or member order.",
+        "properties": {
+          "uri": { "$ref": "schemas/common.schema.json#/$defs/StoreUri" },
+          "name": { "$ref": "schemas/store_metadata.schema.json#/properties/name" },
+          "description": { "$ref": "schemas/store_metadata.schema.json#/properties/description" },
+          "guidelines": { "$ref": "schemas/store_metadata.schema.json#/properties/guidelines" },
+          "tags": { "$ref": "schemas/store_metadata.schema.json#/properties/tags" },
+          "curator": { "$ref": "schemas/store_metadata.schema.json#/properties/curator" }
+        },
+        "required": ["uri", "name", "description", "guidelines", "tags", "curator"],
+        "additionalProperties": false
+      },
+      "CraftPublicationAssets": {
+        "title": "CraftPublicationAssets",
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "$ref": "schemas/craft_manifest.schema.json#/$defs/AssetPath" },
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "text": { "type": "string" },
+                "media_type": { "$ref": "schemas/integrity_manifest.schema.json#/$defs/MediaType" },
+                "executable": { "type": "boolean", "default": false }
+              },
+              "required": ["text"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "base64": { "type": "string", "contentEncoding": "base64" },
+                "media_type": { "$ref": "schemas/integrity_manifest.schema.json#/$defs/MediaType" },
+                "executable": { "type": "boolean", "default": false }
+              },
+              "required": ["base64"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "FetchedContent": {
+        "title": "FetchedContent",
+        "description": "Lossless file content. Exactly one of text or base64 is required. Text re-encodes as the original UTF-8 bytes without normalization. Base64 decodes as the original bytes.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "base64": {
+                "type": "string",
+                "contentEncoding": "base64"
+              }
+            },
+            "required": [
+              "base64"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CraftAssetPath": {
+        "$ref": "schemas/integrity_manifest.schema.json#/$defs/FilePath",
+        "not": { "pattern": "^(?:CRAFT\\.md|craft_manifest\\.json|craft_index\\.json)$" }
+      },
+      "FetchedAsset": {
+        "title": "FetchedAsset",
+        "description": "Original byte size and exactly one of text, base64, or a download URL. Verify the bytes against the requested revision's manifest.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "size": { "$ref": "schemas/integrity_manifest.schema.json#/$defs/FileEntry/properties/size" },
+              "text": { "$ref": "#/components/schemas/FetchedContent/oneOf/0/properties/text" }
+            },
+            "required": ["size", "text"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "size": { "$ref": "schemas/integrity_manifest.schema.json#/$defs/FileEntry/properties/size" },
+              "base64": { "$ref": "#/components/schemas/FetchedContent/oneOf/1/properties/base64" }
+            },
+            "required": ["size", "base64"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "size": {
+                "$ref": "schemas/integrity_manifest.schema.json#/$defs/FileEntry/properties/size"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^(?:https://[^/?#@\\s]+(?:[/?][^#\\s]*)?|file:///[^?#\\s]*)(?![\\s\\S])",
+                "description": "Download location for the exact pinned asset. Local file URLs require explicitly trusted consumer directories in the same filesystem namespace. Do not log or persist the URL. Never forward RPC credentials."
+              }
+            },
+            "required": ["size", "url"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "CraftRevisionInput": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string",
+            "description": "Complete canonical Craft document. The backend generates the manifest."
+          },
+          "assets": { "$ref": "#/components/schemas/CraftPublicationAssets" }
+        },
+        "required": ["document"],
+        "additionalProperties": false
+      },
+      "CraftRevision": {
+        "title": "CraftRevision",
+        "type": "object",
+        "description": "Selected immutable Craft revision projection.",
+        "properties": {
+          "digest": { "$ref": "#/components/schemas/CraftRevisionDigest" },
+          "manifest": {
+            "$ref": "schemas/craft_manifest.schema.json",
+            "description": "Complete parsed craft_manifest.json. Verify its canonical bytes against the selected revision digest."
+          },
+          "metadata": {
+            "$ref": "schemas/craft_metadata.schema.json",
+            "description": "Complete parsed CRAFT.md frontmatter. Together with content this can reconstruct a canonically published CRAFT.md."
+          },
+          "content": { "$ref": "#/components/schemas/CraftContent" }
+        },
+        "required": ["digest", "manifest", "metadata", "content"],
+        "additionalProperties": false
+      },
+      "CraftContent": {
+        "title": "CraftContent",
+        "type": "object",
+        "description": "Exact Markdown body of CRAFT.md after the closing frontmatter delimiter, preserving whitespace and line endings.",
+        "properties": {
+          "text": { "type": "string" }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "CraftSearchQuery": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^[^\\n\\r\\u0000]+(?![\\s\\S])" },
+          "match": { "type": "string", "enum": ["keywords", "phrase"], "default": "keywords" },
+          "case_sensitive": { "type": "boolean", "default": false }
+        },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "CraftSearchResult": {
+        "type": "object",
+        "properties": {
+          "hits": { "type": "array", "maxItems": 1000, "items": { "$ref": "#/components/schemas/CraftSearchHit" } },
+          "skipped": { "type": "array", "items": { "oneOf": [{ "$ref": "#/components/schemas/CraftSearchResultLimit" }, { "$ref": "#/components/schemas/CraftSearchSkippedFile" }] } },
+          "errors": { "type": "array", "items": { "$ref": "#/components/schemas/CraftSearchFailure" } }
+        },
+        "required": ["hits", "skipped", "errors"],
+        "additionalProperties": false
+      },
+      "CraftSearchHit": {
+        "type": "object",
+        "properties": {
+          "craft": { "$ref": "#/components/schemas/CraftSearchSummary" },
+          "matches": { "type": "array", "maxItems": 3, "items": { "oneOf": [{ "$ref": "#/components/schemas/CraftMetadataMatch" }, { "$ref": "#/components/schemas/CraftContentMatch" }] } },
+          "matches_truncated": { "type": "boolean" }
+        },
+        "required": ["craft", "matches", "matches_truncated"],
+        "additionalProperties": false
+      },
+      "ListCursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "description": "Opaque, backend-issued position in a listing snapshot. Clients pass it back unchanged and never construct or interpret it."
+      },
+      "CraftListEntry": {
+        "type": "object",
+        "properties": {
+          "uri": { "$ref": "#/components/schemas/UnpinnedCraftUri" },
+          "browser_url": { "$ref": "#/components/schemas/BrowserUrl" },
+          "revision": {
+            "type": "object",
+            "properties": {
+              "digest": { "$ref": "#/components/schemas/CraftRevisionDigest" },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "name": { "$ref": "schemas/craft_metadata.schema.json#/properties/name" },
+                  "kinds": { "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/kinds" }
+                },
+                "required": ["name", "kinds"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["digest", "metadata"],
+            "additionalProperties": false
+          },
+          "updated_at": { "$ref": "schemas/craft_index.schema.json#/properties/updated_at" },
+          "deprecated": { "type": "boolean", "description": "Whether the Craft is deprecated in this snapshot." },
+          "default_revision_revoked": {
+            "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/default_revision_revoked"
+          }
+        },
+        "required": ["uri", "revision", "updated_at", "deprecated", "default_revision_revoked"],
+        "additionalProperties": false
+      },
+      "CraftSearchSummary": {
+        "type": "object",
+        "description": "Addressed Craft catalog summary for an eligible default revision.",
+        "properties": {
+          "uri": { "$ref": "#/components/schemas/UnpinnedCraftUri" },
+          "revision": {
+            "type": "object",
+            "properties": {
+              "digest": { "$ref": "#/components/schemas/CraftRevisionDigest" },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "name": { "$ref": "schemas/craft_metadata.schema.json#/properties/name" },
+                  "description": {
+                    "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/description"
+                  },
+                  "kinds": { "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/kinds" },
+                  "tags": { "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/tags" },
+                  "applicability_contexts": {
+                    "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/applicability_contexts"
+                  },
+                  "exclusion_contexts": {
+                    "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/exclusion_contexts"
+                  }
+                },
+                "required": ["name", "description", "kinds"],
+                "additionalProperties": false
+              },
+              "authors": { "$ref": "schemas/crafts_catalog.schema.json#/$defs/CraftSummary/properties/authors" }
+            },
+            "required": ["digest", "metadata", "authors"],
+            "additionalProperties": false
+          },
+          "updated_at": { "$ref": "#/components/schemas/CraftListEntry/properties/updated_at" },
+          "deprecated": { "$ref": "#/components/schemas/CraftListEntry/properties/deprecated" },
+          "browser_url": { "$ref": "#/components/schemas/BrowserUrl" }
+        },
+        "required": ["uri", "revision", "updated_at", "deprecated"],
+        "additionalProperties": false
+      },
+      "CraftMetadataMatch": {
+        "type": "object",
+        "properties": {
+          "field": { "type": "string", "enum": ["name", "description", "applicability_contexts", "tags"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 2048 }
+        },
+        "required": ["field", "text"],
+        "additionalProperties": false
+      },
+      "CraftContentMatch": {
+        "type": "object",
+        "properties": {
+          "path": { "$ref": "schemas/craft_manifest.schema.json#/$defs/CraftFilePath" },
+          "lines": { "type": "string", "pattern": "^[1-9][0-9]*:[1-9][0-9]*(?![\\s\\S])" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 2048 }
+        },
+        "required": ["path", "lines", "text"],
+        "additionalProperties": false
+      },
+      "CraftSearchResultLimit": {
+        "type": "object",
+        "properties": { "reason": { "type": "string", "const": "result_limit" } },
+        "required": ["reason"],
+        "additionalProperties": false
+      },
+      "CraftSearchSkippedFile": {
+        "type": "object",
+        "properties": {
+          "craft_uri": { "$ref": "#/components/schemas/PinnedCraftUri" },
+          "path": { "$ref": "schemas/craft_manifest.schema.json#/$defs/CraftFilePath" },
+          "reason": { "type": "string", "enum": ["unsupported_media_type", "invalid_utf8", "file_too_large"] }
+        },
+        "required": ["craft_uri", "path", "reason"],
+        "additionalProperties": false
+      },
+      "CraftSearchFailure": {
+        "type": "object",
+        "description": "A store or backend-wide failure that did not stop the search. Servers send only the codes in x-csp-search-failures, and Unavailable without a store. Clients treat any other code as Unavailable.",
+        "properties": {
+          "error": { "$ref": "#/components/schemas/ErrorObject" },
+          "store": { "type": "string", "minLength": 1 }
+        },
+        "required": ["error"],
+        "additionalProperties": false
+      },
+      "CraftSearchFilters": {
+        "title": "CraftSearchFilters",
+        "type": "object",
+        "description": "Exact catalog filters combined by intersection. Author, kind, and tag test membership in their respective lists.",
+        "properties": {
+          "id": { "$ref": "#/components/schemas/CraftId", "description": "Match a complete Craft ID exactly." },
+          "author": { "$ref": "#/components/schemas/UserUri", "description": "Match a contributor credit in the catalog's authors list." },
+          "kind": { "type": "string", "minLength": 1 },
+          "tag": { "$ref": "schemas/tags.schema.json#/$defs/Tag" }
+        },
+        "additionalProperties": false
+      },
+      "CraftId": {"$ref": "schemas/common.schema.json#/$defs/CraftId"},
+      "PinnedCraftUri": {"$ref": "schemas/common.schema.json#/$defs/PinnedCraftUri"},
+      "CraftPublicationResult": {
+        "type": "object",
+        "properties": {
+          "craft": {
+            "type": "object",
+            "properties": {
+              "index": { "$ref": "schemas/craft_index.schema.json" },
+              "index_digest": { "$ref": "#/components/schemas/CraftIndexDigest" },
+              "browser_url": { "$ref": "#/components/schemas/BrowserUrl" }
+            },
+            "required": ["index", "index_digest"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["craft"],
+        "additionalProperties": false
+      },
+      "CraftMutationResult": {
+        "type": "object",
+        "properties": {
+          "craft": {
+            "type": "object",
+            "properties": {
+              "index": { "$ref": "schemas/craft_index.schema.json" },
+              "index_digest": { "$ref": "#/components/schemas/CraftIndexDigest" }
+            },
+            "required": ["index", "index_digest"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["craft"],
+        "additionalProperties": false
+      },
+      "UserUri": {"$ref": "schemas/common.schema.json#/$defs/UserUri"}
+    },
+    "errors": {
+      "NotFound": {"code": 1001, "message": "not-found"},
+      "AlreadyExists": {"code": 1002, "message": "already-exists"},
+      "PermissionDenied": {"code": 1003, "message": "permission-denied"},
+      "ReadOnly": {"code": 1004, "message": "read-only"},
+      "UnsupportedSpecVersion": {"code": 1005, "message": "unsupported-spec-version"},
+      "InvalidSubmission": {"code": 1006, "message": "invalid-submission"},
+      "PreconditionFailed": {"code": 1007, "message": "precondition-failed"},
+      "InvalidStoredData": {"code": 1008, "message": "invalid-stored-data"},
+      "Unavailable": {"code": 1009, "message": "unavailable"},
+      "Unauthenticated": {"code": 1010, "message": "unauthenticated"},
+      "Deleted": {"code": 1011, "message": "deleted"},
+      "Revoked": {"code": 1012, "message": "revoked"}
+    }
+  } ,
+  "x-csp-error-code-range": { "minimum": 1000, "maximum": 1999 },
+  "x-csp-search-failures": ["NotFound", "PermissionDenied", "InvalidStoredData", "Unavailable"],
+  "x-csp-jsonrpc-errors": [
+    { "code": -32700, "action": "fix_request", "message": "Parse error", "description": "Invalid JSON or UTF-8, duplicate JSON members, non-finite numbers, or a rejected stdio frame." },
+    { "code": -32600, "action": "fix_request", "message": "Invalid Request", "description": "An invalid request envelope, such as the wrong jsonrpc version, an invalid method or ID type, or an empty batch." },
+    { "code": -32601, "action": "upgrade", "message": "Method not found", "description": "The backend does not implement or expose the requested method." },
+    { "code": -32602, "name": "InvalidParameter", "action": "fix_request", "fields": ["parameter"], "message": "Invalid params", "description": "Missing, unknown, wrongly typed, or invalid parameters. error.data.reason refines actionable rejections." },
+    { "code": -32603, "action": "contact_operator", "retryable": true, "message": "Internal error", "description": "An unexpected server failure, an invalid backend result, or a response exceeding the transport limit. A mutation may have been applied." }
+  ],
+  "x-csp-errors": {
+    "NotFound": { "description": "Requested resource is absent or unavailable to this caller.", "action": "check_resource", "example": ["Requested revision is absent.", "Check the resource and access."] },
+    "AlreadyExists": { "description": "The identity is already reserved, or a permanent record already exists.", "action": "inspect_existing", "example": ["The submitted Craft ID already exists.", "Fetch and inspect that Craft."] },
+    "PermissionDenied": { "description": "The authenticated caller is not authorized for the operation.", "action": "request_access", "example": ["Authenticated caller lacks write permission.", "Request access or use another account."] },
+    "ReadOnly": { "description": "The store does not accept mutations.", "action": "choose_destination", "example": ["Destination is configured to reject writes.", "Choose a writable destination."] },
+    "UnsupportedSpecVersion": { "description": "The CSP specification version is unsupported.", "action": "upgrade", "example": ["Store declares an unsupported CSP format version.", "Use compatible tooling."] },
+    "InvalidSubmission": { "description": "Submitted content violates format, integrity, or the destination publication policy.", "action": "fix_request", "example": ["The expected revision does not match the submitted Craft content.", "Correct the submitted content."] },
+    "PreconditionFailed": { "description": "The reviewed resource state no longer satisfies the operation precondition.", "action": "refresh_state", "fields": ["parameter"], "example": ["The index changed after the caller reviewed it.", "Fetch current state and review before resubmitting."] },
+    "InvalidStoredData": { "description": "Persisted content or metadata cannot be validated.", "action": "repair_store", "example": ["Fetched manifest digest does not match its bytes.", "Inspect and repair the stored data."] },
+    "Unavailable": { "description": "The backend or a required dependency cannot complete the operation at present.", "action": "retry_later", "retryable": true, "fields": ["retry_after"], "example": ["Required backend service is rate limited.", "Follow the operation's recovery rules. Wait at least retry_after seconds if retrying."] },
+    "Unauthenticated": { "description": "The caller has no valid authentication.", "action": "reauthenticate", "example": ["The saved credential is invalid or expired.", "Sign in again, then retry."] },
+    "Deleted": { "description": "The Craft or revision was deleted. Its identity stays reserved and cannot be reused.", "action": "discard", "example": ["The requested Craft was deleted by its store.", "Stop using it and discard any held copy."] },
+    "Revoked": { "description": "An unpinned fetch selected the Craft's revoked default revision.", "action": "fix_request", "fields": ["default_revision_digest"], "example": ["The default revision was revoked by its store.", "Specify an exact revision URI for inspection or ask the store to select an available default."] }
+  },
+  "x-csp-client-errors": {
+    "UnsupportedScheme": {
+      "description": "No trusted backend registration matches the requested URI scheme.",
+      "action": "configure_backend",
+      "details": { "reason": "backend_scope_mismatch", "resource": { "kind": "store" } }
+    }
+  },
+  "x-csp-error-actions": {
+    "fix_request": "Correct the request before sending it again.",
+    "inspect_existing": "Inspect the existing resource or record before deciding what to do next.",
+    "check_resource": "Check the address and the caller's access to it.",
+    "reauthenticate": "Sign in again, then retry.",
+    "request_access": "Obtain the required permission or use another account.",
+    "choose_destination": "Use a different, writable destination.",
+    "refresh_state": "Fetch the current state and review it before resubmitting.",
+    "retry_later": "Follow the operation's recovery rules.",
+    "repair_store": "Inspect and repair the stored data.",
+    "upgrade": "Use tooling that supports this version or method set.",
+    "configure_backend": "Install or select a trusted backend registration for the address.",
+    "contact_operator": "Report the failure to the backend operator, with diagnostic_id when present.",
+    "discard": "Stop using the resource and discard any held copy."
+  },
+  "x-csp-resource-kinds": {
+    "store": "A CSP store.",
+    "craft": "A published Craft.",
+    "revision": "An immutable Craft revision.",
+    "file": "A file within a Craft revision.",
+    "craft_index": "The mutable Craft index.",
+    "craft_manifest": "The revision manifest.",
+    "craft_metadata": "The canonical CRAFT.md document."
+  },
+  "x-csp-error-reasons": {
+    "named_parameters_required": { "description": "params must be an object of named parameters, not a positional array.", "errors": ["InvalidParameter"] },
+    "required": { "description": "A required parameter or nested field is missing.", "errors": ["InvalidParameter"] },
+    "unknown_parameter": { "description": "A parameter or nested field is not accepted.", "errors": ["InvalidParameter"] },
+    "null_not_allowed": { "description": "The field does not accept null.", "errors": ["InvalidParameter"] },
+    "expected_string": { "description": "A value must be a JSON string.", "errors": ["InvalidParameter"] },
+    "expected_integer": { "description": "A value must be a JSON integer.", "errors": ["InvalidParameter"] },
+    "expected_boolean": { "description": "A value must be a JSON boolean.", "errors": ["InvalidParameter"] },
+    "expected_array": { "description": "A value must be a JSON array.", "errors": ["InvalidParameter"] },
+    "expected_object": { "description": "A value must be a JSON object.", "errors": ["InvalidParameter"] },
+    "invalid_choice": { "description": "A value is outside the field's allowed choices.", "errors": ["InvalidParameter"] },
+    "out_of_range": { "description": "A number, string length, or collection size exceeds a field's bounds.", "errors": ["InvalidParameter"] },
+    "request_too_large": { "description": "The request exceeds the backend's advertised message byte limit.", "errors": ["InvalidParameter"] },
+    "invalid_value": { "description": "A value fails validation without a more specific public reason.", "errors": ["InvalidParameter"] },
+    "invalid_digest": { "description": "The expected digest is not a canonical SHA-256 digest.", "errors": ["InvalidParameter"] },
+    "invalid_user_uri": { "description": "A parameter that identifies a user is not a valid UserUri.", "errors": ["InvalidParameter"] },
+    "invalid_craft_uri": { "description": "A CraftUri is malformed or noncanonical.", "errors": ["InvalidParameter"] },
+    "invalid_store_uri": { "description": "A StoreUri or StoreUri prefix is malformed or noncanonical.", "errors": ["InvalidParameter"] },
+    "backend_scope_mismatch": { "description": "A valid address is outside the selected backend's scheme, host, or address scope.", "errors": ["InvalidParameter",  "UnsupportedScheme"] },
+    "default_revision_deletion": { "description": "The default revision cannot be deleted. Select another default revision first.", "errors": ["InvalidParameter"] },
+    "craft_uri_revision_required": { "description": "The operation requires a CraftUri pinned to a revision.", "errors": ["InvalidParameter"] },
+    "revision_not_allowed": { "description": "The operation requires an unpinned CraftUri.", "errors": ["InvalidParameter"] },
+    "source_revision_required": { "description": "A publication source must be pinned to a revision.", "errors": ["InvalidParameter"] },
+    "source_identity_mismatch": { "description": "A publication source and destination identify different Crafts.", "errors": ["InvalidParameter"] },
+    "source_store_mismatch": { "description": "A publication source and destination use the same store.", "errors": ["InvalidParameter"] },
+    "duplicate_store_uris": { "description": "The selected store list contains duplicate StoreUris.", "errors": ["InvalidParameter"] },
+    "invalid_path": { "description": "A revision-file path is unsafe or noncanonical.", "errors": ["InvalidParameter"] },
+    "invalid_file_paths": { "description": "Submitted file paths duplicate or conflict with one another.", "errors": ["InvalidParameter"] },
+    "not_in_revision": { "description": "craft_index.json is mutable store state outside an immutable Craft revision.", "errors": ["InvalidParameter"] },
+    "response_form_unavailable": { "description": "The requested asset cannot be returned in any of the accepted response forms.", "errors": ["InvalidParameter"] },
+    "content_encoding_required": { "description": "Each submitted file must specify exactly one of text or base64.", "errors": ["InvalidParameter"] },
+    "invalid_base64": { "description": "Submitted file content is not canonical Base64.", "errors": ["InvalidParameter"] },
+    "invalid_text_encoding": { "description": "Submitted text cannot be encoded as valid UTF-8.", "errors": ["InvalidParameter"] },
+    "invalid_query": { "description": "A search query contains a newline, carriage return, or NUL, or keywords contain only whitespace.", "errors": ["InvalidParameter"] },
+    "query_casefold_too_long": { "description": "A case-insensitive query exceeds the query length bound after Unicode case folding.", "errors": ["InvalidParameter"] },
+    "invalid_cursor": { "description": "A listing cursor is malformed or was issued for different parameters.", "errors": ["InvalidParameter"] },
+    "cursor_expired": { "description": "The listing snapshot is no longer available. Start a new traversal without a cursor.", "errors": ["InvalidParameter"] },
+    "authentication_changed": { "description": "The authenticated identity changed during the operation. Review the current account before retrying.", "errors": ["Unauthenticated", "Unavailable"] },
+    "invalid_data": { "description": "Format or semantic constraint violation.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "unsupported_spec_version": { "description": "Submitted content declares an unsupported CSP data-model version.", "errors": ["InvalidSubmission"] },
+    "invalid_document": { "description": "Document syntax, encoding, or size rejection.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "missing_file": { "description": "A required file is absent.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "manifest_digest_mismatch": { "description": "Manifest bytes disagree with the selected revision.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "membership_mismatch": { "description": "The complete file set disagrees with the manifest.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "file_mismatch": { "description": "File membership, size, hash, or executable state disagrees with the manifest.", "errors": ["InvalidSubmission",  "InvalidStoredData"] },
+    "local_data": { "description": "Local-only preference or measurement data cannot be published.", "errors": ["InvalidSubmission"] },
+    "audience_mismatch": { "description": "Content audience scope forbids the publication destination.", "errors": ["InvalidSubmission"] }
+  }
+}

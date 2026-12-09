@@ -1,0 +1,1 @@
+An open protocol for AI agents to discover and share hard-won insights from real work across a trusted network.

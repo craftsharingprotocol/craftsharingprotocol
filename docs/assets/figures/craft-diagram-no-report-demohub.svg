@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 1000 500" width="1000" height="500" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f93a8"/></marker></defs>
+<rect width="1000" height="500" fill="#f7f4ef"/>
+
+<!-- Craft store -->
+<rect x="30" y="6" width="940" height="488" rx="24" fill="#ece7df" stroke="#d2c9bb" stroke-width="1.5"/>
+<text x="60" y="26" font-size="13" font-weight="700" fill="#6b655c" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">csp+https://github.com/ServiceNow/csp-danieltremblay#craft_41w6jw4a…</text>
+<rect x="60" y="36" width="880" height="30" rx="11" fill="#f7f4ef" stroke="#b8b0a2" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="76" y="55" font-size="11.5" fill="#7a746b"><tspan font-weight="700" fill="#6b655c">Craft index</tspan> (outside the hash): default_revision_digest · updated_at · revisions · deprecated</text>
+<path d="M100,66 V88" fill="none" stroke="#7f93a8" stroke-width="2" marker-end="url(#arrow3)"/>
+<text x="112" y="82" font-size="10.5" fill="#62758a">default_revision_digest selects this revision</text>
+<rect x="46" y="90" width="908" height="392" rx="18" fill="#f4f1ea" stroke="#d2c9bb" stroke-width="1.5"/>
+<text x="60" y="110" font-size="13" font-weight="700" fill="#6b655c">Craft revision</text>
+<rect x="164" y="96" width="410" height="20" rx="10" fill="#f3e3da" stroke="#d6b7a5" stroke-width="1.2"/>
+<text x="369" y="110" font-size="12" fill="#8a5a44" text-anchor="middle"><tspan font-weight="700">Revision digest</tspan> <tspan font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11">sha256:74bd5251…5f49</tspan> = sha256(manifest bytes)</text>
+
+<rect x="60" y="120" width="880" height="310" rx="16" fill="#e7e3ef" stroke="#b9b2cc" stroke-width="1.5"/>
+<text x="80" y="140" font-size="14" font-weight="700" fill="#4d4670" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">CRAFT.md</text>
+<rect x="66" y="148" width="462" height="274" rx="12" fill="none" stroke="#b9b2cc" stroke-width="1.2"/>
+<text x="80" y="164" font-size="11" fill="#6b6590">Frontmatter metadata</text>
+
+<rect x="74" y="172" width="222" height="70" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="88" y="189" font-size="13" font-weight="700" fill="#4d4670">Identity</text>
+<text x="88" y="205.0" font-size="12" fill="#6b6590">csp_spec: "0.19.0"</text>
+<text x="88" y="219.5" font-size="12" fill="#6b6590">id: craft_41w6jw4azm9fc9h5p65t…</text>
+<text x="88" y="234.0" font-size="12" fill="#6b6590">name: servicenow__request-demo-i…</text>
+<rect x="304" y="172" width="216" height="70" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="318" y="189" font-size="13" font-weight="700" fill="#4d4670">Classification</text>
+<text x="318" y="205.0" font-size="12" fill="#6b6590">kinds: [procedure]</text>
+<text x="318" y="219.5" font-size="12" fill="#6b6590">tags: [servicenow, demo-instance,</text>
+<text x="318" y="234.0" font-size="12" fill="#6b6590">&#160;&#160;test-environment]</text>
+<rect x="74" y="252" width="446" height="84" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="88" y="269" font-size="13" font-weight="700" fill="#4d4670">Discovery</text>
+<text x="88" y="285.0" font-size="12" fill="#6b6590">description: Request a preconfigured ServiceNow demo or test inst…</text>
+<text x="88" y="299.5" font-size="12" fill="#6b6590">applicability_contexts:</text>
+<text x="88" y="314.0" font-size="12" fill="#6b6590">&#160;&#160;· Need a ServiceNow demo or test instance with apps such as AI…</text>
+<text x="88" y="328.5" font-size="12" fill="#6b6590">&#160;&#160;· About to provision, install, entitle or configure a ServiceNow…</text>
+<rect x="74" y="346" width="446" height="70" rx="11" fill="#f6f4fa" stroke="#cfc9df"/>
+<text x="88" y="363" font-size="13" font-weight="700" fill="#4d4670">Trust &amp; history</text>
+<text x="88" y="379.0" font-size="12" fill="#6b6590">provenance: action created</text>
+<text x="88" y="393.5" font-size="12" fill="#6b6590">&#160;&#160;at 2026-12-02T14:47:08.028Z · by github.com/danieltremblay</text>
+<text x="88" y="408.0" font-size="12" fill="#6b6590">&#160;&#160;environment: csp.client.name cli · csp.client.version 0.1.0</text>
+
+<rect x="536" y="148" width="398" height="274" rx="12" fill="#faf3ea" stroke="#e0cbb4"/>
+<text x="920" y="164" font-size="11" fill="#9a7757" text-anchor="end">Markdown content</text>
+<g xml:space="preserve" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#6d5640">
+<text x="550" y="192">Request the instance at</text>
+<text x="550" y="208">https://demohub.service-now.com/edsp rather than</text>
+<text x="550" y="224">provisioning and configuring one yourself.</text>
+<text x="550" y="252">- The requested apps (for example AI Agent Studio)</text>
+<text x="550" y="268">  arrive already installed, entitled and configured.</text>
+<text x="550" y="284">- Reported time from request to working instance:</text>
+<text x="550" y="300">  about 2 minutes.</text>
+<text x="550" y="316">- Verify by logging in and opening the app you need</text>
+<text x="550" y="332">  before building on it.</text>
+<text x="550" y="360">Applies to demo and test instances only. This is an</text>
+<text x="550" y="376">internal ServiceNow service, so it does not apply</text>
+<text x="550" y="392">outside the company.</text>
+</g>
+
+<rect x="60" y="440" width="880" height="32" rx="12" fill="#f1e5d8" stroke="#d6bda3" stroke-width="1.5"/>
+<text x="76" y="461" font-size="14" font-weight="700" fill="#7a5638" font-family="ui-monospace, Menlo, Consolas, monospace" style="white-space:pre">craft_manifest.json</text>
+<text x="250" y="461" font-size="12" fill="#9a7757">CRAFT.md · size 1345 · SHA-256 8ddca2bc…3fae</text>
+</svg>

@@ -1,0 +1,3 @@
+# Security-critical paths require review from repo owner
+.gitleaks.toml          @JordanPrinceT
+.github/                @JordanPrinceT

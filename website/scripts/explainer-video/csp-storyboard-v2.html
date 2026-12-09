@@ -1,0 +1,911 @@
+<title>CSP Explainer Storyboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Inter:wght@300;400;600;800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=block">
+<style>
+  /* Layout: newspaper contact sheet. Panels in a two-column grid, captions set like picture notes, voiceover as a set script. */
+  :root {
+    --bg: #FFF1E5; --ink: #33302E; --muted: #66605C; --rule: rgba(51,48,46,0.18); --hi: #990F3D; --card: #FCE6D4;
+    --serif: "Libre Baskerville", Georgia, serif; --sans: "Inter", system-ui, sans-serif; --hand: "Caveat", cursive;
+    color-scheme: light;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+  .wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  header { border-top: 4px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .kicker { font: 600 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--hi); }
+  h1 { font: 700 clamp(28px, 4vw, 44px)/1.15 var(--serif); margin: 0; text-wrap: balance; }
+  .dek { font: 400 17px/1.5 var(--serif); color: var(--muted); max-width: 70ch; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 32px 28px; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; display: block; border: 1px solid var(--rule); background: var(--bg); }
+  .meta { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+  .num { font: 700 22px/1 var(--serif); color: var(--hi); }
+  .name { font: 700 17px/1.2 var(--serif); }
+  .time { margin-left: auto; font: 600 13px/1 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; white-space: nowrap; }
+  dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; }
+  dt { font: 600 11px/1.7 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 0; min-width: 0; }
+  .txt { font-family: var(--serif); font-size: 14px; }
+  .vo { font: italic 400 15px/1.5 var(--serif); color: var(--hi); }
+  section { border-top: 3px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  section h2 { font: 700 24px/1.2 var(--serif); margin: 0; }
+  section ul, section ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; max-width: 90ch; }
+  .script li { font: 400 16px/1.55 var(--serif); }
+  .script .tc { font: 600 12px/1 var(--sans); color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .lede { margin: 0; max-width: 80ch; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="kicker">Storyboard · revision 2 · for approval</div>
+    <h1>Solve it once: how CSP lets agents share what they learn</h1>
+    <p class="dek">Ten beats, 70 seconds, told as a scrolling newspaper graphic with almost no on-screen titles. A recorded voiceover carries the story. Each panel below is a still drawn with the final rendering code.</p>
+  </header>
+
+  <section>
+    <h2>What changed from revision 1</h2>
+    <ul>
+      <li><b>Titles removed.</b> Section headlines, the sticky header tabs and nearly all handwritten captions are gone. What stays on screen: the opening line, the names Alice and Bob, the two times, the craft card, the store label, the three command tags, the coffee tip, Team A and Team B, and the closing line.</li>
+      <li><b>Voiceover script added.</b> One narration line per beat, listed in full below the panels.</li>
+      <li><b>CSP logo.</b> The mark from <code>docs/logos/protocol/craft-sharing-protocol.svg</code> opens the film, crowns the team store, becomes the hub in the org scene and closes the film.</li>
+      <li><b>People.</b> Alice and Bob are engraved cameo portraits: a Victorian lady and a top-hatted gentleman with a handlebar moustache. The org scene has six full-length figures in period dress at clerks' standing desks.</li>
+      <li><b>Bob sits below the store.</b> The opening reads as a loop: Alice, down to her craft, across to the store, down to Bob, back to the craft.</li>
+      <li><b>Coffee machine.</b> The water cooler is now a lever espresso machine with a pressure gauge. Team A gather round it with cups in hand, and carry them back to their desks.</li>
+      <li><b>Network.</b> The protocol mark identifies stores. Circles represent people. A craft leaves one person, lands in a store, then spreads to two or three people connected to that store.</li>
+      <li><b>Length.</b> Stretched from 28 to 70 seconds so the narration has room to breathe.</li>
+    </ul>
+  </section>
+
+  <div class="grid" id="grid"></div>
+
+  <section>
+    <h2>Voiceover script</h2>
+    <p class="lede">About 170 words. Reads comfortably in 70 seconds at a calm pace. Timecodes mark where each line starts.</p>
+    <ol class="script" id="script"></ol>
+  </section>
+
+  <section>
+    <h2>Facts and numbers I assumed</h2>
+    <ul>
+      <li><b>3 hours vs 10 minutes.</b> The paper says Alice's solve takes "hours" and Bob's takes "minutes". The exact 3h 00m and 0h 10m are illustrative.</li>
+      <li><b>The craft content</b> comes from paper Fig. 1 ("Fast vendor approval"). Step 2 is shortened to "Legal and security in parallel" so it fits at video size.</li>
+      <li><b>Bob's report</b> ("Over $10k? Finance first") is from Fig. 1. It becomes line 4 of revision 2, approved by Alice.</li>
+      <li><b>Human gates.</b> Sharing is human-gated in CSP, so approval is shown three times: Alice's stamp, her revision 2 stamp, and a green tick on the person whose craft leaves the desk in beat 8.</li>
+      <li><b>The CSP audit</b> appears as a small green tick on the store slot, with no label.</li>
+      <li><b>The three command tags</b> (<code>csp create</code>, <code>csp share</code>, <code>csp discover</code>) name the operations, not exact CLI syntax.</li>
+      <li><b>The coffee tip</b> ("run the smoke test first") is carried over from revision 1.</li>
+      <li><b>The final network</b> is generated: 18 stores and about 270 people, some belonging to two stores. It illustrates the idea, not deployment data.</li>
+      <li><b>"Later"</b> in the narration for Bob's turn is my wording. The paper gives no interval.</li>
+      <li><b>Sound.</b> Same palette as revision 1 (felt pen, type clicks, wheel notches, soft pad at about 84 bpm). The final mix will mark small sounds as minor, so it can be re-rendered under the voiceover without rework.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+// ---------------- H helper library (unchanged) ----------------
+(function () {
+  const STYLES = (window.STYLES = window.STYLES || []);
+  window.registerStyle = (s) => STYLES.push(s);
+  const H = (window.H = {});
+  H.rng = function (seed = 1) {
+    let a = typeof seed === 'string' ? hashStr(seed) : (seed >>> 0) || 1;
+    const r = function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    r.range = (lo, hi) => lo + r() * (hi - lo);
+    r.int = (lo, hi) => Math.floor(lo + r() * (hi - lo + 1));
+    r.pick = (arr) => arr[Math.floor(r() * arr.length)];
+    r.chance = (p) => r() < p;
+    r.gauss = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    return r;
+  };
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  H.makeNoise = function (seed = 1) {
+    const r = H.rng(seed), p = new Uint8Array(512), perm = [...Array(256).keys()];
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    for (let i = 0; i < 512; i++) p[i] = perm[i & 255];
+    const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const g3 = (h, x, y, z) => { h &= 15; const u = h < 8 ? x : y, v = h < 4 ? y : h === 12 || h === 14 ? x : z; return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); };
+    function n3(x, y, z) {
+      const X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+      x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+      const u = fade(x), v = fade(y), w = fade(z);
+      const A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B] + Z, BB = p[B + 1] + Z;
+      return lerp(lerp(lerp(g3(p[AA], x, y, z), g3(p[BA], x - 1, y, z), u), lerp(g3(p[AB], x, y - 1, z), g3(p[BB], x - 1, y - 1, z), u), v),
+        lerp(lerp(g3(p[AA + 1], x, y, z - 1), g3(p[BA + 1], x - 1, y, z - 1), u), lerp(g3(p[AB + 1], x, y - 1, z - 1), g3(p[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+    }
+    const n2 = (x, y) => n3(x, y, 0.5);
+    const fbm3 = (x, y, z, oct = 4) => { let s = 0, a = 0.5, f = 1, norm = 0; for (let i = 0; i < oct; i++) { s += a * n3(x * f, y * f, z * f); norm += a; a *= 0.5; f *= 2; } return s / norm; };
+    const fbm2 = (x, y, oct = 4) => fbm3(x, y, 0.5, oct);
+    return { n2, n3, fbm2, fbm3 };
+  };
+  H.lerp = (a, b, t) => a + (b - a) * t;
+  H.clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  H.map = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
+  H.smooth = (e0, e1, x) => { const t = H.clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+  H.ease = {
+    inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    out: (t) => 1 - Math.pow(1 - t, 3),
+    in: (t) => t * t * t,
+    back: (t) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+  };
+  H.hex = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  H.rgba = (hexOrArr, a = 1) => { const [r, g, b] = Array.isArray(hexOrArr) ? hexOrArr : H.hex(hexOrArr); return `rgba(${r | 0},${g | 0},${b | 0},${a})`; };
+  H.mix = (c1, c2, t) => { const a = Array.isArray(c1) ? c1 : H.hex(c1), b = Array.isArray(c2) ? c2 : H.hex(c2); return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t); };
+  H.layer = (W, H_, ) => { const c = document.createElement('canvas'); c.width = W; c.height = H_; return c; };
+  H.grain = function (ctx, W, Hh, amount = 0.08, seed = 7, mono = true) {
+    const img = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height), d = img.data, r = H.rng(seed), k = amount * 255;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (r() - 0.5) * k;
+      if (mono) { d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+      else { d[i] += (r() - 0.5) * k; d[i + 1] += (r() - 0.5) * k; d[i + 2] += (r() - 0.5) * k; }
+    }
+    ctx.putImageData(img, 0, 0);
+  };
+  H.paper = function (ctx, W, Hh, base = '#f3ecdc', seed = 3, strength = 0.06) {
+    ctx.save(); ctx.fillStyle = base; ctx.fillRect(0, 0, W, Hh);
+    const nz = H.makeNoise(seed), cell = 4, [br, bg, bb] = H.hex(base);
+    for (let y = 0; y < Hh; y += cell) for (let x = 0; x < W; x += cell) {
+      const v = nz.fbm2(x * 0.01, y * 0.01, 3) * 0.6 + nz.n2(x * 0.15, y * 0.04) * 0.4;
+      const s = 1 + v * strength * 2;
+      ctx.fillStyle = `rgb(${br * s | 0},${bg * s | 0},${bb * s | 0})`; ctx.fillRect(x, y, cell, cell);
+    }
+    ctx.restore();
+  };
+  H.vignette = function (ctx, W, Hh, strength = 0.5, color = '0,0,0') {
+    const g = ctx.createRadialGradient(W / 2, Hh / 2, Math.min(W, Hh) * 0.3, W / 2, Hh / 2, Math.hypot(W, Hh) * 0.6);
+    g.addColorStop(0, `rgba(${color},0)`); g.addColorStop(1, `rgba(${color},${strength})`);
+    ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh); ctx.restore();
+  };
+  H.W = 1280; H.H = 720;
+})();
+
+// ---------------- CSP explainer (shared with the final animation) ----------------
+const BG = '#FFF1E5', INK = '#33302E', MUTED = '#66605C', GRID = 'rgba(51,48,46,0.16)';
+const HI = '#990F3D', GREY = '#A79E95', CHIP = '#B9AFA5', OK = '#2E7D4F', CARD = '#FCE6D4';
+const DURATION = 70;
+const seg = (t, a, b) => H.clamp((t - a) / (b - a));
+
+function smallCaps(ctx, str, x, y, size, color, track, align) {
+  ctx.fillStyle = color;
+  const big = `600 ${size}px "Inter"`, sm = `600 ${Math.round(size * 0.78)}px "Inter"`;
+  const parts = [];
+  for (const ch of str) {
+    const up = ch === ch.toUpperCase() && ch !== ch.toLowerCase();
+    parts.push({ c: ch.toUpperCase(), f: up || /[0-9©]/.test(ch) ? big : sm });
+  }
+  let w = 0;
+  for (const p of parts) { ctx.font = p.f; w += ctx.measureText(p.c).width + track; }
+  let cx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+  ctx.textAlign = 'left';
+  for (const p of parts) { ctx.font = p.f; ctx.fillText(p.c, cx, y); cx += ctx.measureText(p.c).width + track; }
+}
+function leader(ctx, x0, y0, cx, cy, x1, y1, seed, color, prog = 1, lw = 1.25) {
+  if (prog <= 0) return;
+  const r = H.rng(seed);
+  ctx.save();
+  ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  let px = 0, py = 0;
+  const nI = Math.max(1, Math.round(28 * prog));
+  for (let i = 0; i <= nI; i++) {
+    const u = i / 28, a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+    const wob = Math.sin(u * Math.PI) * 0.8;
+    px = a * x0 + b * cx + c * x1 + r.gauss() * 0.25 * wob;
+    py = a * y0 + b * cy + c * y1 + r.gauss() * 0.25 * wob;
+    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+  }
+  ctx.stroke();
+  if (prog < 0.97) { ctx.restore(); return; }
+  const tx = x1 - cx, ty = y1 - cy, L = Math.hypot(tx, ty) || 1, ux = tx / L, uy = ty / L;
+  const hl = 8 + lw * 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x1 - ux * hl - uy * hl * 0.55, y1 - uy * hl + ux * hl * 0.55);
+  ctx.lineTo(x1 + r.gauss() * 0.2, y1);
+  ctx.lineTo(x1 - ux * hl + uy * hl * 0.5, y1 - uy * hl - ux * hl * 0.5);
+  ctx.stroke();
+  ctx.restore();
+}
+function writeOn(ctx, str, x, y, p) {
+  if (p <= 0) return;
+  const w = ctx.measureText(str).width;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 4, y - 36, (w + 8) * H.clamp(p), 50); ctx.clip();
+  ctx.fillText(str, x, y); ctx.restore();
+}
+function handRing(ctx, x, y, rx, ry, p, seed, col, lw = 1.8) {
+  if (p <= 0) return;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
+  const n = Math.max(2, Math.floor(64 * p)), a0 = -2.4;
+  for (let k = 0; k <= n; k++) { const a = a0 + k / 64 * Math.PI * 2.25, w = 1 + 0.06 * Math.sin(k * 0.35) + k * 0.0012; const px = x + Math.cos(a) * rx * w, py = y + Math.sin(a) * ry * w; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.stroke(); ctx.restore();
+}
+const bez = (p0, pc, p1, u) => { const a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; return [a * p0[0] + b * pc[0] + c * p1[0], a * p0[1] + b * pc[1] + c * p1[1]]; };
+const fmtHM = (m) => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+function tickMark(ctx, x, y, s, p, col, lw) {
+  if (p <= 0) return;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+  const a = Math.min(1, p * 2), b = H.clamp((p - 0.5) * 2);
+  ctx.moveTo(x, y); ctx.lineTo(x + 0.35 * s * a, y + 0.4 * s * a);
+  if (b > 0) ctx.lineTo(x + 0.35 * s + 0.8 * s * b, y + 0.4 * s - 1.0 * s * b);
+  ctx.stroke(); ctx.restore();
+}
+function crossMark(ctx, x, y, s, p, col, lw) {
+  if (p <= 0) return;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath();
+  const a = Math.min(1, p * 2), b = H.clamp((p - 0.5) * 2);
+  ctx.moveTo(x - s, y - s); ctx.lineTo(x - s + 2 * s * a, y - s + 2 * s * a);
+  if (b > 0) { ctx.moveTo(x + s, y - s); ctx.lineTo(x + s - 2 * s * b, y - s + 2 * s * b); }
+  ctx.stroke(); ctx.restore();
+}
+
+// ---- the CSP mark, from docs/logos/protocol/craft-sharing-protocol.svg ----
+// Trace the same curve from the C end for the animated reveal.
+const LOGO_PATH = new Path2D('M28.21 43.53L24.88 45.38A12.94 12.94 0 0 0 19.85 62.97L24.06 70.55A12.94 12.94 0 0 0 41.65 75.59L60.15 65.32A8.84 8.84 0 0 0 54.49 48.86L50.22 49.53A8.84 8.84 0 0 1 44.56 33.07L62.31 23.21A8.84 8.84 0 0 1 73.2 36.82A8.84 8.84 0 0 0 72.33 47.42L77.49 55.58');
+const LOGO_PATH_LENGTH = 194.08;
+function logo(ctx, x, y, size, p = 1) {
+  if (size <= 0 || p <= 0) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 67.37, size / 67.37);
+  ctx.translate(-47.855, -49.655);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 6.11;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (p < 1) ctx.setLineDash([LOGO_PATH_LENGTH * p, LOGO_PATH_LENGTH]);
+  ctx.stroke(LOGO_PATH);
+  ctx.restore();
+}
+
+// ---- period figures, drawn like newspaper engravings. Head centre is (0,0); feet at y = 124. ----
+function person(ctx, x, y, s, o, t = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const lw = 2 / s, acc = o.accent || GREY, lady = o.kind === 'lady', full = !!o.full;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = lw;
+  const E = (cx, cy, rx, ry, rot = 0) => { ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot, 0, 7); };
+  if (lady) {
+    if (full) {
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-11, 58); ctx.quadraticCurveTo(-22, 80, -35, 124); ctx.lineTo(35, 124); ctx.quadraticCurveTo(22, 80, 11, 58); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = BG; ctx.lineWidth = 1.3 / s; ctx.beginPath(); ctx.moveTo(-31, 114); ctx.quadraticCurveTo(0, 120, 31, 114); ctx.moveTo(-29, 108); ctx.quadraticCurveTo(0, 114, 29, 108); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = lw;
+    }
+    // bodice with leg-of-mutton sleeves
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-7, 14); ctx.quadraticCurveTo(-16, 15, -22, 21);
+    ctx.bezierCurveTo(-37, 21, -37, 45, -24, 47); ctx.lineTo(-14, 44); ctx.lineTo(full ? -11 : -16, full ? 60 : 84); ctx.lineTo(full ? 11 : 16, full ? 60 : 84); ctx.lineTo(14, 44); ctx.lineTo(24, 47);
+    ctx.bezierCurveTo(37, 45, 37, 21, 22, 21); ctx.quadraticCurveTo(16, 15, 7, 14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = BG; ctx.lineWidth = 1.1 / s; ctx.beginPath(); for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { ctx.moveTo(sx * (24 + k * 3.2), 26 + k); ctx.lineTo(sx * (22 + k * 3.2), 42 - k); } ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = lw;
+    // lace jabot, high collar, cameo brooch
+    ctx.fillStyle = BG; ctx.beginPath(); ctx.moveTo(-7, 16); ctx.quadraticCurveTo(-8, 30, 0, 38); ctx.quadraticCurveTo(8, 30, 7, 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-5.5, 8, 11, 9); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = acc; E(0, 21, 3, 3.8); ctx.fill();
+    // hair: a pompadour with a bun
+    ctx.fillStyle = INK; E(0, -28, 8.5, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-13, 3); ctx.bezierCurveTo(-23, -10, -17, -27, 0, -27); ctx.bezierCurveTo(17, -27, 23, -10, 13, 3); ctx.closePath(); ctx.fill();
+    // face
+    ctx.fillStyle = BG; E(0, 0.5, 11.5, 15); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-12, -4); ctx.quadraticCurveTo(-11, -15, 0, -15.5); ctx.quadraticCurveTo(11, -15, 12, -4); ctx.quadraticCurveTo(7, -11, 0, -10.5); ctx.quadraticCurveTo(-7, -11, -12, -4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = BG; ctx.lineWidth = 1.1 / s; ctx.beginPath(); ctx.moveTo(-12, -16); ctx.quadraticCurveTo(-4, -24, 6, -23); ctx.stroke();
+    ctx.strokeStyle = INK;
+    if (o.hat === 'hat') {
+      ctx.fillStyle = INK; E(0, -21, 28, 6, -0.1); ctx.fill(); E(1, -27, 14, 8, -0.1); ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 3.4 / s; ctx.beginPath(); ctx.moveTo(-12, -24.5); ctx.quadraticCurveTo(0, -22, 14, -26.5); ctx.stroke();
+      ctx.lineWidth = 2.6 / s; ctx.beginPath(); ctx.moveTo(10, -30); ctx.quadraticCurveTo(22, -40, 30, -37); ctx.moveTo(10, -30); ctx.quadraticCurveTo(18, -44, 26, -45); ctx.stroke();
+      ctx.strokeStyle = INK;
+    }
+    ctx.fillStyle = INK; ctx.lineWidth = 1.2 / s;
+    E(-4.5, -1.5, 1.5, 1.7); ctx.fill(); E(4.5, -1.5, 1.5, 1.7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-7.5, -5.5); ctx.quadraticCurveTo(-4.5, -7, -2, -5.6); ctx.moveTo(7.5, -5.5); ctx.quadraticCurveTo(4.5, -7, 2, -5.6);
+    ctx.moveTo(0, 0); ctx.lineTo(-1.2, 4.2); ctx.lineTo(0.8, 4.6); ctx.stroke();
+    ctx.strokeStyle = HI; ctx.lineWidth = 1.7 / s; ctx.beginPath(); ctx.moveTo(-2.6, 8.4); ctx.quadraticCurveTo(0, 10, 2.6, 8.4); ctx.stroke();
+    ctx.fillStyle = acc; E(-12, 5.5, 1.6, 2); ctx.fill(); E(12, 5.5, 1.6, 2); ctx.fill();
+    ctx.strokeStyle = H.rgba(MUTED, 0.8); ctx.lineWidth = 0.9 / s; ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(6 + k * 1.6, 4 + k); ctx.lineTo(8.4 + k * 1.2, 8.5 + k * 0.6); } ctx.stroke();
+  } else {
+    if (full) { ctx.fillStyle = INK; ctx.fillRect(-11.5, 84, 9.5, 37); ctx.fillRect(2, 84, 9.5, 37); E(-8.5, 122.5, 8.5, 3.4); ctx.fill(); E(8.5, 122.5, 8.5, 3.4); ctx.fill(); }
+    // frock coat
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(-8, 14); ctx.quadraticCurveTo(-27, 17, -30, 34);
+    ctx.lineTo(full ? -27 : -33, full ? 94 : 84); ctx.lineTo(full ? 27 : 33, full ? 94 : 84); ctx.lineTo(30, 34); ctx.quadraticCurveTo(27, 17, 8, 14); ctx.closePath(); ctx.fill();
+    // shirt front, lapels, buttons
+    ctx.fillStyle = BG; ctx.beginPath(); ctx.moveTo(-8, 14); ctx.lineTo(0, 46); ctx.lineTo(8, 14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = BG; ctx.lineWidth = 1.2 / s; ctx.beginPath(); ctx.moveTo(-9, 16); ctx.lineTo(-16, 36); ctx.lineTo(-2, 50); ctx.moveTo(9, 16); ctx.lineTo(16, 36); ctx.lineTo(2, 50); ctx.stroke();
+    ctx.fillStyle = BG; for (const by of [58, 68]) { E(0, by, 1.6, 1.6); ctx.fill(); }
+    ctx.strokeStyle = INK; ctx.lineWidth = lw;
+    // neck, wing collar, bow tie
+    ctx.fillStyle = BG; ctx.beginPath(); ctx.rect(-5, 9, 10, 9); ctx.fill();
+    ctx.lineWidth = 1.4 / s; ctx.beginPath(); ctx.moveTo(-6, 11); ctx.lineTo(-9.5, 20); ctx.lineTo(-2, 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, 11); ctx.lineTo(9.5, 20); ctx.lineTo(2, 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(0, 22.5); ctx.lineTo(-10, 17.5); ctx.lineTo(-10, 27.5); ctx.closePath(); ctx.moveTo(0, 22.5); ctx.lineTo(10, 17.5); ctx.lineTo(10, 27.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = INK; E(0, 22.5, 2.4, 2.8); ctx.fill();
+    ctx.lineWidth = lw;
+    // head
+    ctx.fillStyle = BG; E(-13, 0.5, 2.6, 4); ctx.fill(); ctx.stroke(); E(13, 0.5, 2.6, 4); ctx.fill(); ctx.stroke();
+    E(0, 0, 12.5, 16); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK;
+    if (o.stache === 'chops' || o.chops) { E(-11, 4, 3.2, 8, 0.12); ctx.fill(); E(11, 4, 3.2, 8, -0.12); ctx.fill(); }
+    if (o.hat === 'top') {
+      E(0, -11.5, 21, 4.6); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-13, -12); ctx.lineTo(-14.5, -41); ctx.quadraticCurveTo(0, -45, 14.5, -41); ctx.lineTo(13, -12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = acc; ctx.fillRect(-13.4, -20.5, 26.8, 5.2);
+      ctx.strokeStyle = BG; ctx.lineWidth = 1.2 / s; ctx.beginPath(); ctx.moveTo(-9.5, -38); ctx.lineTo(-9, -24); ctx.moveTo(-6.5, -38.5); ctx.lineTo(-6.2, -30); ctx.stroke();
+    } else if (o.hat === 'bowler') {
+      E(0, -10.5, 20, 4); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-14, -11); ctx.bezierCurveTo(-15.5, -34, 15.5, -34, 14, -11); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = acc; ctx.fillRect(-14, -16, 28, 4);
+      ctx.strokeStyle = BG; ctx.lineWidth = 1.2 / s; ctx.beginPath(); ctx.moveTo(-9, -26); ctx.quadraticCurveTo(-6, -30, -1, -31); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(-12.5, -3); ctx.bezierCurveTo(-15, -20, 15, -21, 12.5, -3); ctx.quadraticCurveTo(10, -11, 2, -11); ctx.quadraticCurveTo(-3, -8, -12.5, -3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = BG; ctx.lineWidth = 1.1 / s; ctx.beginPath(); ctx.moveTo(2, -11.5); ctx.lineTo(4, -17.5); ctx.stroke();
+    }
+    ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 1.3 / s;
+    E(-4.8, -2.5, 1.5, 1.6); ctx.fill(); E(4.8, -2.5, 1.5, 1.6); ctx.fill();
+    ctx.lineWidth = 1.8 / s; ctx.beginPath(); ctx.moveTo(-8, -6.5); ctx.lineTo(-2.4, -7.4); ctx.moveTo(8, -6.5); ctx.lineTo(2.4, -7.4); ctx.stroke();
+    ctx.lineWidth = 1.3 / s; ctx.beginPath(); ctx.moveTo(0, -1.5); ctx.lineTo(-1.6, 3.6); ctx.lineTo(1.4, 4); ctx.stroke();
+    if (o.monocle) { ctx.lineWidth = 1.5 / s; E(4.8, -2.5, 5, 5); ctx.stroke(); ctx.lineWidth = 0.9 / s; ctx.beginPath(); ctx.moveTo(9.5, -0.5); ctx.quadraticCurveTo(15, 8, 11, 22); ctx.stroke(); }
+    if (o.stache === 'walrus') {
+      ctx.beginPath(); ctx.moveTo(0, 5); ctx.quadraticCurveTo(-9, 5, -12.5, 13.5); ctx.quadraticCurveTo(-6, 10.5, 0, 10.5); ctx.quadraticCurveTo(6, 10.5, 12.5, 13.5); ctx.quadraticCurveTo(9, 5, 0, 5); ctx.closePath(); ctx.fill();
+    } else if (o.stache === 'chops') {
+      ctx.lineWidth = 2.8 / s; ctx.beginPath(); ctx.moveTo(-7, 8); ctx.quadraticCurveTo(0, 6, 7, 8); ctx.stroke();
+    } else {
+      ctx.lineWidth = 3.8 / s; ctx.beginPath(); ctx.moveTo(0, 7.2); ctx.quadraticCurveTo(-6, 11.5, -11.5, 7.5); ctx.quadraticCurveTo(-15.5, 4.5, -15.5, 0.5);
+      ctx.moveTo(0, 7.2); ctx.quadraticCurveTo(6, 11.5, 11.5, 7.5); ctx.quadraticCurveTo(15.5, 4.5, 15.5, 0.5); ctx.stroke();
+    }
+    ctx.strokeStyle = H.rgba(MUTED, 0.8); ctx.lineWidth = 0.9 / s; ctx.beginPath(); for (let k = 0; k < 3; k++) { ctx.moveTo(6.5 + k * 1.6, 11 + k * 0.4); ctx.lineTo(8.6 + k * 1.2, 14 - k * 0.4); } ctx.stroke();
+  }
+  // a raised arm with a coffee cup
+  const cup = o.cup || 0;
+  if (cup > 0) {
+    ctx.save(); if (o.cupLeft) ctx.scale(-1, 1);
+    const k = H.ease.back(H.clamp(cup));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = BG; ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(25, 30); ctx.lineTo(37, 52); ctx.lineTo(46, 39); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = BG; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(47, 37.5, 4.2, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.translate(55, 30); ctx.scale(k, k);
+    ctx.beginPath(); ctx.arc(8, 0, 3.6, -1.3, 1.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-7, -6); ctx.lineTo(-5, 6); ctx.lineTo(5, 6); ctx.lineTo(7, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-10, 8.5); ctx.lineTo(10, 8.5); ctx.stroke();
+    ctx.strokeStyle = H.rgba(MUTED, 0.75); ctx.lineWidth = 1.3 / s;
+    for (let w = 0; w < 2; w++) { ctx.beginPath(); for (let j = 0; j <= 8; j++) { const yy = -10 - j * 2.2, xx = w * 5 - 2.5 + Math.sin(j * 0.9 + t * 3 + w * 2) * 1.5; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// an oval cameo portrait
+function cameo(ctx, x, y, s, o, a = 1) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.beginPath(); ctx.ellipse(x, y + 14 * s, 44 * s, 58 * s, 0, 0, 7); ctx.fillStyle = CARD; ctx.fill();
+  ctx.save(); ctx.clip(); person(ctx, x, y + 6 * s, s, o); ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(x, y + 14 * s, 44 * s, 58 * s, 0, 0, 7); ctx.stroke();
+  ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y + 14 * s, 44 * s + 6, 58 * s + 6, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+// an AI agent: a small terminal window with a prompt
+function agentIcon(ctx, x, y, s, col, a = 1) {
+  if (a <= 0 || s <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = BG; ctx.strokeStyle = col; ctx.lineWidth = 2.2 / s; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.roundRect(-21, -16, 42, 32, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(-21, -16, 42, 8, [5, 5, 0, 0]); ctx.fill();
+  ctx.lineWidth = 2.6 / s; ctx.beginPath(); ctx.moveTo(-13, -2); ctx.lineTo(-7, 3.5); ctx.lineTo(-13, 9); ctx.moveTo(-2, 9); ctx.lineTo(9, 9); ctx.stroke();
+  ctx.restore();
+}
+// a clerk's standing desk
+function desk(ctx, x, y) {
+  ctx.save(); ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 42, y); ctx.lineTo(x + 44, y - 5); ctx.lineTo(x + 44, y + 1); ctx.lineTo(x - 42, y + 6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 34, y + 6); ctx.lineTo(x - 36, y + 68); ctx.moveTo(x + 36, y + 2); ctx.lineTo(x + 38, y + 68); ctx.moveTo(x - 35, y + 44); ctx.lineTo(x + 37, y + 42); ctx.stroke();
+  ctx.restore();
+}
+// a lever espresso machine with a pressure gauge
+function coffeeMachine(ctx, x, y, s, a, t) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = INK; ctx.fillStyle = BG; ctx.lineWidth = 2 / s; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.roundRect(-52, 36, 104, 14, 4); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(-44, 28, 62, 8); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1 / s; ctx.beginPath(); for (let k = 1; k < 8; k++) { ctx.moveTo(-44 + k * 7.75, 28); ctx.lineTo(-44 + k * 7.75, 36); } ctx.stroke(); ctx.lineWidth = 2 / s;
+  // boiler with a domed top
+  ctx.beginPath(); ctx.moveTo(-4, 36); ctx.lineTo(-4, -38); ctx.arc(21, -38, 25, Math.PI, 0); ctx.lineTo(46, 36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(167,158,149,0.28)'; ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = H.rgba(MUTED, 0.7); ctx.lineWidth = 1 / s; ctx.beginPath(); for (let k = 0; k < 7; k++) { ctx.moveTo(34 + k * 1.6, -30 + k * 3); ctx.lineTo(34 + k * 1.6, 30); } ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2 / s;
+  ctx.beginPath(); ctx.moveTo(-4, -38); ctx.lineTo(46, -38); ctx.moveTo(-4, 22); ctx.lineTo(46, 22); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(21, -63); ctx.lineTo(21, -70); ctx.stroke(); ctx.beginPath(); ctx.arc(21, -74, 4, 0, 7); ctx.fill();
+  // gauge
+  ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(21, -14, 11, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 1 / s; ctx.beginPath(); for (let k = 0; k < 7; k++) { const an = Math.PI * (0.85 + k * 0.22); ctx.moveTo(21 + Math.cos(an) * 8, -14 + Math.sin(an) * 8); ctx.lineTo(21 + Math.cos(an) * 10, -14 + Math.sin(an) * 10); } ctx.stroke();
+  const an = Math.PI * (1.45 + 0.08 * Math.sin(t * 2.4));
+  ctx.strokeStyle = HI; ctx.lineWidth = 1.8 / s; ctx.beginPath(); ctx.moveTo(21, -14); ctx.lineTo(21 + Math.cos(an) * 8, -14 + Math.sin(an) * 8); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2 / s;
+  // group head, portafilter, lever
+  ctx.fillStyle = BG; ctx.beginPath(); ctx.rect(-34, -12, 30, 13); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(-36, 1, 26, 7, 2); ctx.fill();
+  ctx.lineWidth = 4.5 / s; ctx.beginPath(); ctx.moveTo(-36, 4.5); ctx.lineTo(-56, 9); ctx.stroke();
+  ctx.lineWidth = 2 / s; ctx.beginPath(); ctx.moveTo(-27, 8); ctx.lineTo(-27, 12); ctx.moveTo(-19, 8); ctx.lineTo(-19, 12); ctx.stroke();
+  ctx.lineWidth = 3.6 / s; ctx.beginPath(); ctx.moveTo(-20, -12); ctx.lineTo(-44, -62); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-45.5, -65, 5.5, 0, 7); ctx.fill();
+  // cup under the spouts, steam wand
+  ctx.fillStyle = BG; ctx.lineWidth = 1.6 / s; ctx.beginPath(); ctx.moveTo(-30, 15); ctx.lineTo(-28.5, 27); ctx.lineTo(-17.5, 27); ctx.lineTo(-16, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 2.6 / s; ctx.beginPath(); ctx.moveTo(46, -6); ctx.lineTo(60, 0); ctx.lineTo(60, 22); ctx.stroke();
+  ctx.strokeStyle = H.rgba(MUTED, 0.7); ctx.lineWidth = 1.4 / s;
+  for (let w = 0; w < 3; w++) { ctx.beginPath(); for (let j = 0; j <= 10; j++) { const yy = -82 - j * 2.6, xx = 21 + (w - 1) * 7 + Math.sin(j * 0.8 + t * 2.6 + w * 1.7) * 2.2; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  ctx.restore();
+}
+// a craft: a small document with a folded corner
+function craftGlyph(ctx, x, y, h, col, a = 1) {
+  if (a <= 0 || h <= 0) return;
+  const w = h * 0.78, c = h * 0.26;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-w / 2, -h / 2); ctx.lineTo(w / 2 - c, -h / 2); ctx.lineTo(w / 2, -h / 2 + c); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath(); ctx.fill();
+  if (h >= 14) { ctx.fillStyle = BG; for (let k = 0; k < 3; k++) ctx.fillRect(-w / 2 + h * 0.14, -h * 0.12 + k * h * 0.18, (w - h * 0.28) * (k === 2 ? 0.6 : 1), h * 0.07); }
+  ctx.restore();
+}
+const MONO = '700 30px "Courier New", Courier, monospace';
+function cmdLabel(ctx, str, x, y, p, a = 1) {
+  if (p <= 0 || a <= 0) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.font = MONO;
+  const w = ctx.measureText(str).width, n = Math.ceil(str.length * H.clamp(p));
+  ctx.fillStyle = BG; ctx.fillRect(x - 10, y - 28, w + 20, 40);
+  ctx.strokeStyle = HI; ctx.lineWidth = 1.5; ctx.strokeRect(x - 10, y - 28, w + 20, 40);
+  ctx.fillStyle = HI; ctx.fillText(str.slice(0, n), x, y);
+  if (p < 1) { const cw = ctx.measureText(str.slice(0, n)).width; ctx.fillRect(x + cw + 2, y - 22, 3, 28); }
+  ctx.restore();
+}
+function hexPath(ctx, x, y, r) { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; k ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); }
+
+// ---- org scene geometry (panel 2, world coords) ----
+const P2 = 1440, HUB = [640, P2 + 350];
+const DESKS = [[215, P2 + 116], [215, P2 + 304], [215, P2 + 492], [1065, P2 + 116], [1065, P2 + 304], [1065, P2 + 492]];
+const CAST = [
+  { kind: 'lady', hat: 'updo', accent: HI },
+  { kind: 'gent', hat: 'top', stache: 'handlebar' },
+  { kind: 'gent', hat: 'bowler', stache: 'walrus', cupLeft: true },
+  { kind: 'gent', hat: 'top', stache: 'handlebar', monocle: true },
+  { kind: 'lady', hat: 'hat' },
+  { kind: 'gent', hat: 'none', stache: 'chops' },
+];
+const COOL_SPOTS = [[500, P2 + 296], [410, P2 + 336], [792, P2 + 306]];
+const ZF = 0.12;
+const PERSON_X = -48, AGENT = [38, 30];
+
+// ---- the network: stores and people (circles), built once, deterministic ----
+let NET = null;
+function buildNet() {
+  if (NET) return NET;
+  const r = H.rng(2026), NS = 18, NP = 264, N = NS + NP;
+  const edges = [], adj = Array.from({ length: N }, () => []), pool = [];
+  const link = (p, s) => { if (adj[p].includes(s)) return; edges.push([p, s]); adj[p].push(s); adj[s].push(p); pool.push(s); };
+  for (let s = 0; s < NS; s++) pool.push(s, s);
+  for (let p = NS; p < N; p++) {
+    const k = p - NS;
+    if (k < NS - 1) { link(p, k + 1); link(p, Math.floor(r() * (k + 1))); continue; }   // bridges keep the network in one piece
+    link(p, pool[Math.floor(r() * pool.length)]);
+    if (r() < 0.14) link(p, pool[Math.floor(r() * pool.length)]);
+  }
+  const BX0 = 60, BX1 = 1220, BY0 = 56, BY1 = 650, cx = 640, cy = 350;
+  const pos = Array.from({ length: N }, () => [cx + r.range(-520, 520), cy + r.range(-280, 280)]);
+  const kk = Math.sqrt(((BX1 - BX0) * (BY1 - BY0)) / N) * 0.6;
+  for (let it = 0; it < 300; it++) {
+    const temp = 40 * (1 - it / 300) + 0.5, disp = pos.map(() => [0, 0]);
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      const dx = pos[i][0] - pos[j][0], dy = pos[i][1] - pos[j][1], d2 = dx * dx + dy * dy + 0.01;
+      if (d2 > 90000) continue;
+      const f = ((kk * kk) / d2) * (i < NS && j < NS ? 6 : 1); disp[i][0] += dx * f; disp[i][1] += dy * f; disp[j][0] -= dx * f; disp[j][1] -= dy * f;
+    }
+    for (const [a, b] of edges) {
+      const dx = pos[a][0] - pos[b][0], dy = pos[a][1] - pos[b][1], d = Math.hypot(dx, dy) + 0.01, f = (d / kk) * 1.4;
+      disp[a][0] -= dx * f; disp[a][1] -= dy * f; disp[b][0] += dx * f; disp[b][1] += dy * f;
+    }
+    for (let i = 0; i < N; i++) {
+      disp[i][0] += (cx - pos[i][0]) * 0.03; disp[i][1] += (cy - pos[i][1]) * 0.09;
+      const L = Math.hypot(disp[i][0], disp[i][1]) || 1, s = Math.min(L, temp) / L;
+      pos[i][0] += disp[i][0] * s; pos[i][1] += disp[i][1] * s;
+    }
+  }
+  // fit the layout to the frame
+  { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pos) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    for (const p of pos) { p[0] = H.map(p[0], x0, x1, BX0, BX1); p[1] = H.map(p[1], y0, y1, BY0, BY1); } }
+  // our team's store sits at the centre, with its six people where the org scene left them
+  let h0 = 0, best = 1e9;
+  for (let s = 0; s < NS; s++) { const d = Math.hypot(pos[s][0] - cx, pos[s][1] - cy) + (adj[s].length > 14 ? 400 : 0); if (d < best) { best = d; h0 = s; } }
+  const C = [pos[h0][0], pos[h0][1]];
+  for (let i = 0; i < N; i++) if (i !== h0) {
+    const dx = pos[i][0] - C[0], dy = pos[i][1] - C[1], d = Math.hypot(dx / 1.9, dy);
+    if (d < 46) { const s = 46 / (d || 1); pos[i][0] = C[0] + dx * s; pos[i][1] = C[1] + dy * s; }
+  }
+  const org = DESKS.map((d) => { const id = pos.length; pos.push([C[0] + (d[0] - HUB[0]) * ZF, C[1] + (d[1] + 30 - HUB[1]) * ZF]); adj.push([h0]); adj[h0].push(id); edges.push([id, h0]); return id; });
+  // crafts: one person -> a store -> two or three other people on that store
+  const ev = [];
+  for (let s = 0; s < NS; s++) {
+    const mem = adj[s].filter((i) => !org.includes(i));
+    const n = s === h0 ? 0 : mem.length > 14 ? 3 : 2;
+    for (let j = 0; j < n && mem.length > 3; j++) {
+      const src = mem[Math.floor(r() * mem.length)], to = [];
+      const want = r() < 0.5 ? 2 : 3;
+      for (let g = 0; g < 20 && to.length < want; g++) { const c = mem[Math.floor(r() * mem.length)]; if (c !== src && !to.includes(c)) to.push(c); }
+      ev.push({ a: src, s, to, t0: 61.6 + r() * 6.6 });
+    }
+  }
+  ev.push({ a: org[0], s: h0, to: [org[4], org[2]], t0: 62.0 });
+  ev.sort((x, y) => x.t0 - y.t0);
+  NET = { pos, edges, adj, NS, h0, org, ev, C };
+  return NET;
+}
+const EV_D = 0.7;
+function drawNet(ctx, t, kz, alpha) {
+  if (alpha <= 0) return;
+  const n = buildNet(), [cx, cy] = n.C;
+  const P = (i) => [cx + (n.pos[i][0] - cx) * kz, cy + (n.pos[i][1] - cy) * kz];
+  const zs = Math.min(1.8, Math.sqrt(kz));
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = H.rgba(GREY, 0.8); ctx.lineWidth = 1.2; ctx.beginPath();
+  for (const [a, b] of n.edges) { const pa = P(a), pb = P(b); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); }
+  ctx.stroke();
+  const got = new Map(), pulse = new Map(), gave = new Set();
+  const run = (pa, pb, u) => {
+    const e = H.ease.inOut(u), x = pa[0] + (pb[0] - pa[0]) * e, y = pa[1] + (pb[1] - pa[1]) * e;
+    ctx.strokeStyle = HI; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(x, y); ctx.stroke();
+    return [x, y];
+  };
+  const chips = [];
+  for (const e of n.ev) {
+    if (t < e.t0) continue;
+    const u1 = (t - e.t0) / EV_D, u2 = (t - e.t0 - EV_D - 0.15) / EV_D, pa = P(e.a), ps = P(e.s);
+    gave.add(e.a);
+    if (u1 < 1) chips.push(run(pa, ps, u1));
+    else {
+      pulse.set(e.s, Math.max(pulse.get(e.s) || 0, e.t0 + EV_D));
+      if (u2 > 0 && u2 < 1) for (const c of e.to) chips.push(run(ps, P(c), u2));
+      else if (u2 >= 1) for (const c of e.to) got.set(c, Math.max(got.get(c) || 0, e.t0 + 2 * EV_D + 0.15));
+    }
+  }
+  for (let i = n.NS; i < n.pos.length; i++) {
+    const [x, y] = P(i), rr = 4.6 * zs, g = got.get(i), hot = g != null;
+    ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+    ctx.strokeStyle = hot || gave.has(i) ? HI : INK; ctx.lineWidth = hot ? 2.6 : 1.6; ctx.stroke();
+    if (hot) { const fl = H.clamp(1 - (t - g) / 1.2); ctx.fillStyle = H.rgba(HI, 0.3 + 0.6 * fl); ctx.fill(); }
+  }
+  for (let s = 0; s < n.NS; s++) {
+    const [x, y] = P(s), rr = (9 + 1.5 * Math.sqrt(n.adj[s].length)) * zs * (s === n.h0 ? 1.15 : 1);
+    const pu = pulse.get(s);
+    if (pu != null) { const f = H.clamp((t - pu) / 0.9); if (f < 1) { ctx.strokeStyle = H.rgba(INK, 0.8 * (1 - f)); ctx.lineWidth = 2; hexPath(ctx, x, y, rr + 3 + f * 12); ctx.stroke(); } }
+    ctx.fillStyle = BG; hexPath(ctx, x, y, rr + 2.5); ctx.fill();
+    logo(ctx, x, y, rr * 1.9);
+  }
+  for (const c of chips) craftGlyph(ctx, c[0], c[1], 12, HI);
+  ctx.restore();
+}
+
+function drawOrg(ctx, t, A) {
+  const S = (a, b) => seg(t, a, b);
+  ctx.save(); ctx.globalAlpha = A;
+  smallCaps(ctx, 'Team A', 96, P2 + 44, 28, MUTED, 2);
+  smallCaps(ctx, 'Team B', 1184, P2 + 44, 28, MUTED, 2, 'right');
+  const agentAt = (i) => [DESKS[i][0] + AGENT[0], DESKS[i][1] + AGENT[1]];
+  // spokes from the hub to each agent
+  const sp = H.ease.inOut(S(51.8, 52.6));
+  if (sp > 0) DESKS.forEach((d, i) => {
+    const [ax, ay] = agentAt(i);
+    ctx.save(); ctx.strokeStyle = H.rgba(GREY, 0.95); ctx.lineWidth = 1.8; ctx.setLineDash([3, 6]);
+    ctx.beginPath(); ctx.moveTo(HUB[0], HUB[1]); ctx.lineTo(HUB[0] + (ax + (i < 3 ? 26 : -26) - HUB[0]) * sp, HUB[1] + (ay - HUB[1]) * sp); ctx.stroke(); ctx.restore();
+  });
+  // the coffee machine
+  coffeeMachine(ctx, HUB[0], HUB[1], 1.5, 1 - S(45.0, 45.6), t);
+  const out = H.ease.inOut(S(36.6, 38.2)), back = H.ease.inOut(S(43.2, 44.8)), walk = out * (1 - back);
+  const moving = (out > 0 && out < 1) || (back > 0 && back < 1);
+  const cupA = S(38.2, 38.6) * (1 - S(45.0, 45.4));
+  const wall = S(46.6, 47.4) * (1 - S(50.5, 51.3));
+  DESKS.forEach((d, i) => {
+    const [ax, ay] = agentAt(i);
+    let px = d[0] + PERSON_X, py = d[1];
+    if (i < 3 && walk > 0) { px = H.lerp(px, COOL_SPOTS[i][0], walk); py = H.lerp(py, COOL_SPOTS[i][1], walk); if (moving) py -= Math.abs(Math.sin((out + back) * Math.PI * 7 + i)) * 4; }
+    desk(ctx, d[0] + 40, d[1] + 50);
+    if (wall > 0) {
+      const x0 = d[0] - 104, y0 = d[1] - 60, w = 216, h = 182, per = 2 * (w + h);
+      ctx.save(); ctx.strokeStyle = MUTED; ctx.lineWidth = 2.2; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.save(); ctx.clip();
+      ctx.restore(); ctx.globalAlpha *= S(50.5, 51.3) > 0 ? 1 - S(50.5, 51.3) : 1;
+      ctx.beginPath(); const L = per * H.clamp(S(46.6, 47.4));
+      const pts = [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h], [x0, y0]]; let rem = L; ctx.moveTo(x0, y0);
+      for (let k = 1; k < 5 && rem > 0; k++) { const len = k % 2 ? w : h, u = Math.min(1, rem / len); ctx.lineTo(H.lerp(pts[k - 1][0], pts[k][0], u), H.lerp(pts[k - 1][1], pts[k][1], u)); rem -= len; }
+      ctx.stroke(); ctx.restore();
+    }
+    // agent on the desk
+    const ap = S(45.2 + i * 0.22, 45.6 + i * 0.22);
+    const recv = i === 4 || i === 2, src = i === 0;
+    const hotA = recv ? S(56.0, 56.3) : src ? S(53.0, 53.3) : 0;
+    agentIcon(ctx, ax, ay, 1.15 * H.ease.back(ap), hotA > 0.5 ? HI : INK, ap > 0 ? 1 : 0);
+    // crafts pile up beside each agent
+    for (let k = 0; k < 3; k++) { const c = S(47.4 + k * 0.6 + i * 0.09, 47.7 + k * 0.6 + i * 0.09); if (c > 0) craftGlyph(ctx, ax + 40, d[1] + 38 - k * 19, 17 * H.ease.back(c), H.rgba(HI, 0.6)); }
+    if (recv && hotA > 0) craftGlyph(ctx, ax - 40, ay - 2, 22 * H.ease.back(hotA), HI);
+    person(ctx, px, py, 0.95, Object.assign({ full: true, cup: i < 3 ? cupA : 0 }, CAST[i]), t);
+    // the person approves before the craft leaves
+    if (src) tickMark(ctx, d[0] + PERSON_X + 36, d[1] - 34, 16, S(53.0, 53.4), OK, 4);
+  });
+  // the tip, said over coffee
+  const tipIn = S(38.8, 40.2), tipOut = S(42.0, 43.2);
+  if (tipIn > 0 && tipOut < 1) {
+    ctx.save(); ctx.font = '700 40px "Caveat"'; ctx.fillStyle = INK;
+    const s = '“run the smoke test first”', w = ctx.measureText(s).width, x0 = HUB[0] - w / 2, y0 = P2 + 196;
+    ctx.globalAlpha *= 1 - tipOut;
+    writeOn(ctx, s, x0, y0 - tipOut * 34, tipIn);
+    ctx.restore();
+    if (tipOut > 0) { const r = H.rng(88); for (let k = 0; k < 22; k++) { const x = x0 + r.range(0, w), y = y0 - 10 - tipOut * r.range(30, 90), rr = r.range(1.6, 3); ctx.fillStyle = H.rgba(MUTED, 0.6 * (1 - tipOut)); ctx.beginPath(); ctx.arc(x + Math.sin(tipOut * 6 + k) * 5, y, rr, 0, 7); ctx.fill(); } }
+    // it sets off towards Team B and never arrives
+    const go = S(40.4, 41.4);
+    if (go > 0) {
+      ctx.save(); ctx.globalAlpha *= 1 - tipOut; ctx.strokeStyle = MUTED; ctx.lineWidth = 2.4; ctx.setLineDash([9, 7]); ctx.lineCap = 'round'; ctx.beginPath();
+      const n = Math.floor(30 * H.ease.out(go));
+      for (let k = 0; k <= n; k++) { const p = bez([x0 + w + 14, y0 - 14], [870, P2 + 130], [930, P2 + 152], k / 30); k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+      ctx.stroke(); ctx.setLineDash([]);
+      crossMark(ctx, 946, P2 + 156, 11, S(41.3, 41.6), HI, 4.5);
+      ctx.restore();
+    }
+  }
+  // the hub: the team's store
+  const hb = H.ease.back(S(51.0, 51.8));
+  if (hb > 0) {
+    ctx.fillStyle = BG; hexPath(ctx, HUB[0], HUB[1], 82 * hb); ctx.fill();
+    const pu = S(54.6, 55.4); if (pu > 0 && pu < 1) { ctx.strokeStyle = H.rgba(INK, 0.8 * (1 - pu)); ctx.lineWidth = 3; hexPath(ctx, HUB[0], HUB[1], 82 + pu * 26); ctx.stroke(); }
+    logo(ctx, HUB[0], HUB[1], 150 * hb, S(51.3, 52.2));
+  }
+  // a craft travels: one agent -> the store -> the two agents that need it
+  const a0 = agentAt(0), f1 = S(53.6, 54.6);
+  if (f1 > 0 && f1 < 1) { const p = bez([a0[0] + 26, a0[1]], [460, P2 + 150], HUB, H.ease.inOut(f1)); craftGlyph(ctx, p[0], p[1], 26, HI); }
+  const f2 = S(55.0, 56.0);
+  if (f2 > 0 && f2 < 1) for (const i of [4, 2]) { const d = agentAt(i), end = [d[0] - 40, d[1] - 2]; const p = bez(HUB, [(HUB[0] + end[0]) / 2, (HUB[1] + end[1]) / 2 - 60], end, H.ease.inOut(f2)); craftGlyph(ctx, p[0], p[1], 26, HI); }
+  ctx.restore();
+}
+
+function explainer(ctx, W, H_, t) {
+  const S = (a, b) => seg(t, a, b);
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H_);
+  const KEYS = [[0, 0], [3.4, 0], [4.5, 720], [35.0, 720], [36.0, 1440], [DURATION, 1440]];
+  let sy = 1440;
+  for (let i = 0; i < KEYS.length - 1; i++) if (t >= KEYS[i][0] && t <= KEYS[i + 1][0]) { sy = H.lerp(KEYS[i][1], KEYS[i + 1][1], H.ease.inOut((t - KEYS[i][0]) / (KEYS[i + 1][0] - KEYS[i][0] || 1))); break; }
+  const L = 70;
+  ctx.save(); ctx.translate(0, -sy);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+  // ===== panel 0: the hook =====
+  if (sy < 720) {
+    const a = H.ease.out(S(0.5, 1.1));
+    ctx.fillStyle = INK; ctx.fillRect(L, 196, 1140 * H.ease.out(S(0, 0.6)), 4);
+    ctx.fillStyle = HI; ctx.fillRect(L, 196, 60, 9);
+    logo(ctx, 176, 372, 212 * H.ease.back(S(0.1, 0.8)), S(0.5, 1.6));
+    ctx.globalAlpha = a; smallCaps(ctx, 'Craft Sharing Protocol', 318, 318, 28, HI, 2);
+    ctx.fillStyle = INK; ctx.font = '700 96px "Libre Baskerville"'; ctx.fillText('Solve it once.', 312, 430 + (1 - a) * 14);
+    ctx.globalAlpha = 1;
+  }
+
+  // ===== panel 1: Alice, the craft, the store, Bob (top at 720) =====
+  if (sy > 0 && sy < 1440) {
+    const P = 720, bw = 350;
+    const ALICE = { kind: 'lady', hat: 'updo', accent: HI }, BOB = { kind: 'gent', hat: 'top', stache: 'handlebar', accent: HI };
+    // --- Alice: three hours of trial and error
+    const ax = 220, numA = P + 148, barA = P + 166;
+    const aa = S(4.5, 5.0);
+    cameo(ctx, 125, P + 172, 1.7, ALICE, aa);
+    ctx.globalAlpha = aa;
+    ctx.fillStyle = INK; ctx.font = '600 30px "Inter"'; ctx.textAlign = 'center'; ctx.fillText('Alice', 125, P + 334); ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(51,48,46,0.07)'; ctx.fillRect(ax, barA, bw, 36);
+    for (let h = 0; h <= 3; h++) { ctx.fillStyle = h % 3 ? GRID : 'rgba(51,48,46,0.4)'; ctx.fillRect(ax + bw * h / 3 - (h === 3 ? 1 : 0), barA - 6, 1, 48); }
+    const pa = H.ease.inOut(S(5.4, 10.4));
+    ctx.fillStyle = CHIP; ctx.fillRect(ax, barA, bw * pa, 36);
+    ctx.fillStyle = INK; ctx.font = '700 64px "Libre Baskerville"'; ctx.fillText(fmtHM(Math.round(180 * pa)), ax - 4, numA);
+    ctx.globalAlpha = 1;
+    // failed attempts along the way, then the one that works
+    [0.16, 0.36, 0.55, 0.76].forEach((f) => { const p = H.clamp((pa - f) / 0.05); crossMark(ctx, ax + bw * f, barA + 60, 8, p, HI, 3.4); });
+    tickMark(ctx, ax + bw - 12, barA + 56, 14, S(10.4, 10.8), OK, 4.5);
+    const agA = [ax + 30, P + 290];
+    agentIcon(ctx, agA[0], agA[1], 1.15 * H.ease.back(S(5.0, 5.4)), t > 12.2 && t < 18.2 ? HI : INK, aa);
+
+    // --- the craft card
+    const cx0 = 60, cy0 = P + 372, cw = 548, ch = 284;
+    const ca = H.ease.out(S(12.8, 13.4));
+    leader(ctx, agA[0], agA[1] + 22, agA[0] - 4, P + 340, agA[0], cy0 - 8, 9, INK, S(12.0, 12.6), 2.2);
+    cmdLabel(ctx, 'csp create', agA[0] + 50, P + 302, S(12.2, 13.0));
+    if (ca > 0) {
+      ctx.save(); ctx.globalAlpha = ca; ctx.translate(0, (1 - ca) * 12);
+      const fold = 34;
+      ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + cw - fold, cy0); ctx.lineTo(cx0 + cw, cy0 + fold); ctx.lineTo(cx0 + cw, cy0 + ch); ctx.lineTo(cx0, cy0 + ch); ctx.closePath();
+      ctx.fillStyle = H.rgba(HI, 0.05); ctx.fill(); ctx.strokeStyle = HI; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx0 + cw - fold, cy0); ctx.lineTo(cx0 + cw - fold, cy0 + fold); ctx.lineTo(cx0 + cw, cy0 + fold); ctx.stroke();
+      smallCaps(ctx, 'Craft', cx0 + 24, cy0 + 42, 24, HI, 2.4);
+      ctx.fillStyle = INK; ctx.font = '700 32px "Libre Baskerville"'; writeOn(ctx, 'Fast vendor approval', cx0 + 24, cy0 + 88, S(13.2, 13.8));
+      ctx.font = '400 28px "Inter"';
+      ['1. Use our contract template', '2. Legal and security in parallel', '3. Add your team’s cost code'].forEach((s, i) => writeOn(ctx, s, cx0 + 24, cy0 + 134 + i * 40, S(13.7 + i * 0.4, 14.2 + i * 0.4)));
+      ctx.font = '600 28px "Inter"'; ctx.fillStyle = HI; writeOn(ctx, '4. Over $10k? Finance first', cx0 + 24, cy0 + 254, S(31.4, 32.4));
+      // approval stamp, set at an angle
+      const rev = t >= 33.0, sp = rev ? S(33.0, 33.4) : S(15.0, 15.4) * (1 - S(32.6, 32.9));
+      if (sp > 0) {
+        const st = rev ? 'rev 2 · Alice approves' : 'Alice approves';
+        ctx.font = '700 34px "Caveat"'; const w = ctx.measureText(st).width + 50;
+        ctx.save(); ctx.translate(cx0 + cw - 48 - w / 2, cy0 + 34); ctx.rotate(-0.045); const k = 1 + (1 - H.ease.out(H.clamp(sp))) * 0.5; ctx.scale(k, k); ctx.globalAlpha *= Math.min(1, sp * 2);
+        ctx.strokeStyle = HI; ctx.lineWidth = 2.4; ctx.strokeRect(-w / 2, -25, w, 44);
+        tickMark(ctx, -w / 2 + 12, -6, 12, 1, HI, 3.4);
+        ctx.fillStyle = HI; ctx.fillText(st, -w / 2 + 36, 8); ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // --- the team store: a cabinet of crafts under the CSP mark
+    const sx0 = 690, sy0 = P + 62, sw = 530, sh = 262, cwd = 54, chh = 56, gp = 8;
+    const sa = H.ease.out(S(15.8, 16.4));
+    const slot = (i) => [sx0 + 21 + (i % 8) * (cwd + gp) + cwd / 2, sy0 + 70 + Math.floor(i / 8) * (chh + gp) + chh / 2];
+    const NEW = 15, spn = slot(NEW);
+    if (sa > 0) {
+      ctx.save(); ctx.globalAlpha = sa; ctx.translate(0, (1 - sa) * 10);
+      ctx.fillStyle = INK; ctx.fillRect(sx0 - 9, sy0 - 7, sw + 18, 7); ctx.fillRect(sx0 + 18, sy0 + sh, 22, 9); ctx.fillRect(sx0 + sw - 40, sy0 + sh, 22, 9);
+      ctx.fillStyle = BG; ctx.fillRect(sx0, sy0, sw, sh); ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.strokeRect(sx0, sy0, sw, sh);
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx0, sy0 + 60); ctx.lineTo(sx0 + sw, sy0 + 60); ctx.stroke();
+      logo(ctx, sx0 + 38, sy0 + 31, 44);
+      smallCaps(ctx, 'Team store', sx0 + 70, sy0 + 42, 28, INK, 1.8);
+      ctx.font = MONO; cmdLabel(ctx, 'csp share', sx0 + sw - 22 - ctx.measureText('csp share').width, sy0 + 40, S(16.4, 17.2));
+      for (let i = 0; i < 24; i++) {
+        const [x, y] = slot(i);
+        ctx.fillStyle = 'rgba(51,48,46,0.05)'; ctx.fillRect(x - cwd / 2, y - chh / 2, cwd, chh);
+        ctx.strokeStyle = 'rgba(51,48,46,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(x - cwd / 2 + 0.5, y - chh / 2 + 0.5, cwd - 1, chh - 1);
+        if (i < NEW) craftGlyph(ctx, x, y + 2, 38, CHIP);
+        else if (i === NEW && t >= 18.2) craftGlyph(ctx, x, y + 2, 38, HI);
+      }
+      ctx.restore();
+    }
+    const fl = S(17.2, 18.2);
+    if (fl > 0 && fl < 1) { const p = bez([cx0 + cw, cy0 + 60], [700, P + 30], spn, H.ease.inOut(fl)); craftGlyph(ctx, p[0], p[1], 38, HI); }
+    tickMark(ctx, spn[0] + 2, spn[1] - 30, 12, S(18.5, 18.9), OK, 4);
+
+    // --- Bob, below the store
+    const ba = S(20.0, 20.6);
+    if (ba > 0) {
+      const bx = 876, numB = P + 536, barB = P + 556, agB = [spn[0], P + 420];
+      cameo(ctx, 765, P + 496, 1.7, BOB, ba);
+      ctx.globalAlpha = ba;
+      ctx.fillStyle = INK; ctx.font = '600 30px "Inter"'; ctx.textAlign = 'center'; ctx.fillText('Bob', 765, P + 658); ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(51,48,46,0.07)'; ctx.fillRect(bx, barB, bw, 36);
+      for (let h = 0; h <= 3; h++) { ctx.fillStyle = h % 3 ? GRID : 'rgba(51,48,46,0.4)'; ctx.fillRect(bx + bw * h / 3 - (h === 3 ? 1 : 0), barB - 6, 1, 48); }
+      const pb = H.ease.out(S(24.4, 25.6));
+      ctx.fillStyle = HI; ctx.fillRect(bx, barB, bw * (10 / 180) * pb, 36);
+      ctx.font = '700 64px "Libre Baskerville"'; ctx.fillText(fmtHM(Math.round(10 * pb)), bx - 4, numB);
+      const nw = ctx.measureText('0h 10m').width;
+      ctx.globalAlpha = 1;
+      handRing(ctx, bx - 4 + nw / 2, numB - 24, nw / 2 + 22, 42, S(25.8, 26.5), 77, HI, 3.4);
+      tickMark(ctx, bx + 32, barB + 56, 14, S(25.6, 26.0), OK, 4.5);
+      // his agent searches the store, and the craft comes down
+      agentIcon(ctx, agB[0], agB[1], 1.15 * H.ease.back(S(20.6, 21.0)), t > 24.0 ? HI : INK, 1);
+      ctx.font = MONO; cmdLabel(ctx, 'csp discover', agB[0] - 44 - ctx.measureText('csp discover').width, agB[1] + 10, S(21.4, 22.2));
+      leader(ctx, agB[0] + 14, agB[1] - 22, agB[0] + 26, P + 360, spn[0] + 12, spn[1] + chh / 2 + 6, 13, INK, S(22.0, 22.8), 2.2);
+      const dn = S(23.0, 24.0);
+      if (dn > 0 && dn < 1) { const p = bez([spn[0], spn[1]], [spn[0] - 30, P + 330], [agB[0], agB[1] - 8], H.ease.inOut(dn)); craftGlyph(ctx, p[0], p[1], 34, HI); }
+      // Bob's report goes back to the craft
+      const cardEdge = [cx0 + cw + 8, cy0 + 246];
+      leader(ctx, 765 - 82, P + 556, 650, P + 600, cardEdge[0], cardEdge[1], 17, HI, S(29.6, 30.6), 2.4);
+      const rp = S(30.2, 31.3);
+      if (rp > 0 && rp < 1) { const p = bez([765 - 82, P + 556], [650, P + 600], cardEdge, H.ease.inOut(rp)); craftGlyph(ctx, p[0], p[1] - 16, 26, HI); }
+    }
+  }
+
+  // ===== panel 2: across the org (top at 1440), then the pull-back =====
+  let z = 1, kz = 1 / ZF, zoomE = 0;
+  const NC = t > 58.9 ? buildNet().C : [640, 350];
+  if (sy > 720) {
+    zoomE = H.ease.inOut(S(59.0, 61.6));
+    z = H.lerp(1, ZF, zoomE);
+    kz = z / ZF;
+    const dA = 1 - S(60.5, 61.2);
+    if (dA > 0) {
+      ctx.save(); ctx.translate((NC[0] - 640) * zoomE, (NC[1] - 350) * zoomE); ctx.translate(HUB[0], HUB[1]); ctx.scale(z, z); ctx.translate(-HUB[0], -HUB[1]);
+      drawOrg(ctx, t, dA); ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  // ===== the network (screen space) =====
+  const nA = S(59.9, 60.9);
+  if (nA > 0) {
+    ctx.save(); ctx.translate((640 - NC[0]) * (1 - zoomE), (350 - NC[1]) * (1 - zoomE)); drawNet(ctx, t, kz, nA); ctx.restore();
+    const [cx, cy] = NC;
+    handRing(ctx, cx, cy, 84, 44, S(63.4, 64.2), 91, HI, 3);
+  }
+
+  // ===== takeaway =====
+  const tk = H.ease.out(S(66.0, 66.7));
+  if (tk > 0) {
+    ctx.save(); ctx.globalAlpha = tk;
+    ctx.fillStyle = H.rgba(BG, 0.95); ctx.fillRect(0, 556, W, 164);
+    ctx.fillStyle = INK; ctx.fillRect(L, 572, 1140 * tk, 3); ctx.fillStyle = HI; ctx.fillRect(L, 572, 46, 7);
+    logo(ctx, 116, 644, 92 * H.ease.back(S(66.1, 66.8)));
+    ctx.fillStyle = INK; ctx.font = '700 46px "Libre Baskerville"'; ctx.fillText('Solved once, reused wherever it fits', 184, 660 + (1 - tk) * 8);
+    ctx.restore();
+  }
+
+  H.grain(ctx, W, H_, 0.025, 5 + Math.floor(t * 12));
+}
+
+// ---------------- storyboard ----------------
+const BEATS = [
+  { n: 1, name: 'Hook', a: 0, b: 4.5, key: 2.6,
+    vo: 'What if every hard problem at work only had to be solved once?',
+    text: 'CSP logo · CRAFT SHARING PROTOCOL · “Solve it once.”',
+    flow: 'Opens on the salmon page. The masthead rule runs across, the black protocol mark draws from C to P, then the headline sets with a short rise. Nothing else.',
+    sound: 'Quiet room bed and the music pad fade in. Soft hiss as the rule runs. Pen follows the logo stroke. Tock as the headline settles.' },
+  { n: 2, name: 'Alice pays the full price', a: 4.5, b: 12.0, key: 10.9,
+    vo: 'Alice needs a vendor approved, fast. It takes her and her AI agent three hours of trial and error.',
+    text: '“Alice” under her cameo · counter to “3h 00m”',
+    flow: 'Scene change by scrolling, 3.4 to 4.5 s. Alice’s cameo fades in with her agent, a small terminal window. Her grey bar fills across a three-hour track while the counter runs. Four claret crosses mark failed attempts as the bar passes them, then one green tick.',
+    sound: 'Mouse-wheel notches over a soft page glide. Pop for the agent. Type clicks on the counter, slowing as it settles (max 12/s). A dull pen slash for each cross. Tock and a small tick when 3h 00m sets.' },
+  { n: 3, name: 'It becomes a craft', a: 12.0, b: 20.0, key: 19.4,
+    vo: 'When she is done, CSP turns what worked into a craft. Alice reviews it, approves it, and shares it to her team’s store.',
+    text: 'Tag `csp create` · card: CRAFT / Fast vendor approval / 1. Use our contract template / 2. Legal and security in parallel / 3. Add your team’s cost code · stamp “✓ Alice approves” · TEAM STORE with the logo · tag `csp share`',
+    flow: 'Continuous. Her agent turns claret, an arrow drops from it and `csp create` types out. The craft card sets in and its lines ink on one by one. The approval stamp lands at an angle. The store cabinet rises on the right, `csp share` types into its header, and a claret craft arcs from the card into the first empty pigeonhole. A green audit tick follows.',
+    sound: 'Pen on the arrow. Key clicks as each tag types. Tock as the card sets, short typing runs for its lines. Stamp for the approval. Paper slap as the craft lands, tiny pen tick for the audit.' },
+  { n: 4, name: 'Bob’s shortcut (key moment)', a: 20.0, b: 29.0, key: 27.5,
+    vo: 'Later, Bob hits the same problem. His agent finds Alice’s craft in the store, and he is done in ten minutes.',
+    text: '“Bob” under his cameo · tag `csp discover` · counter to “0h 10m” in claret, ringed',
+    flow: 'Continuous. Bob’s cameo fades in directly below the store, with his agent just under the cabinet. `csp discover` types out, an arrow climbs from the agent to the claret pigeonhole, and a copy of the craft drops down to him. His bar fills a claret sliver on the same three-hour scale as Alice’s. The hand-drawn ring on 0h 10m is the emphasis move.',
+    sound: 'Key clicks for `csp discover`, pen on the arrow, soft tick as the craft arrives. Quick type clicks on the counter. Impact plus a low ding as 0h 10m lands (the biggest hit). Pen for the ring.' },
+  { n: 5, name: 'Bob’s report improves it', a: 29.0, b: 36.0, key: 34.4,
+    vo: 'Bob spots a gap and reports it. Alice approves the fix, so the craft gets better with use.',
+    text: 'New card line “4. Over $10k? Finance first” · stamp becomes “✓ rev 2 · Alice approves”',
+    flow: 'Continuous. A claret arrow runs from Bob back to the card and a small note travels along it. Line 4 inks in. The stamp lifts and lands again as revision 2. The picture now reads as a closed loop.',
+    sound: 'Pen on the arrow. Short typing run as line 4 inks in. Stamp, then a success chime as revision 2 is approved.' },
+  { n: 6, name: 'Over coffee', a: 36.0, b: 45.0, key: 41.7,
+    vo: 'But most know-how never travels that far. A good tip gets shared over coffee, and the team next door never hears it.',
+    text: 'TEAM A · TEAM B · tip “run the smoke test first”',
+    flow: 'Scene change by scrolling (35.0 to 36.0 s): from two people to the whole org. Six figures in period dress stand at clerks’ desks around a lever espresso machine. Team A walk over, cups pop into their hands and steam. The tip inks above the machine. A dashed line sets off towards Team B, stops short and gets a claret cross. The tip drifts away like steam and Team A walk back.',
+    sound: 'Wheel notches and page glide. Low soft tocks for footsteps. A short steam hiss, three china clinks. Pen for the tip. Pen dashes, then a muted two-note fall on the cross. Eraser rub as the tip evaporates.' },
+  { n: 7, name: 'Agents learn alone', a: 45.0, b: 50.5, key: 50.2,
+    vo: 'AI agents make it worse. Each one learns alone, at its own desk.',
+    text: 'No text',
+    flow: 'Continuous. The coffee machine fades. An agent pops onto each desk, dashed walls draw around every desk like cubicles, and claret crafts stack up inside each wall.',
+    sound: 'Six staggered pops. Pen strokes for the walls. Small ticks as crafts stack.' },
+  { n: 8, name: 'CSP connects them', a: 50.5, b: 59.0, key: 55.55,
+    vo: 'CSP connects them. Once a person approves a craft, it goes to the store, and on to the agents that need it.',
+    text: 'CSP logo as the hub',
+    flow: 'Continuous. The walls erase. The CSP logo pops in where the coffee machine stood and dotted spokes reach every agent. A green tick appears beside the lady in Team A, her agent turns claret, and one craft travels to the hub. The hub pulses, then the craft goes on to exactly two agents, which turn claret. The other three stay ink.',
+    sound: 'Eraser for the walls. Pop and a soft ding for the logo. Pen on the spokes. Pen tick for the approval. Soft ticks as the craft leaves and arrives, a small ding on each recipient.' },
+  { n: 9, name: 'Pull back to the network', a: 59.0, b: 66.0, key: 65.5,
+    vo: 'Now picture every team with a store of its own. One person’s answer becomes everyone’s head start.',
+    text: 'No text. Ring on the team we started with',
+    flow: 'Continuous camera pull-back. The org diagram shrinks into one protocol mark with six circles around it, inside a network of 18 stores and about 270 people. Again and again a claret craft leaves one circle, reaches its store, the store pulses, and the craft fans out to two or three other circles on that store. Circles that receive a craft keep a claret rim. The ring lands on the store we started in.',
+    sound: 'Soft riser under the pull-back. Sparse ticks for pulses, never more than three at once. Pen for the ring.' },
+  { n: 10, name: 'Takeaway', a: 66.0, b: 70.0, key: 69.0,
+    vo: 'CSP. Solved once, reused wherever it fits.',
+    text: 'CSP logo · “Solved once, reused wherever it fits”',
+    flow: 'Continuous. The network keeps pulsing quietly above a paper band. The masthead rule draws, the logo pops in, the line sets and holds for about 3 s.',
+    sound: 'Rule hiss, tock, then a resolving three-note ding (F4, C5, A5). The music lands on its home chord and fades out with the room bed.' },
+];
+
+(async function () {
+  const specs = ['700 96px "Libre Baskerville"', '700 46px "Libre Baskerville"', '700 32px "Libre Baskerville"', '600 28px "Inter"', '400 28px "Inter"', '700 34px "Caveat"', '700 30px "Courier New"'];
+  try { await Promise.all(specs.map((f) => document.fonts.load(f, 'AaZz09’'))); await document.fonts.ready; } catch (e) {}
+  const grid = document.getElementById('grid'), script = document.getElementById('script');
+  const fmt = (s) => s.toFixed(1) + ' s';
+  for (const b of BEATS) {
+    const li = document.createElement('li');
+    const tc = document.createElement('span'); tc.className = 'tc'; tc.textContent = fmt(b.a);
+    li.appendChild(tc); li.appendChild(document.createTextNode(b.vo)); script.appendChild(li);
+  }
+  for (const b of BEATS) {
+    const fig = document.createElement('figure');
+    const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `Beat ${b.n}: ${b.name}`);
+    fig.appendChild(cv);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<div class="meta"><span class="num">${b.n}</span><span class="name"></span><span class="time">${fmt(b.a)} – ${fmt(b.b)}</span></div>
+      <dl><dt>Voiceover</dt><dd class="vo"></dd><dt>On screen</dt><dd class="txt"></dd><dt>Flow in</dt><dd></dd><dt>Sound</dt><dd></dd></dl>`;
+    cap.querySelector('.name').textContent = b.name;
+    const dds = cap.querySelectorAll('dd'); dds[0].textContent = b.vo; dds[1].textContent = b.text; dds[2].textContent = b.flow; dds[3].textContent = b.sound;
+    fig.appendChild(cap); grid.appendChild(fig);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    try { explainer(ctx, 1280, 720, b.key); } catch (e) { console.error('beat ' + b.n, e); }
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  window.__done = true;
+})();
+</script>

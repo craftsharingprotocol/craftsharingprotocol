@@ -1,0 +1,10 @@
+schema_version: 1
+name: retry-with-backoff
+type: pattern
+version: 1.0.0
+domains: [backend, reliability]
+status: active
+lineage:
+  - action: forged
+    by: github.com/alice
+    at: "2026-01-10"

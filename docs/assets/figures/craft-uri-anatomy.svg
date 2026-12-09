@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="334" viewBox="0 0 1060 334" role="img" aria-labelledby="title description">
+  <title id="title">Anatomy of a pinned CraftUri</title>
+  <desc id="description">A single-line example with the URI scheme, host, path, Craft ID, and revision digest labeled. The backend URI prefix includes the first slash after github.com. The StoreUri ends at the path, the unpinned CraftUri ends at the Craft ID, and the pinned CraftUri includes the revision digest. The Craft ID and digest are abbreviated.</desc>
+
+  <style>
+    .scheme { color: #6d28d9; }
+    .host { color: #0369a1; }
+    .path { color: #047857; }
+    .craft { color: #9a3412; }
+    .digest { color: #a21caf; }
+  </style>
+  <rect width="1060" height="334" fill="#fff"/>
+  <rect x="42" y="27" width="976" height="55" rx="12" fill="none" stroke="#e2e8f0"/>
+
+  <text y="63" font-family="Menlo, Consolas, monospace" font-size="25" fill="currentColor" color="#64748b"><tspan x="64" class="scheme">csp+https</tspan><tspan x="199">://</tspan><tspan x="244" class="host">github.com</tspan><tspan x="394" class="path">/alice/work</tspan><tspan x="559">#</tspan><tspan x="574" class="craft">craft_4z3g…</tspan><tspan x="739">@</tspan><tspan x="754" class="digest">sha256:0123…ef01</tspan></text>
+
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M64 93H199" class="scheme"/>
+    <path d="M244 93H392" class="host"/>
+    <path d="M396 93H559" class="path"/>
+    <path d="M574 93H739" class="craft"/>
+    <path d="M754 93H994" class="digest"/>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="17" text-anchor="middle" fill="currentColor">
+    <text x="131.5" y="116" class="scheme">URI scheme</text>
+    <text x="319" y="116" class="host">Host</text>
+    <text x="476.5" y="116" class="path">Path</text>
+    <text x="656.5" y="116" class="craft">Craft ID</text>
+    <text x="874" y="116" class="digest">Revision digest</text>
+  </g>
+
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 137v6q0 4 4 4H405q4 0 4 -4v-6" class="host"/>
+    <path d="M64 182v6q0 4 4 4H555q4 0 4 -4v-6" class="path"/>
+    <path d="M64 227v6q0 4 4 4H735q4 0 4 -4v-6" class="craft"/>
+    <path d="M64 272v6q0 4 4 4H990q4 0 4 -4v-6" class="digest"/>
+  </g>
+  <g font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="600" fill="currentColor">
+    <text x="64" y="171" class="host">Backend URI prefix</text>
+    <text x="64" y="216" class="path">StoreUri</text>
+    <text x="64" y="261" class="craft">CraftUri</text>
+    <text x="64" y="306" class="digest">Pinned CraftUri</text>
+  </g>
+</svg>

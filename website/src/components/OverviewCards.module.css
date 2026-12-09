@@ -1,0 +1,148 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 1rem;
+  margin-block: 1rem 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cards > li + li {
+  margin: 0;
+}
+
+.card {
+  display: block;
+  block-size: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.875rem;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+}
+
+.card:hover {
+  border-color: var(--ifm-link-color);
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--ifm-link-color);
+  outline-offset: 2px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 2.5rem;
+  margin-block-end: 1rem;
+}
+
+.cardTop svg {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.arrow {
+  color: var(--ifm-link-color);
+  font-size: 1.25rem;
+}
+
+.card .title {
+  margin: 0 0 0.45rem;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.card .description {
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.stacked {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 640px) {
+  .stacked {
+    grid-template-columns: 1fr;
+  }
+}
+
+.featured {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 1;
+}
+
+.featuredCard {
+  position: relative;
+  display: block;
+  overflow: clip;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.875rem;
+  background: transparent;
+  color: #000;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.featuredCard:hover,
+.featuredCard:focus-visible {
+  border-color: var(--ifm-link-color);
+  box-shadow: 0 0 0.75rem #7d86fa1d, 0 0 2rem #7040d213, 0 0 3.5rem #0e8cbd0d;
+  color: #000;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featuredCard {
+    transition: none;
+  }
+}
+
+.featuredCard:focus-visible {
+  outline: 2px solid var(--ifm-link-color);
+  outline-offset: 2px;
+}
+
+.featuredHeader {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1.25rem 0.5rem;
+}
+
+.featuredCard img {
+  display: block;
+  flex: none;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+}
+
+.featuredTitle {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.featuredArrow {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1.25rem;
+  color: var(--ifm-link-color);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.featuredDescription {
+  margin: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  color: #000;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}

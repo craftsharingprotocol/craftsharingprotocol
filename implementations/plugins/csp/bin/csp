@@ -1,0 +1,25 @@
+#!/bin/bash
+# Claude Code appends this plugin's bin/ to PATH for every process it spawns
+# (Bash tool calls, hooks, skill shell expansions), regardless of the user's
+# shell rc. Appends, not prepends: this script only runs when nothing earlier
+# on PATH already answers to `csp` -- a real `csp` the user put on PATH
+# themselves is found first and wins, by design; this shim is a fallback,
+# not an override. `uv tool install` puts the real binary in `~/.local/bin`
+# (or wherever `uv tool dir --bin` points) without ever touching PATH, so
+# when nothing else claims `csp` first, this shim resolves it by absolute
+# path instead.
+set -euo pipefail
+
+if command -v uv >/dev/null 2>&1; then
+    uv_bin_dir="$(uv tool dir --bin 2>/dev/null || true)"
+    if [ -n "$uv_bin_dir" ] && [ -x "$uv_bin_dir/csp" ]; then
+        exec "$uv_bin_dir/csp" "$@"
+    fi
+fi
+
+if [ -x "$HOME/.local/bin/csp" ]; then
+    exec "$HOME/.local/bin/csp" "$@"
+fi
+
+echo "csp: CLI not installed. Run: bash \"${CLAUDE_PLUGIN_ROOT:-<plugin-root>}/scripts/install_csp_cli.sh\"" >&2
+exit 1

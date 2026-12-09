@@ -1,0 +1,190 @@
+% figures/craft-sharing-story.tex
+% Craft sharing story figure: Alice solves a hard problem, CSP extracts and
+% publishes a craft to a team store, and later Bob discovers the craft, has it
+% audited, and solves a similar problem with less effort. Bob's report is read
+% by Alice, and CSP updates the craft with the feedback.
+%
+% Requires in the main document preamble:
+%   \usepackage[T1]{fontenc}
+%   \usepackage{textcomp}
+%   \usepackage{tikz}
+%   \usepackage{graphicx}      % for \resizebox
+%   \usetikzlibrary{arrows.meta}
+% Recommended: \usepackage{helvet} gives the labels a Helvetica look; without it
+% they fall back to Computer Modern sans. The labels use fractional font sizes
+% (about 4-7pt), so use a scalable font (helvet, lmodern or cm-super) to avoid
+% size-substitution warnings.
+%
+% Include with:
+%   \begin{figure*}[htbp]     % use figure in a single-column layout
+%     \centering
+%     \input{figures/craft-sharing-story.tex}
+%     \caption{Craft sharing in practice. Alice solves a problem with high
+%       effort; CSP extracts the solution as a craft and publishes it to a
+%       team store. Later, Bob discovers and retrieves the craft, CSP audits
+%       it, and Bob solves a similar problem with far less effort. Bob's
+%       report is read by Alice, and CSP updates the craft to include the
+%       feedback.}
+%     \label{fig:craft-sharing-story}
+%   \end{figure*}
+%
+% The diagram is drawn at a fixed absolute size (about 507pt wide), then
+% \resizebox scales the whole thing to exactly \linewidth. It has many small
+% labels, so prefer figure* in a two-column layout; in a single narrow column
+% the text becomes very small.
+%
+% The boxes labelled CRAFT (right of step 3) and REPORT (beside Bob's store)
+% show example contents; edit their text in the "craft content box" and
+% "report content box" sections below. The two thin outlines around steps 1
+% and 7 (Alice and Bob solving the problem) are drawn under "% outlines";
+% delete those two \draw lines to remove the highlight.
+%
+% Coordinates are in "diagram units" (1 unit = 0.55pt) with y pointing DOWN,
+% so time flows down the page as in the figure. To resize the drawing itself,
+% change x=... and y=... in the tikzpicture options; label font sizes are set
+% by \cspF{size}{leading} and are independent of that scale.
+%
+% Colours are defined inside a group (all names start with "csp"), so they do
+% not leak into or clash with your own colours.
+%
+\begingroup
+\definecolor{cspInk}{HTML}{0F172A}
+\definecolor{cspSlate}{HTML}{64748B}
+\definecolor{cspLine}{HTML}{94A3B8}
+\definecolor{cspBorder}{HTML}{E2E8F0}
+\definecolor{cspUser}{HTML}{475569}
+\definecolor{cspUserF}{HTML}{F1F5F9}
+\definecolor{cspBlue}{HTML}{0EA5E9}
+\definecolor{cspBlueF}{HTML}{F0F9FF}
+\definecolor{cspBlueT}{HTML}{075985}
+\definecolor{cspGreen}{HTML}{16A34A}
+\definecolor{cspGreenF}{HTML}{F0FDF4}
+\definecolor{cspGreenT}{HTML}{166534}
+\definecolor{cspBrownT}{HTML}{92400E}
+\definecolor{cspOrange}{HTML}{F97316}
+\definecolor{cspOrangeT}{HTML}{9A3412}
+\definecolor{cspIndigo}{HTML}{6366F1}
+\definecolor{cspIndigoT}{HTML}{4338CA}
+\definecolor{cspPurple}{HTML}{A855F7}
+\definecolor{cspPurpleF}{HTML}{FAF5FF}
+\definecolor{cspPurpleT}{HTML}{7E22CE}
+\definecolor{cspAmber}{HTML}{D97706}
+\definecolor{cspAmberF}{HTML}{FFFBEB}
+\definecolor{cspTeal}{HTML}{0D9488}
+\definecolor{cspTealF}{HTML}{F0FDFA}
+\definecolor{cspTealT}{HTML}{115E59}
+\def\cspF#1#2{\fontsize{#1}{#2}\selectfont}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=0.55pt, y=-0.55pt, font=\sffamily,
+  every node/.style={inner sep=0pt, outer sep=0pt},
+  line cap=butt, line join=round]
+
+% time axis (right side; the break marks a long pause between craft creation and discovery)
+\draw[cspSlate, line width=0.825pt] (896,50) -- (896,159);
+\draw[cspSlate, line width=0.825pt] (891,162) -- (901,156) (891,176) -- (901,170);
+\draw[cspSlate, line width=0.825pt, -{Triangle[length=4.400pt,width=3.300pt]}] (896,173) -- (896,374);
+\node[rotate=-90] at (910,108.0) {\cspF{4.95}{5.94}\bfseries\color{cspSlate}T\,I\,M\,E};
+% lifelines (drop from under each entity's icon)
+\begin{scope}[cspLine, opacity=0.4, line width=0.825pt, dash pattern=on 2.200pt off 2.200pt]
+  \draw (32,37) -- (32,378); \draw (244,43) -- (244,378);
+  \draw (472,37) -- (472,378); \draw (700,43) -- (700,378);
+\end{scope}
+% user: Alice \& AI Cowork
+\draw[cspBorder, fill=white, line width=0.825pt, rounded corners=6.600pt] (10,3) rectangle (194,37);
+\draw[cspUser, fill=cspUserF, line width=0.825pt] (32,20) circle (6.622pt);
+\fill[cspUser] (30.28,16.56) circle (1.797pt);
+\fill[cspUser] (25.98,27.74) -- (25.98,25.16) .. controls (25.98,22.86) and (27.42,21.72) .. (30.28,21.72) .. controls (33.14,21.72) and (34.58,22.86) .. (34.58,25.16) -- (34.58,27.74) -- cycle;
+\node[anchor=west] at (52,20) {\cspF{6.60}{7.92}\bfseries\color{cspInk}Alice \& AI Cowork};
+% store: Team store
+\draw[cspBlue, fill=cspBlueF, line width=0.825pt, rounded corners=6.600pt] (222,3) rectangle (422,43);
+\draw[cspBlue, line width=0.842pt] (241.45,14.15) -- (246.55,12.03) (241.45,15.85) -- (246.55,17.98);
+\fill[cspBlue] (239.75,15.00) circle (1.309pt);
+\fill[cspBlue] (248.25,11.60) circle (1.309pt);
+\fill[cspBlue] (248.25,18.40) circle (1.309pt);
+\node[anchor=west] (cspTitleorg) at (258,15) {\cspF{6.05}{7.26}\bfseries\color{cspBlueT}Team store};
+\node[anchor=west, draw=cspBlue, fill=white, line width=0.550pt, rounded corners=3.850pt, minimum height=7.700pt, minimum width=20.900pt] at ([xshift=4.400pt]cspTitleorg.east) {\cspF{4.40}{5.28}\bfseries\color{cspBlueT}shared};
+\node[anchor=west] at (237,31) {\cspF{4.95}{5.94}{\bfseries\color{cspGreenT}write:} \color{cspSlate}Alice, Bob\hspace{6.600pt}{\bfseries\color{cspBrownT}read:} \color{cspSlate}---};
+% user: Bob \& AI Cowork
+\draw[cspBorder, fill=white, line width=0.825pt, rounded corners=6.600pt] (450,3) rectangle (634,37);
+\draw[cspUser, fill=cspUserF, line width=0.825pt] (472,20) circle (6.622pt);
+\fill[cspUser] (470.28,16.56) circle (1.797pt);
+\fill[cspUser] (465.98,27.74) -- (465.98,25.16) .. controls (465.98,22.86) and (467.42,21.72) .. (470.28,21.72) .. controls (473.14,21.72) and (474.58,22.86) .. (474.58,25.16) -- (474.58,27.74) -- cycle;
+\node[anchor=west] at (492,20) {\cspF{6.60}{7.92}\bfseries\color{cspInk}Bob \& AI Cowork};
+% store: Bob's store
+\draw[cspBlue, fill=cspBlueF, line width=0.825pt, rounded corners=6.600pt] (678,3) rectangle (878,43);
+\draw[cspBlue, line width=0.842pt] (697.45,14.15) -- (702.55,12.03) (697.45,15.85) -- (702.55,17.98);
+\fill[cspBlue] (695.75,15.00) circle (1.309pt);
+\fill[cspBlue] (704.25,11.60) circle (1.309pt);
+\fill[cspBlue] (704.25,18.40) circle (1.309pt);
+\node[anchor=west] (cspTitlepersonal) at (714,15) {\cspF{6.05}{7.26}\bfseries\color{cspBlueT}Bob's store};
+\node[anchor=west, draw=cspBlue, fill=white, line width=0.550pt, rounded corners=3.850pt, minimum height=7.700pt, minimum width=20.900pt] at ([xshift=4.400pt]cspTitlepersonal.east) {\cspF{4.40}{5.28}\bfseries\color{cspBlueT}shared};
+\node[anchor=west] at (693,31) {\cspF{4.95}{5.94}{\bfseries\color{cspGreenT}write:} \color{cspSlate}Bob\hspace{6.600pt}{\bfseries\color{cspBrownT}read:} \color{cspSlate}Alice};
+% outlines: call attention to the two "solves the problem" moments (steps 1 and 7)
+\draw[cspOrange, line width=0.688pt, rounded corners=4.400pt] (22,47) rectangle (208,117);
+\draw[cspGreen, line width=0.688pt, rounded corners=4.400pt] (462,241) rectangle (688,273);
+% 1. Alice solves a problem (high effort)
+\fill[cspOrange, rounded corners=1.650pt] (28,50) rectangle (36,114);
+\node[anchor=base west] at (50,72) {\cspF{5.50}{6.60}\bfseries\color{cspOrangeT}1. Alice solves a problem};
+\node[anchor=base west] at (50,86) {\cspF{4.95}{5.94}\color{cspOrangeT}high effort: a lot of time, tokens,};
+\node[anchor=base west] at (50,98) {\cspF{4.95}{5.94}\color{cspOrangeT}and time from Alice's coworkers};
+% 2. CSP extracts the craft
+\fill[cspIndigo, rounded corners=1.650pt] (28,120) rectangle (36,138);
+\node[anchor=base west] at (50,132) {\cspF{5.50}{6.60}\bfseries\color{cspIndigoT}2. CSP extracts the craft};
+% 3. Clean, audit, review, publish to the team store
+\draw[cspPurple, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (36,150) -- (244,150);
+\draw[cspPurple!40!white, fill=cspPurpleF, line width=0.275pt, rounded corners=2.200pt] (56.0,143) rectangle (224.0,157);
+\node at (140.0,150) {\cspF{4.40}{5.28}\bfseries\color{cspPurpleT}3. Clean, audit, review, publish to};
+% craft content box (lives in the team store)
+\draw[cspPurple, fill=cspPurpleF, line width=0.550pt, dash pattern=on 1.650pt off 1.100pt, rounded corners=4.400pt] (266,93) rectangle (450,161);
+\node[anchor=west] at (278,102) {\cspF{3.85}{4.62}\bfseries\color{cspPurpleT}C\,R\,A\,F\,T};
+\node[anchor=west] at (278,115) {\cspF{4.95}{5.94}\bfseries\color{cspPurpleT}Fast vendor approval};
+\node[anchor=west] at (278,128) {\cspF{4.95}{5.94}\color{cspPurpleT}1. Use our contract template};
+\node[anchor=west] at (278,139) {\cspF{4.95}{5.94}\color{cspPurpleT}2. Run legal and security in parallel};
+\node[anchor=west] at (278,150) {\cspF{4.95}{5.94}\color{cspPurpleT}3. Add your team's cost code};
+\draw[cspPurple, line width=0.825pt, dash pattern=on 1.100pt off 1.100pt] (244,150) -- (266,150);
+% time break marker across the diagram
+\draw[cspLine, opacity=0.7, line width=0.550pt, dash pattern=on 0.3pt off 2.200pt] (10,166) -- (850,166);
+\node[anchor=east] at (886,166) {\cspF{4.40}{5.28}\itshape\color{cspSlate}later};
+% 4. Bob encounters a similar problem; 5a/5b discover and get
+\fill[cspGreen, rounded corners=1.650pt] (468,176) rectangle (476,214);
+\node[anchor=base west] at (490,193) {\cspF{5.50}{6.60}\bfseries\color{cspGreenT}4. Bob encounters a};
+\node[anchor=base west] at (490,205) {\cspF{5.50}{6.60}\bfseries\color{cspGreenT}similar problem};
+\draw[cspAmber, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (468,186) -- (244,186);
+\draw[cspAmber!40!white, fill=cspAmberF, line width=0.275pt, rounded corners=2.200pt] (289.0,179) rectangle (423.0,193);
+\node at (356.0,186) {\cspF{4.40}{5.28}\bfseries\color{cspBrownT}5a. Discover craft from};
+\draw[cspBlue, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (468,204) -- (244,204);
+\draw[cspBlue!40!white, fill=cspBlueF, line width=0.275pt, rounded corners=2.200pt] (289.0,197) rectangle (423.0,211);
+\node at (356.0,204) {\cspF{4.40}{5.28}\bfseries\color{cspBlueT}5b. Get craft content from};
+% 6. CSP audits the craft
+\fill[cspIndigo, rounded corners=1.650pt] (468,220) rectangle (476,238);
+\node[anchor=base west] at (490,232) {\cspF{5.50}{6.60}\bfseries\color{cspIndigoT}6. CSP audits the craft};
+% 7. Bob solves the problem (less effort)
+\fill[cspGreen, rounded corners=1.650pt] (468,244) rectangle (476,270);
+\node[anchor=base west] at (490,255) {\cspF{5.50}{6.60}\bfseries\color{cspGreenT}7. Bob solves the problem};
+\node[anchor=base west] at (490,266) {\cspF{4.95}{5.94}\color{cspGreenT}less time, fewer tokens, no coworker time};
+% 8. Bob creates a report
+\fill[cspGreen, rounded corners=1.650pt] (468,276) rectangle (476,294);
+\node[anchor=base west] at (490,288) {\cspF{5.50}{6.60}\bfseries\color{cspGreenT}8. Bob creates a report};
+% 9. Share report to Bob's store; 10. Alice reads it
+\draw[cspGreen, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (476,307) -- (700,307);
+\draw[cspGreen!40!white, fill=cspGreenF, line width=0.275pt, rounded corners=2.200pt] (547.0,300) rectangle (629.0,314);
+\node at (588.0,307) {\cspF{4.40}{5.28}\bfseries\color{cspGreenT}9. Share report};
+\draw[cspTeal, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (36,325) -- (700,325);
+\draw[cspTeal!40!white, fill=cspTealF, line width=0.275pt, rounded corners=2.200pt] (303.0,318) rectangle (413.0,332);
+\node at (358.0,325) {\cspF{4.40}{5.28}\bfseries\color{cspTealT}10. Read report from};
+% report content box (lives in Bob's store)
+\draw[cspGreen, fill=cspGreenF, line width=0.550pt, dash pattern=on 1.650pt off 1.100pt, rounded corners=4.400pt] (712,287) rectangle (832,333);
+\node[anchor=west] at (724,297) {\cspF{3.85}{4.62}\bfseries\color{cspGreenT}R\,E\,P\,O\,R\,T};
+\node[anchor=west] at (724,310) {\cspF{4.95}{5.94}\color{cspGreenT}Orders over \$10k need};
+\node[anchor=west] at (724,322) {\cspF{4.95}{5.94}\color{cspGreenT}finance first};
+\draw[cspGreen, line width=0.825pt, dash pattern=on 1.100pt off 1.100pt] (700,316.0) -- (712,316.0);
+% 11. CSP accepts feedback and updates the craft; 12. clean, audit, review, and publish it back
+\fill[cspIndigo, rounded corners=1.650pt] (28,329) rectangle (36,355);
+\node[anchor=base west] at (50,339) {\cspF{5.50}{6.60}\bfseries\color{cspIndigoT}11. CSP accepts feedback};
+\node[anchor=base west] at (50,351) {\cspF{5.50}{6.60}\bfseries\color{cspIndigoT}and updates craft};
+\draw[cspPurple, line width=1.100pt, -{Triangle[length=4.400pt,width=3.300pt]}] (36,368) -- (244,368);
+\draw[cspPurple!40!white, fill=cspPurpleF, line width=0.275pt, rounded corners=2.200pt] (54.0,361) rectangle (226.0,375);
+\node at (140.0,368) {\cspF{4.40}{5.28}\bfseries\color{cspPurpleT}12. Clean, audit, review, publish to};
+\end{tikzpicture}%
+}
+\endgroup

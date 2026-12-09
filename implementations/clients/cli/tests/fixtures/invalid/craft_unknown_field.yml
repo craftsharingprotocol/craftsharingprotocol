@@ -1,0 +1,8 @@
+name: my-craft
+type: pattern
+version: 1.0.0
+lineage:
+  - action: forged
+    by: github.com/alice
+    at: "2026-01-10"
+unknown-field: bad

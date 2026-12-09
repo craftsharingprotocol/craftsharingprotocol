@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AuditorFinding": {
+      "additionalProperties": false,
+      "description": "One finding reported by an auditor.",
+      "properties": {
+        "file": {
+          "description": "Inspected file the finding concerns, relative to the craft.",
+          "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\u0000]+(?:/[^/\\u0000]+)*$",
+          "title": "File",
+          "type": "string"
+        },
+        "severity": {
+          "description": "A critical finding blocks clearance.",
+          "enum": [
+            "warning",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "description": "Kind of risk, such as a secret or company policy.",
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the auditor found and why it matters.",
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "severity",
+        "category",
+        "description"
+      ],
+      "title": "AuditorFinding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Document a completed auditor writes to stdout.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Auditor protocol version.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "cleared": {
+      "description": "Whether this auditor clears the craft.",
+      "title": "Cleared",
+      "type": "boolean"
+    },
+    "findings": {
+      "description": "What this auditor flagged.",
+      "items": {
+        "$ref": "#/$defs/AuditorFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "message": {
+      "description": "Summary of the assessment or the reason it blocked.",
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "cleared",
+    "findings",
+    "message"
+  ],
+  "title": "AuditorResponse",
+  "type": "object"
+}

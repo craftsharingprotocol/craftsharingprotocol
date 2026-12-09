@@ -1,0 +1,6 @@
+# Covers uv-shebang scripts run directly from the repo root (harness/*.py,
+# scripts/*.py). csp-cli, implementations/plugins/tests, and csp-e2e each pin the
+# same floor in their own pyproject.toml [tool.uv] table, since a project
+# with its own [tool.uv.sources] is treated as a workspace boundary and
+# won't discover this file.
+required-version = ">=0.12.0"

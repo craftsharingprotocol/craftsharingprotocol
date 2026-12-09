@@ -1,0 +1,46 @@
+.rows {
+  margin: 1.5rem 0 2rem;
+}
+
+.row {
+  padding-block: 1.1rem;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.row h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.5rem;
+}
+
+.row h3 svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.body {
+  margin-inline-start: 2.2rem;
+}
+
+.body p {
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+  line-height: 1.6;
+}
+
+.screenshot {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  margin-top: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #0000001f;
+}

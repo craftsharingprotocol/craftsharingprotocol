@@ -1,0 +1,33 @@
+[project]
+name = "csp-plugin-tests"
+version = "0.19.0"
+description = "Tests for implementations/plugins/csp/hooks and implementations/plugins/csp/scripts"
+requires-python = ">=3.11"
+dependencies = [
+    "csp>=0.1.0,<1",
+    "jsonschema>=4.0",
+    "markdown-it-py==4.2.0",
+    "pytest>=8.0",
+    "pytest-xdist>=3.6",
+]
+
+[tool.uv]
+required-version = ">=0.12.0"
+
+[tool.uv.sources]
+csp = { path = "../../clients/cli", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+addopts = "-n auto -m 'not live'"
+markers = [
+    "slow: exercises a real network-adjacent CLI path (still hermetic; just slower)",
+    "live: starts a real agent session; costs quota and needs the plugin installed (make test-hosts-live)",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "S", "N"]
+ignore = ["S603", "S607", "S101"]

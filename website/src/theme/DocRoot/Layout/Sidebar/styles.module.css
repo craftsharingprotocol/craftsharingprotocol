@@ -1,0 +1,98 @@
+:root {
+  --doc-sidebar-width: clamp(14rem, 26vw, 18.75rem);
+  --doc-sidebar-hidden-width: 0px;
+}
+
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .sidebar {
+    --sidebar-width: var(--doc-sidebar-width);
+    --sidebar-border: 1px solid var(--ifm-toc-border-color);
+    display: block;
+    position: sticky;
+    inset-block-start: var(--ifm-navbar-height);
+    flex: none;
+    align-self: flex-start;
+    width: var(--sidebar-width);
+  }
+
+  .sidebar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    border-inline-end: var(--sidebar-border);
+    pointer-events: none;
+  }
+
+  .collapsed {
+    --sidebar-width: var(--doc-sidebar-hidden-width);
+  }
+
+  .sidebar:has(> .toggle) + main {
+    padding-inline-start: 0.875rem;
+  }
+
+  .sidebar:has(> .toggle) + main :global(.theme-doc-breadcrumbs) {
+    margin-inline-start: 0.5rem;
+  }
+
+  .navigation {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--ifm-navbar-height));
+    overflow: clip;
+  }
+
+  .navigation > nav {
+    inline-size: var(--doc-sidebar-width);
+  }
+
+  .toggle {
+    position: fixed;
+    z-index: 2;
+    inset-block-start: calc(
+      var(--ifm-navbar-height) + var(--ifm-spacing-vertical) +
+      (var(--breadcrumb-row-height) - var(--doc-navigation-button-size)) / 2
+    );
+    inset-inline-start: var(--sidebar-width);
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: var(--doc-navigation-button-size);
+    border: var(--sidebar-border);
+    border-inline-start: 0;
+    border-start-end-radius: var(--ifm-global-radius);
+    border-end-end-radius: var(--ifm-global-radius);
+    background: var(--ifm-background-surface-color);
+    color: var(--ifm-color-content-secondary);
+  }
+
+  .toggle:hover,
+  .toggle:focus-visible {
+    color: var(--ifm-font-color-base);
+    background: var(--ifm-menu-color-background-hover);
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--ifm-color-primary);
+    outline-offset: -2px;
+  }
+
+  .toggle:dir(rtl) svg {
+    transform: scaleX(-1);
+  }
+}
+
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .sidebar {
+    transition: width var(--ifm-transition-fast) ease;
+  }
+
+  .toggle {
+    transition: inset-inline-start var(--ifm-transition-fast) ease;
+  }
+}

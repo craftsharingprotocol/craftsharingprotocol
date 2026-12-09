@@ -1,0 +1,254 @@
+{
+  "api_key": "phc_test",
+  "batch": [
+    {
+      "event": "$exception",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "378fbe2e-654b-ff92-8775-3f83b2fe8663",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.operation.name": "status",
+        "csp.client.name": "cli",
+        "csp.client.version": "0.30.0",
+        "csp.agent_host.name": "claude-code",
+        "csp.agent_host.version": "2.1.270",
+        "csp.telemetry.environment": "development",
+        "csp.agg.count": 1,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true,
+        "$exception_list": [
+          {
+            "type": "RuntimeError",
+            "value": "",
+            "mechanism": {
+              "type": "generic",
+              "handled": false,
+              "exception_id": 0,
+              "is_exception_group": false
+            },
+            "stacktrace": {
+              "type": "raw",
+              "frames": [
+                {
+                  "module": "csp.workflow.example",
+                  "filename": "csp/workflow/example.py",
+                  "function": "run",
+                  "lineno": 42,
+                  "platform": "python",
+                  "in_app": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "ValueError",
+            "value": "",
+            "mechanism": {
+              "type": "chained",
+              "handled": false,
+              "exception_id": 1,
+              "parent_id": 0,
+              "source": "cause",
+              "is_exception_group": false
+            },
+            "stacktrace": {
+              "type": "raw",
+              "frames": [
+                {
+                  "module": "csp.workflow.example",
+                  "filename": "csp/workflow/example.py",
+                  "function": "run",
+                  "lineno": 42,
+                  "platform": "python",
+                  "in_app": true
+                }
+              ]
+            }
+          }
+        ],
+        "$exception_level": "error",
+        "$exception_handled": false,
+        "csp.error.truncated": false,
+        "$python_version": "3.11.14",
+        "$os": "linux",
+        "$exception_fingerprint": "498c6f068dce60baaf6c6ab6f6cd1a09e7d485532d5e701375b4016c1fd4e092"
+      }
+    },
+    {
+      "event": "$exception",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "18d3ece2-4c10-ff30-713b-091313fc7094",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.operation.name": "status",
+        "csp.client.name": "cli",
+        "csp.client.version": "0.30.0",
+        "csp.agent_host.name": "claude-code",
+        "csp.agent_host.version": "2.1.270",
+        "csp.agg.count": 2,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true,
+        "$exception_list": [
+          {
+            "type": "RuntimeError",
+            "value": "",
+            "mechanism": {
+              "type": "generic",
+              "handled": false,
+              "exception_id": 0,
+              "is_exception_group": false
+            },
+            "stacktrace": {
+              "type": "raw",
+              "frames": [
+                {
+                  "module": "csp.workflow.example",
+                  "filename": "csp/workflow/example.py",
+                  "function": "run",
+                  "lineno": 42,
+                  "platform": "python",
+                  "in_app": true
+                }
+              ]
+            }
+          },
+          {
+            "type": "ValueError",
+            "value": "",
+            "mechanism": {
+              "type": "chained",
+              "handled": false,
+              "exception_id": 1,
+              "parent_id": 0,
+              "source": "cause",
+              "is_exception_group": false
+            },
+            "stacktrace": {
+              "type": "raw",
+              "frames": [
+                {
+                  "module": "csp.workflow.example",
+                  "filename": "csp/workflow/example.py",
+                  "function": "run",
+                  "lineno": 42,
+                  "platform": "python",
+                  "in_app": true
+                }
+              ]
+            }
+          }
+        ],
+        "$exception_level": "error",
+        "$exception_handled": false,
+        "csp.error.truncated": false,
+        "$python_version": "3.11.14",
+        "$os": "linux",
+        "$exception_fingerprint": "498c6f068dce60baaf6c6ab6f6cd1a09e7d485532d5e701375b4016c1fd4e092"
+      }
+    },
+    {
+      "event": "csp.operation.completed",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "659a1e02-007d-0d3d-74a1-0aa217ed68a8",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.operation.name": "status",
+        "csp.client.name": "cli",
+        "csp.agent_host.name": "claude-code",
+        "csp.agg.success_count": 3,
+        "csp.agg.failure_count": 1,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    },
+    {
+      "event": "csp.operation.completed",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "d4a8c334-34c0-cae1-bb07-63a20ac48d52",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.operation.name": "status",
+        "csp.client.name": "cli",
+        "csp.agent_host.name": "claude-code",
+        "csp.telemetry.environment": "test",
+        "csp.agg.success_count": 1,
+        "csp.agg.failure_count": 0,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    },
+    {
+      "event": "csp.operation.completed",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "a223c8f8-9162-cb91-6f53-dfa740809964",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.operation.name": "status",
+        "csp.client.name": "cli",
+        "csp.agent_host.name": "unknown",
+        "csp.agg.success_count": 1,
+        "csp.agg.failure_count": 0,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    },
+    {
+      "event": "csp.skill.read",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "eebb3ed5-8429-2b48-8a4e-8fd4f9a6783d",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "gen_ai.skill.name": "csp-craft",
+        "gen_ai.skill.resource.name": "audit.md",
+        "csp.agent_host.name": "claude-code",
+        "csp.agg.count": 3,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    },
+    {
+      "event": "csp.skill.read",
+      "distinct_id": "analytics_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "uuid": "8cb16c6f-c88d-cb5e-d261-8a44608aa40d",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "gen_ai.skill.name": "csp-craft",
+        "gen_ai.skill.resource.name": "audit.md",
+        "csp.agent_host.name": "claude-code",
+        "csp.agg.count": 1,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    },
+    {
+      "event": "csp.craft.loaded",
+      "distinct_id": "analytics_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uuid": "2fc4a215-baea-3cf2-e810-19f499bcd438",
+      "timestamp": "2026-11-08T00:00:00Z",
+      "properties": {
+        "$lib": "csp-cli",
+        "csp.craft.id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+        "csp.client.name": "mcp",
+        "csp.agent_host.name": "codex",
+        "csp.agg.count": 2,
+        "csp.agg.date": "2026-11-08",
+        "$process_person_profile": false,
+        "$geoip_disable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AuditFinding": {
+      "additionalProperties": true,
+      "description": "A single finding from the audit agent.",
+      "properties": {
+        "file": {
+          "description": "Path of the offending file, relative to the craft directory",
+          "title": "File",
+          "type": "string"
+        },
+        "severity": {
+          "description": "How serious the audit agent judged the finding to be",
+          "title": "Severity",
+          "type": "string"
+        },
+        "category": {
+          "description": "Kind of risk found, such as a secret, PII, or prompt injection",
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "description": "What the audit agent found and why it is a risk",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "severity",
+        "category",
+        "description"
+      ],
+      "title": "AuditFinding",
+      "type": "object"
+    }
+  },
+  "description": "The verdict the security auditor's isolated agent returns as its final reply.",
+  "properties": {
+    "cleared": {
+      "description": "Whether the audit passed. False blocks the craft from progressing.",
+      "title": "Cleared",
+      "type": "boolean"
+    },
+    "findings": {
+      "default": [],
+      "description": "What the audit agent flagged. Any critical finding blocks progression.",
+      "items": {
+        "$ref": "#/$defs/AuditFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "message": {
+      "default": "",
+      "description": "Summary of the verdict, or the reason it blocked. Empty if there is nothing to report.",
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cleared"
+  ],
+  "title": "StageAuditOutput",
+  "type": "object"
+}

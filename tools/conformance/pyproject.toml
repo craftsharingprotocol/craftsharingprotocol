@@ -1,0 +1,23 @@
+[project]
+name = "csp-conformance"
+version = "0.19.0"
+description = "Run portable CSP protocol cases against a registered stdio backend"
+requires-python = ">=3.11,<3.16"
+dependencies = ["csp-sdk>=0.19.0,<0.20", "jsonschema>=4.26.0", "referencing>=0.37.0"]
+
+[project.scripts]
+csp-conformance = "csp_conformance:main"
+
+[tool.uv.sources]
+csp-sdk = { path = "../../sdk", editable = true }
+csp-backend-file = { path = "../../implementations/backends/file", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=9.0.3", "csp-backend-file>=0.19.0,<0.20"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.hooks.custom]
+path = "hatch_build.py"

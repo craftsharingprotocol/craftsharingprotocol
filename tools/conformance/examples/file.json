@@ -1,0 +1,5 @@
+{
+  "transport": "stdio",
+  "uri_prefixes": ["csp+file://"],
+  "command": ["csp-backend-file", "serve", "--stdio", "--root", "practice", "--user-uri", "example.com/author"]
+}

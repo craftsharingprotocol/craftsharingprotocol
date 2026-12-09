@@ -1,0 +1,11 @@
+.button {
+  border-color: #7040d2;
+  background: #7040d2;
+  color: #fff;
+}
+
+.button:hover {
+  border-color: #5d33b2;
+  background: #5d33b2;
+  color: #fff;
+}

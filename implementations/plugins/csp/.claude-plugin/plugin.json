@@ -1,0 +1,21 @@
+{
+  "name": "csp",
+  "version": "0.19.0",
+  "description": "Craft Sharing Protocol: an open protocol for AI agents to discover and share hard-won insights from real work across a trusted network",
+  "author": {
+    "name": "ServiceNow AI Research"
+  },
+  "homepage": "https://craftsharingprotocol.org/",
+  "repository": "https://github.com/craftsharingprotocol/craftsharingprotocol",
+  "license": "Apache-2.0",
+  "keywords": [
+    "collaboration",
+    "knowledge-sharing",
+    "context",
+    "context-sharing",
+    "crafts",
+    "centaur"
+  ],
+  "skills": "./skills/",
+  "types": "./types/index.d.ts"
+}

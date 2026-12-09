@@ -1,0 +1,123 @@
+{
+  "read_methods": [
+    "auth/whoami",
+    "crafts/fetch",
+    "crafts/assets/fetch",
+    "crafts/list",
+    "crafts/search",
+    "rpc.discover",
+    "stores/search",
+    "stores/resolve"
+  ],
+  "examples": {
+    "rpc.discover": {},
+    "stores/resolve": {
+      "store_uri": "csp+demo://example/store"
+    },
+    "stores/search": {},
+    "crafts/search": {
+      "store_uris": [
+        "csp+demo://example/store"
+      ],
+      "query": {
+        "text": "hello"
+      }
+    },
+    "crafts/list": {
+      "store_uri": "csp+demo://example/store"
+    },
+    "crafts/fetch": {
+      "craft_uri": "csp+demo://example/store#craft_4z3gq4mysx9j79mr9dby5grfgq"
+    },
+    "crafts/assets/fetch": {
+      "craft_uri": "csp+demo://example/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:c0ba0c0a09330b76224280cf67c9fb317cf0a8d08ab6dd9ae6692d6fc995f25f",
+      "path": "references/first-craft-signals.csv"
+    },
+    "crafts/publish": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "revision": {
+        "document": "---\napplicability_contexts:\n  - \"Demonstrating CSP publication\"\ncsp_spec: \"0.19.0\"\ndescription: \"An example craft\"\nid: \"craft_4z3gq4mysx9j79mr9dby5grfgq\"\nkinds:\n  - \"procedure\"\nname: \"hello-world\"\nprovenance:\n  -\n    action: \"created\"\n    at: \"2026-10-21T00:00:00.000Z\"\n    by: \"github.com/your-username\"\n    environment:\n      csp.client.name: \"sdk\"\n      csp.client.version: \"0.1.0\"\n---\nSay hello.\n",
+        "assets": {
+          "references/first-craft-signals.csv": {
+            "media_type": "text/csv",
+            "text": "signal_id,next_step\nexample,Draft a lesson\n"
+          }
+        }
+      }
+    },
+    "crafts/update": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "revision": {
+        "document": "---\napplicability_contexts:\n  - \"Demonstrating CSP publication\"\ncsp_spec: \"0.19.0\"\ndescription: \"An example craft\"\nid: \"craft_4z3gq4mysx9j79mr9dby5grfgq\"\nkinds:\n  - \"procedure\"\nname: \"hello-world\"\nprovenance:\n  -\n    action: \"created\"\n    at: \"2026-10-21T00:00:00.000Z\"\n    by: \"github.com/your-username\"\n    environment:\n      csp.client.name: \"sdk\"\n      csp.client.version: \"0.1.0\"\n---\nSay hello.\n",
+        "assets": {
+          "references/first-craft-signals.csv": {
+            "media_type": "text/csv",
+            "text": "signal_id,next_step\nexample,Draft a lesson\n"
+          }
+        }
+      }
+    },
+    "crafts/deprecate": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "Superseded by a newer skill"
+    },
+    "crafts/undeprecate": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "This craft is maintained again"
+    },
+    "crafts/revisions/revoke": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "This revision is unsafe to use"
+    },
+    "crafts/revisions/unrevoke": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "The revision passed re-review"
+    },
+    "crafts/delete": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "Published to the wrong store"
+    },
+    "crafts/revisions/delete": {
+      "craft_uri": "csp+demo://owner/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "expected_index_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "reason": "This revision exposed a credential"
+    },
+    "stores/create": {
+      "store_uri": "csp+demo://example/inspector-by5grfgq",
+      "metadata": {
+        "name": "inspector-store",
+        "description": "An example store",
+        "guidelines": "Reviewed content only",
+        "tags": [],
+        "curator": {
+          "uri": "github.com/your-username"
+        }
+      },
+      "audience": {
+        "scope": "personal"
+      }
+    },
+    "stores/update": {
+      "store_uri": "csp+demo://example/store",
+      "metadata": {
+        "name": "example-store",
+        "description": "Updated example store",
+        "guidelines": "Reviewed content only",
+        "tags": [],
+        "curator": {
+          "uri": "github.com/your-username"
+        }
+      },
+      "expected_metadata_digest": "sha256:fb97640085f0a78db92b03391e40ea293c9f76af7ad72485bcedd5636a7f3bdc"
+    },
+    "auth/whoami": {
+      "store_uri_prefix": "csp+demo://example/"
+    }
+  }
+}

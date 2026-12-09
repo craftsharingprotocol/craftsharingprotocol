@@ -1,0 +1,37 @@
+[project]
+name = "csp-inspector"
+version = "0.19.0"
+description = "Local web inspector for CSP stdio backends"
+requires-python = ">=3.11,<3.16"
+dependencies = ["csp-sdk>=0.19.0,<0.20", "pyyaml>=6.0.2"]
+
+[project.scripts]
+csp-inspector = "csp_inspector.app:main"
+
+[tool.uv.sources]
+csp-sdk = { path = "../../sdk", editable = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=9.0.3", "ruff>=0.17.1", "jsonschema>=4.26.0", "referencing>=0.37.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/csp_inspector"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/src/csp_inspector/logos/craft-sharing-protocol.svg", "/src/csp_inspector/logos/csp-store-mark.svg"]
+
+[tool.hatch.build.targets.sdist.force-include]
+"../../docs/logos/protocol/craft-sharing-protocol.svg" = "src/csp_inspector/logos/craft-sharing-protocol.svg"
+"../../docs/logos/concepts/csp-store-mark.svg" = "src/csp_inspector/logos/csp-store-mark.svg"
+
+[tool.ruff]
+line-length = 120
+
+[tool.pyrefly]
+project_includes = ["src/", "tests/"]
+python-version = "3.11"
+search-path = ["../../sdk/src"]

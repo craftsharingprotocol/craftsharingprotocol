@@ -1,0 +1,13 @@
+{
+  "stores/search": {
+    "Find local stores": {}
+  },
+  "crafts/search": {
+    "Browse local crafts": {},
+    "Find retry guidance": {
+      "query": {
+        "text": "retry"
+      }
+    }
+  }
+}

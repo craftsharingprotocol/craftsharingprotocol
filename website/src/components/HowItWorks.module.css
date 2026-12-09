@@ -1,0 +1,177 @@
+.how {
+  margin: 2rem 0;
+}
+
+.howStage {
+  display: grid;
+  grid-template-columns: 1.5fr auto 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin: 2.25rem 0 1.75rem;
+}
+
+.howCol {
+  min-width: 0;
+}
+
+.howLabel {
+  margin-bottom: 0.6rem;
+  color: var(--ifm-color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.howFrame {
+  position: relative;
+  width: 100%;
+}
+
+.howCrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  background: #1b1b1d;
+  box-shadow: 0 10px 30px #0000001f;
+}
+
+.howImg {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.howBox {
+  position: absolute;
+  border: 2.5px solid #0ea5e9;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #0ea5e938;
+  pointer-events: none;
+}
+
+.howBoxPurple {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ifm-color-primary) 22%, transparent);
+}
+
+.howBadge,
+.howNum {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.howBadge::before,
+.howNum::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--ifm-color-primary);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.howBadge {
+  position: absolute;
+  width: 34px;
+  height: 30px;
+  font-size: 0.9rem;
+  transform: translate(-50%, -50%);
+}
+
+.howArrow {
+  display: flex;
+  color: #0ea5e9;
+}
+
+.howSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.howSteps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.howNum {
+  flex: none;
+  width: 2.3rem;
+  height: 2rem;
+  font-size: 0.95rem;
+}
+
+.howSteps strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.05rem;
+}
+
+.howSteps p {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.howReuse {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-left: 4px solid var(--ifm-color-primary);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
+}
+
+.howReuse p {
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+  line-height: 1.6;
+}
+
+.howReuseIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid color-mix(in srgb, var(--ifm-color-primary) 25%, transparent);
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--ifm-color-primary) 10%, transparent);
+  color: var(--ifm-color-primary);
+}
+
+.howReuseIcon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+@media (max-width: 56rem) {
+  .howStage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .howArrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .howSteps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

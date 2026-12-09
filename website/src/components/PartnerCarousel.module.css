@@ -1,0 +1,85 @@
+.root {
+  position: relative;
+  padding: 1.25rem 3.5rem 1.25rem 0;
+}
+
+.pauseButton {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid #ffffff4d;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.pauseButton:hover,
+.pauseButton:focus-visible {
+  border-color: #fff;
+  background: #ffffff1a;
+}
+
+.carousel {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 3.5rem;
+  width: max-content;
+  margin: 0;
+  padding: 0 0 0 3.5rem;
+  list-style: none;
+  animation: partnersScroll 84s linear infinite;
+}
+
+.track li {
+  flex: none;
+}
+
+.track img {
+  display: block;
+  width: auto;
+  max-width: 9rem;
+  height: auto;
+  max-height: 2.25rem;
+}
+
+.paused .track {
+  animation-play-state: paused;
+}
+
+@keyframes partnersScroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .track {
+    animation: none;
+  }
+
+  .track li[aria-hidden='true'] {
+    display: none;
+  }
+
+  .pauseButton {
+    display: none;
+  }
+}

@@ -1,0 +1,3 @@
+# Architecture
+
+<img src="../../docs/assets/csp-architecture.svg" width="1080" alt="Craft Sharing Protocol architecture. A craft is reusable knowledge your agents capture and share. Four layers, with arrows from your agent up to the store. Craft store backends: File, GitHub, or your backend. Deterministic. Protocol and SDK, highlighted: the Craft Sharing Protocol over JSON-RPC 2.0, and the Python SDK or any language. Deterministic. CSP Agent Kit, or your agent kit: the CSP CLI, which is deterministic. Safety checks in isolated agents: Cleaning for private details and Auditing for prompt injection, both hybrid, or your own checks. The plugin with skills and hooks, which uses an LLM. Bring your own agent, which uses an LLM." />

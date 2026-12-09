@@ -1,0 +1,50 @@
+# OS
+.DS_Store
+
+# Environment
+.env*
+
+# Secrets / local config
+.claude/*local*
+csp-mcp/config.local.yml
+
+# Logs
+*.log
+/.harness-results/
+
+# Python
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+implementations/clients/cli/htmlcov/
+.venv/
+venv/
+
+# Node
+node_modules/
+.docusaurus/
+
+# Build / generated
+docs/assets/png/
+website/.generated-md/
+website/.generated-store/
+website/.generated-spec-schemas/
+website/.generated-spec/
+
+# Temp
+tmp/
+.tmp/
+
+# Tools
+.hive-coder/
+.code-manifold/
+.worktrees/
+.claude/worktrees/
+.gstack/
+
+# Personal notes
+notes/
+docs/plans/
+.devin/mcp_config.local.json

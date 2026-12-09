@@ -1,0 +1,106 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "fixture-atif-session",
+  "agent": {
+    "name": "devin",
+    "version": "3000.10.21",
+    "model_name": "swe-1-6-fast",
+    "tool_definitions": [
+      { "name": "exec", "description": "Run a shell command." },
+      { "name": "read", "description": "Read a file." }
+    ],
+    "extra": {}
+  },
+  "steps": [
+    {
+      "step_id": 0,
+      "source": "system",
+      "timestamp": "2026-09-11T09:00:00Z",
+      "message": "System preamble that must not reach the canonical transcript.",
+      "extra": {}
+    },
+    {
+      "step_id": 1,
+      "source": "user",
+      "timestamp": "2026-09-11T09:00:01Z",
+      "message": "Check which csp version is installed.",
+      "extra": {}
+    },
+    {
+      "step_id": 2,
+      "source": "agent",
+      "timestamp": "2026-09-11T09:00:02Z",
+      "message": "Checking the installed version.",
+      "reasoning_content": "Reasoning that is not part of the message.",
+      "model_name": "swe-1-6-fast",
+      "metrics": { "prompt_tokens": 1200, "completion_tokens": 40 },
+      "tool_calls": [
+        {
+          "function_name": "exec",
+          "tool_call_id": "call_fixture_0001",
+          "arguments": { "command": "csp --version", "shell_id": "main" }
+        }
+      ],
+      "extra": {}
+    },
+    {
+      "step_id": 3,
+      "source": "agent",
+      "timestamp": "2026-09-11T09:00:03Z",
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "call_fixture_0001",
+            "content": "0.13.3\n"
+          }
+        ]
+      },
+      "extra": {}
+    },
+    {
+      "step_id": 4,
+      "source": "agent",
+      "timestamp": "2026-09-11T09:00:04Z",
+      "message": "Reading the version file as well.",
+      "model_name": "swe-1-6-fast",
+      "tool_calls": [
+        {
+          "function_name": "read",
+          "tool_call_id": "call_fixture_0002",
+          "arguments": { "path": "CSP_VERSION" }
+        },
+        {
+          "function_name": "exec",
+          "tool_call_id": "call_fixture_0003",
+          "arguments": { "command": "git rev-parse --short HEAD", "shell_id": "main" }
+        }
+      ],
+      "extra": {}
+    },
+    {
+      "step_id": 5,
+      "source": "agent",
+      "timestamp": "2026-09-11T09:00:05Z",
+      "observation": {
+        "results": [
+          { "source_call_id": "call_fixture_0002", "content": "0.13.3\n" },
+          { "source_call_id": "call_fixture_0003", "content": "a87bf54\n" }
+        ]
+      },
+      "extra": {}
+    },
+    {
+      "step_id": 6,
+      "source": "agent",
+      "timestamp": "2026-09-11T09:00:06Z",
+      "message": "Version 0.13.3 at a87bf54.",
+      "extra": {}
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 4800,
+    "total_completion_tokens": 160,
+    "total_cached_tokens": 0,
+    "total_steps": 7
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "StoreEntry": {
+      "description": "One local store registration.",
+      "properties": {
+        "user_uri": {
+          "anyOf": [
+            {
+              "pattern": "^[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+/[^/\\x00-\\x20\\x7f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+(?![\\s\\S])",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Account override for this store",
+          "title": "User Uri"
+        },
+        "alias": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Short local name accepted in place of the URI on the command line",
+          "title": "Alias"
+        },
+        "source": {
+          "default": false,
+          "description": "Source membership",
+          "title": "Source",
+          "type": "boolean"
+        },
+        "trusted": {
+          "default": false,
+          "description": "Explicit source trust; does not grant access or bypass verification",
+          "title": "Trusted",
+          "type": "boolean"
+        },
+        "destination": {
+          "default": false,
+          "description": "Publishing destination membership",
+          "title": "Destination",
+          "type": "boolean"
+        },
+        "default_destination": {
+          "default": false,
+          "description": "Default publishing destination selection",
+          "title": "Default Destination",
+          "type": "boolean"
+        }
+      },
+      "title": "StoreEntry",
+      "type": "object"
+    }
+  },
+  "description": "Model for stores.yml.",
+  "properties": {
+    "schema_version": {
+      "const": 4,
+      "default": 4,
+      "description": "stores.yml format version. A reader seeing a version greater than the one it implements SHOULD refuse the file.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "stores": {
+      "additionalProperties": {
+        "$ref": "#/$defs/StoreEntry"
+      },
+      "description": "Registered stores keyed by their StoreUri string",
+      "title": "Stores",
+      "type": "object"
+    }
+  },
+  "title": "StoresConfig",
+  "type": "object"
+}

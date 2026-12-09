@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csp-inspector-token" content="__TOKEN__">
+  <meta name="csp-inspector-style-nonce" content="__STYLE_NONCE__">
+  <meta name="csp-inspector-craft-document-filename" content="__CRAFT_DOCUMENT_FILENAME__">
+  <meta name="csp-inspector-craft-manifest-filename" content="__CRAFT_MANIFEST_FILENAME__">
+  <meta name="csp-inspector-craft-index-filename" content="__CRAFT_INDEX_FILENAME__">
+  <title>CSP Inspector</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/yaml-editor.bundle.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Backend methods">
+      <header class="sidebar-head">
+        <a class="project-link" href="https://github.com/craftsharingprotocol/craftsharingprotocol" target="_blank" rel="noreferrer" aria-label="CSP on GitHub" title="Open CSP on GitHub">
+          <img src="/logo.svg" width="34" height="34" alt="CSP logo">
+          <strong class="sidebar-title">CSP Inspector</strong>
+          <svg class="github-mark" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+      </header>
+      <div class="sidebar-body">
+        <div class="group-title">Read only</div>
+        <nav id="methods" aria-label="Read-only RPC methods"></nav>
+        <div class="group-title write-title" id="write-title" hidden>Write actions</div>
+        <nav id="write-methods" aria-label="Write RPC methods" hidden></nav>
+      </div>
+      <div class="method-picker">
+        <label for="method-select">Method</label>
+        <select id="method-select" disabled><option>Choose a method</option></select>
+      </div>
+    </aside>
+    <main>
+      <div class="workspace">
+        <section class="payload request" aria-label="Request payload">
+          <div class="request-head">
+            <h1>Request</h1>
+            <div class="examples-picker">
+              <span class="examples-label" aria-hidden="true">Examples…</span>
+              <select id="request-examples" aria-label="Request examples" title="Load a request example" disabled></select>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="actions">
+              <span id="stdio-user" hidden role="status"></span>
+              <span id="status" role="status">Discovering backend</span>
+              <label class="developer-toggle" hidden><input id="request-json" type="checkbox" aria-label="Edit request as JSON" aria-controls="params search-editor file-editor"> JSON</label>
+              <button id="send" type="button" disabled>Send</button>
+            </div>
+          </div>
+          <div class="request-body" role="region" aria-label="Request editor and preview" tabindex="0">
+            <textarea id="params" rows="5" spellcheck="false" aria-label="JSON request parameters" aria-description="Cmd+Enter sends the request. Enter inserts a newline." title="Cmd+Enter to send">{}</textarea>
+            <div id="search-editor" hidden></div>
+            <section id="file-editor" aria-label="Request files" hidden>
+              <div id="request-fields"></div>
+              <div class="files-heading">
+                <h2>Files</h2>
+                <span id="load-files-control"></span>
+              </div>
+              <div class="file-workspace">
+                <div class="file-sidebar">
+                  <div id="file-list" role="group" aria-label="Files"></div>
+                  <div class="file-list-actions">
+                    <button id="add-file" class="quiet-button" type="button">+ New</button>
+                    <label class="quiet-button upload-button">Upload<input id="upload-files" type="file" multiple aria-label="Upload files"></label>
+                  </div>
+                </div>
+                <div class="file-pane">
+                  <div class="file-toolbar">
+                    <input id="file-path" type="text" spellcheck="false" aria-label="Bundle path" placeholder="references/example.md">
+                    <select id="file-encoding" aria-label="Encoding"><option value="text">UTF-8</option><option value="base64">Base64</option></select>
+                    <button id="remove-file" class="quiet-button" type="button" aria-label="Remove file" title="Remove file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
+                  </div>
+                  <textarea id="file-content" rows="15" spellcheck="false" aria-label="File content"></textarea>
+                  <div id="yaml-editor" hidden></div>
+                </div>
+              </div>
+              <p id="file-status" role="status"></p>
+            </section>
+            <section id="request-preview" hidden>
+              <details id="request-disclosure">
+                <summary class="response-head">
+                  <span class="request-preview-title">JSON-RPC request</span>
+                  <span id="request-state" role="status">Preview</span>
+                </summary>
+                <p id="preview-note" hidden></p>
+                <div id="json-preview" class="json-tree" role="region" aria-label="Formatted JSON-RPC request" tabindex="0"></div>
+                <pre id="raw-preview" class="json-tree" role="region" aria-label="Raw JSON-RPC request" tabindex="0" hidden></pre>
+              </details>
+            </section>
+          </div>
+        </section>
+        <section class="payload result" aria-label="Response payload">
+          <div class="response-head">
+            <div class="response-heading">
+              <h2 id="response-title">Response</h2>
+              <span id="response-time" aria-label="Response time"></span>
+              <span id="response-size" aria-label="Response payload size" title="UTF-8 size of the backend JSON-RPC response"></span>
+            </div>
+            <div class="developer-controls" role="radiogroup" aria-label="Request and response display">
+              <label class="display-option"><input id="display-summary" type="radio" name="display-mode" value="summary" aria-controls="request-preview json-preview raw-preview response json-response raw-response"><span>Summary</span></label>
+              <label class="display-option"><input id="display-json" type="radio" name="display-mode" value="json" aria-controls="request-preview json-preview raw-preview response json-response raw-response" checked><span>JSON</span></label>
+              <label class="display-option"><input id="display-raw" type="radio" name="display-mode" value="raw" aria-controls="request-preview json-preview raw-preview response json-response raw-response"><span>Raw</span></label>
+            </div>
+          </div>
+          <div id="response" class="response-viewer" role="region" aria-label="Response viewer" tabindex="0" hidden>Choose a method to see a response example.</div>
+          <div id="json-response" class="json-tree" role="region" aria-label="Formatted JSON-RPC response" tabindex="0">Choose a method to see a response example.</div>
+          <pre id="raw-response" class="json-tree" role="region" aria-label="Raw JSON-RPC response" tabindex="0" hidden>Choose a method to see a response example.</pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="request-lookups" role="dialog" aria-labelledby="lookup-title" hidden>
+    <div class="lookup-head"><strong id="lookup-title"></strong><button id="lookup-close" class="quiet-button request-icon" type="button" aria-label="Close lookup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <input id="lookup-store" type="text" aria-label="Store URI scope" spellcheck="false" placeholder="Store URI" hidden>
+    <div class="lookup-search-row">
+      <div id="lookup-actions"></div>
+      <span id="lookup-status" role="status"></span>
+    </div>
+    <input id="lookup-query" type="search" aria-label="Search values" spellcheck="false" placeholder="Search values…" hidden>
+    <div id="lookup-values" role="group" aria-label="Possible request values"></div>
+  </div>
+</body>
+</html>

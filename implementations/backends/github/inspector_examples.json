@@ -1,0 +1,28 @@
+{
+  "auth/whoami": {
+    "Check the GitHub account": {
+      "store_uri_prefix": "csp+https://github.com/"
+    }
+  },
+  "stores/search": {
+    "Find GitHub stores": {
+      "store_uri_prefix": "csp+https://github.com/"
+    }
+  },
+  "stores/resolve": {
+    "Inspect the demo store": {
+      "store_uri": "csp+https://github.com/craftsharingprotocol/csp-demo-store"
+    }
+  },
+  "crafts/search": {
+    "Search the demo store": {
+      "store_uris": ["csp+https://github.com/craftsharingprotocol/csp-demo-store"],
+      "query": {"text": "hello"}
+    }
+  },
+  "crafts/list": {
+    "Browse the demo store": {
+      "store_uri": "csp+https://github.com/craftsharingprotocol/csp-demo-store"
+    }
+  }
+}

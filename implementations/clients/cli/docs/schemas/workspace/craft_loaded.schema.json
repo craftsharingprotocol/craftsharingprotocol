@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "CraftLoadedAttributes": {
+      "additionalProperties": false,
+      "properties": {
+        "csp.client.name": {
+          "anyOf": [
+            {
+              "enum": [
+                "cli",
+                "mcp",
+                "plugin",
+                "sdk",
+                "api"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csp.Client.Name"
+        },
+        "csp.client.version": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csp.Client.Version"
+        },
+        "csp.agent_host.name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csp.Agent Host.Name"
+        },
+        "csp.agent_host.version": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csp.Agent Host.Version"
+        },
+        "gen_ai.agent.name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gen Ai.Agent.Name"
+        },
+        "gen_ai.agent.version": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gen Ai.Agent.Version"
+        },
+        "gen_ai.conversation.id": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gen Ai.Conversation.Id"
+        },
+        "enduser.pseudo.id": {
+          "anyOf": [
+            {
+              "pattern": "^analytics_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Enduser.Pseudo.Id"
+        },
+        "csp.telemetry.environment": {
+          "anyOf": [
+            {
+              "enum": [
+                "production",
+                "development",
+                "test"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csp.Telemetry.Environment"
+        },
+        "csp.craft.uri": {
+          "title": "Csp.Craft.Uri",
+          "type": "string"
+        },
+        "csp.craft.id": {
+          "title": "Csp.Craft.Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "csp.craft.uri",
+        "csp.craft.id"
+      ],
+      "title": "CraftLoadedAttributes",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One verified exact-revision content delivery in csp.craft.loaded.jsonl.",
+  "properties": {
+    "schema_version": {
+      "const": 4,
+      "default": 4,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "event_id": {
+      "description": "Identity of this occurrence, preserved across retries.",
+      "pattern": "^evt_[0-9a-f]{32}$",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "UTC event time in RFC 3339 format with millisecond precision.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "event_name": {
+      "const": "csp.craft.loaded",
+      "default": "csp.craft.loaded",
+      "title": "Event Name",
+      "type": "string"
+    },
+    "attributes": {
+      "$ref": "#/$defs/CraftLoadedAttributes"
+    }
+  },
+  "required": [
+    "event_id",
+    "timestamp",
+    "attributes"
+  ],
+  "title": "CraftLoadedEvent",
+  "type": "object"
+}

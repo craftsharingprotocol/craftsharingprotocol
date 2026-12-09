@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AuditorRegistration": {
+      "additionalProperties": false,
+      "description": "One auditor command run against every audited craft.",
+      "properties": {
+        "command": {
+          "description": "Argv executed without a shell from the registry directory. Relative paths resolve against that directory and bare names against PATH.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "minLength": 1,
+              "type": "string"
+            }
+          ],
+          "title": "Command",
+          "type": "array"
+        },
+        "version": {
+          "description": "Implementation version. Change it whenever the code, prompts, dependencies, or policy change.",
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "timeout": {
+          "default": 500.0,
+          "description": "Maximum elapsed seconds for one invocation.",
+          "exclusiveMinimum": 0,
+          "title": "Timeout",
+          "type": "number"
+        }
+      },
+      "required": [
+        "command",
+        "version"
+      ],
+      "title": "AuditorRegistration",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Model for auditors.yml, the complete audit pipeline. Every auditor must clear a craft.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "auditors.yml format version.",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "auditors": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AuditorRegistration"
+      },
+      "description": "Registered auditors, keyed by a caller-chosen id.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      },
+      "title": "Auditors",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "auditors"
+  ],
+  "title": "AuditorRegistry",
+  "type": "object"
+}
