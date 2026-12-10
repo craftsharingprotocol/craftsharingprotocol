@@ -134,6 +134,37 @@ def test_create_does_not_initialize_when_github_ignores_a_setting(setup_backend:
     assert not any(path.endswith("/topics") for path, _, _ in api.calls)
 
 
+def test_create_succeeds_when_host_does_not_expose_pull_request_setting() -> None:
+    """GitHub Enterprise Server omits has_pull_requests; absence is not enablement."""
+    api = FakeGitHub()
+    backend = BackendFactory().github(
+        hosts=("enterprise.example",), apis={"enterprise.example": api}, cache_enabled=False
+    )
+    request = api.request
+    patches: list[dict] = []
+
+    def ghes(path: str, method: str = "GET", body: dict | None = None) -> dict:
+        if method == "PATCH" and body is not None:
+            patches.append(dict(body))
+            body = {key: value for key, value in body.items() if key != "has_pull_requests"}
+        result = request(path, method, body)
+        result.pop("has_pull_requests", None)
+        return result
+
+    api.request = ghes
+    store = StoreUri("csp+https://enterprise.example/alice/new-private-store")
+    raw = metadata(store)
+    result = backend.operations.create_store(store, raw, StoreAudience(scope="personal"))
+
+    assert result.store_uri == store
+    assert patches
+    assert patches[0]["has_pull_requests"] is False
+    assert backend.operations.resolve(store).store_metadata == raw
+    api.calls.clear()
+    assert backend.operations.create_store(store, raw, StoreAudience(scope="personal")) == result
+    assert not any(method in {"PATCH", "PUT", "DELETE"} for _, method, _ in api.calls)
+
+
 def test_create_replay_requires_repository_settings(setup_backend: BackendSetup) -> None:
     """Replaying creation cannot acknowledge or change a store whose settings drifted."""
     api, backend = setup_backend
