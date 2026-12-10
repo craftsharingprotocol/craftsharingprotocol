@@ -26,7 +26,7 @@ const headerCommunityLinks = [
 const config = {
   title: siteTitle,
   customFields: {documentationSections, licenseUrl, repository: checkoutRepository(), searchSuggestions},
-  favicon: 'favicon.svg',
+  favicon: 'favicon.png',
   staticDirectories: ['static', '../docs/assets', '../' + cliSchemaDirectory, '.generated-md', '.generated-spec-schemas'],
   organizationName,
   projectName,
