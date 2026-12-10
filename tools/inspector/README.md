@@ -41,12 +41,20 @@ uv run --project tools/inspector --locked csp-inspector \
   csp-backend-file serve --stdio --root "$STORE_ROOT"
 ```
 
-The [file examples](../../implementations/backends/file/inspector_examples.json)
-search the roots you registered. Open the printed URL, select `stores/search`,
-and from the **Examples…** dropdown choose **Find local stores**. Review the
-request and click **Send**.
+Open the printed URL, select `stores/search`, and from the **Examples…**
+dropdown choose **Find local stores**. The request lists the stores under
+`--root`. Click **Send**.
 
-To browse a result, use its store URI with `crafts/list`.
+To browse a result, copy its `store_uri`, select `crafts/list`, and paste it
+into the request.
+
+```json title="crafts/list request"
+{
+  "store_uri": "<store_uri from the stores/search result>"
+}
+```
+
+Click **Send**. The response lists the crafts in that store, sorted by name.
 
 ### Inspect a GitHub store
 
@@ -62,10 +70,18 @@ uv run --project tools/inspector --locked csp-inspector \
   csp-backend-github serve --stdio --host github.com
 ```
 
-The [GitHub examples](../../implementations/backends/github/inspector_examples.json)
-use the [demo store](https://github.com/craftsharingprotocol/csp-demo-store).
 Select `crafts/list`, and from the **Examples…** dropdown choose
-**Browse the demo store**. Then click **Send**.
+**Browse the demo store**. The request names the GitHub
+[demo store](https://github.com/craftsharingprotocol/csp-demo-store) by its URI.
+
+```json title="crafts/list request"
+{
+  "store_uri": "csp+https://github.com/craftsharingprotocol/csp-demo-store"
+}
+```
+
+Click **Send**. To browse another store, replace `store_uri` with one from a
+`stores/search` result.
 
 `crafts/assets/fetch` returns small files inline and larger ones as download
 URLs.
@@ -79,10 +95,11 @@ enables URL previews.
 
 The **Examples…** dropdown beside **Request** lists example requests for the
 selected method. To add your own, list them in a JSON file. Group them by RPC
-method and give each one a label for the dropdown. Save this as
-`my-examples.json` in the repository root.
+method and give each one a label for the dropdown. Run this in the repository
+root to create `my-examples.json`.
 
-```json title="my-examples.json"
+```sh title="Terminal"
+cat > my-examples.json <<'EOF'
 {
   "stores/resolve": {
     "Inspect the sample store": { "store_uri": "csp+demo://example/store" }
@@ -93,9 +110,10 @@ method and give each one a label for the dropdown. Save this as
     }
   }
 }
+EOF
 ```
 
-Restart Inspector with `--examples` after you change the file.
+Start Inspector with `--examples`.
 
 ```sh title="Terminal"
 uv run --project tools/inspector --locked csp-inspector \
@@ -105,7 +123,8 @@ uv run --project tools/inspector --locked csp-inspector \
 ```
 
 Select `crafts/fetch`, and from the **Examples…** dropdown choose **Read the
-retry helper**.
+retry helper**. Then click **Send**. The response contains the craft's
+information.
 
 ### Fill example requests from a real craft
 
@@ -121,6 +140,17 @@ uv run --project tools/inspector --locked csp-inspector \
 At launch, Inspector resolves the craft's store, fetches the craft, and fills
 the built-in example requests with its addresses and current revision and index
 digests.
+
+Select `crafts/fetch`. The **Request** box already holds the craft's URI:
+
+```json title="Request"
+{
+  "craft_uri": "csp+demo://example/store#craft_4z3gq4mysx9j79mr9dby5grfgq"
+}
+```
+
+Click **Send** to fetch the craft. The response contains the craft's
+information.
 
 ### Pick field values
 
