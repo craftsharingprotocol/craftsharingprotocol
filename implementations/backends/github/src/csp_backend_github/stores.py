@@ -60,11 +60,18 @@ def _repository_settings(visibility: str, owner_type: str | None) -> dict[str, b
     return settings
 
 
-def _settings_match(info: dict, settings: dict[str, bool]) -> bool:
-    return all(info.get(key) is value for key, value in settings.items())
+def _settings_match(info: dict, settings: dict[str, bool], host: str) -> bool:
+    # GitHub Enterprise Server does not expose has_pull_requests at all; on such a
+    # host an absent field means there is no setting to confirm, unlike a present
+    # True, which still fails. github.com always reports the field, so absence
+    # there is not accepted. Every other setting must read back exactly.
+    return all(
+        info.get(key) is value or (key == "has_pull_requests" and key not in info and host != "github.com")
+        for key, value in settings.items()
+    )
 
 
-def _configure_repository(api: GitHubApi, location: str, visibility: str, created: dict) -> dict[str, bool]:
+def _configure_repository(api: GitHubApi, host: str, location: str, visibility: str, created: dict) -> dict[str, bool]:
     if created.get("full_name", "").lower() != location or created.get("visibility") != visibility:
         raise ValueError("created repository identity or visibility differs")
     if created.get("permissions", {}).get("admin") is not True:
@@ -72,7 +79,7 @@ def _configure_repository(api: GitHubApi, location: str, visibility: str, create
     endpoint = "repos/" + location
     settings = _repository_settings(visibility, created.get("owner", {}).get("type"))
     api.request(endpoint, "PATCH", settings)
-    if not _settings_match(api.request(endpoint), settings):
+    if not _settings_match(api.request(endpoint), settings, host):
         raise UnavailableError("GitHub did not confirm the required store repository settings")
     api.request(endpoint + "/topics", "PUT", {"names": ["csp-store"]})
     return settings
@@ -196,7 +203,7 @@ class GitHubStoreCreation:
         if not new:
             return self._existing_store(store, metadata, audience, created)
         try:
-            settings = _configure_repository(api, location, visibility, created)
+            settings = _configure_repository(api, repository.host, location, visibility, created)
             snapshot = repository.snapshot(store)
             if snapshot.actor != repository.host + "/" + actor or snapshot.visibility != visibility:
                 raise ValueError("created store access changed")
@@ -220,7 +227,7 @@ class GitHubStoreCreation:
                 or result.visibility != visibility
                 or current.get("visibility") != visibility
                 or current.get("permissions", {}).get("admin") is not True
-                or not _settings_match(current, settings)
+                or not _settings_match(current, settings, repository.host)
                 or observe_audience(repository, result) != audience
                 or self.reader.indices(result)
             ):
@@ -252,7 +259,9 @@ class GitHubStoreCreation:
                         info.get("permissions", {}).get("admin") is True
                         and digest == store_metadata_digest(metadata)
                         and _settings_match(
-                            info, _repository_settings(snapshot.visibility, info.get("owner", {}).get("type"))
+                            info,
+                            _repository_settings(snapshot.visibility, info.get("owner", {}).get("type")),
+                            repository.host,
                         )
                         and observe_audience(repository, snapshot) == audience
                     ):
