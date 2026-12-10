@@ -39,8 +39,10 @@ export class MethodNavigation {
         params = examples[name];
       }
       this.select(method, true, params);
+      this.ui.requestExamplesNode.value = variant;
       this.ui.statusNode.textContent = "Example loaded";
     });
+    this.ui.requestBodyNode.addEventListener("input", () => { this.ui.requestExamplesNode.value = ""; });
     for (const editor of [this.ui.paramsNode, this.ui.fileContent]) editor.addEventListener("keydown", (event) => {
       if (
         event.key !== "Enter" || !event.metaKey || event.shiftKey || event.ctrlKey ||
@@ -52,7 +54,9 @@ export class MethodNavigation {
   }
 
   showExamples = () => {
-    this.ui.requestExamplesNode.replaceChildren();
+    const placeholder = this.view.textNode("option", "Examples…");
+    Object.assign(placeholder, {value: "", disabled: true, hidden: true});
+    this.ui.requestExamplesNode.replaceChildren(placeholder);
     for (const [value, label] of [["single", "Single request"],
       ...(!this.state.writeMethods.has(this.state.selected) ? [["batch", "Batch request"]] : []),
       ...Object.keys(this.state.namedExamples[this.state.selected] || {}).map(name => [`named:${name}`, name])]) {
