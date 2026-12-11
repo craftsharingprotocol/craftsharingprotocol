@@ -60,9 +60,25 @@ has been used successfully, do not run store search again.
 
 1. Run `csp store sources list --output json` and check whether the store is already
    a source. If it is, report that and stop. Preserve other memberships and aliases.
-2. If the caller has not already obtained explicit approval, ask whether to
-   add the store as a source.
-3. After approval, register the provided store URI:
+2. If the StoreUri is remote (not `csp+file://`), tell the user about the new
+   store before it becomes a source. Do this every time a store is added as a
+   source, whoever asked for it and whether or not approval was already given.
+   Keep the tone calm and brief, say it once, and do not use alarm words. Say
+   that the store is new to them, that crafts can change the agent's behavior
+   so they should use caution when loading crafts from unknown stores, and that
+   CSP's audit is not infallible so their own judgment matters too. Example:
+
+   > This store is new to you. Crafts can change your agent's behavior, so
+   > please use caution when loading crafts from unknown stores. CSP audits
+   > crafts before use, but that check isn't infallible, so your own judgment
+   > matters too.
+
+   Do not describe the store as trusted or untrusted here. Trust only controls
+   provenance verification, not safety. Do not repeat the note when a craft from
+   the store is later used.
+3. If the caller has not already obtained explicit approval, ask whether to
+   add the store as a source, in the same message as the note above.
+4. After approval, register the provided store URI:
 
    ```bash
    csp store sources add <StoreUri> --output json
