@@ -64,7 +64,7 @@
           "items": {
             "$ref": "common.schema.json#/$defs/UserUri"
           },
-          "description": "Unique contributor credits from the selected revision's `provenance[].by`, in order of first appearance. The credited creator is first.",
+          "description": "Unique contributor credits from the selected revision's `provenance[].by`, followed by its `provenance[].combined_from[].authors`, in order of first appearance. The credited creator is first.",
           "examples": [
             [
               "github.com/alice",
