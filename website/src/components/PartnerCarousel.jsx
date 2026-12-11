@@ -36,7 +36,7 @@ export const PARTNERS = [
 ];
 
 export default function PartnerCarousel() {
-  const [paused, setPaused] = useState(true);
+  const [paused, setPaused] = useState(false);
   const logoBase = useBaseUrl('/logos/partners/');
   return (
     <section className={clsx(styles.root, paused && styles.paused)} aria-label="Launch partners">
