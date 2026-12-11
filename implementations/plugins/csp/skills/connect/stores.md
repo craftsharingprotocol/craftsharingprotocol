@@ -64,13 +64,11 @@ has been used successfully, do not run store search again.
    store before it becomes a source. Do this every time a store is added as a
    source, whoever asked for it and whether or not approval was already given.
    Keep the tone calm and brief, say it once, and do not use alarm words. Say
-   that the store is new to them and CSP does not know who runs it, that crafts
-   can make their way into the agent's context and change its behavior so they
-   should use caution when loading crafts from unknown stores, and that CSP's
-   audit is not infallible so their own judgment matters too. Example:
+   that the store is new to them, that crafts can change the agent's behavior
+   so they should use caution when loading crafts from unknown stores, and that
+   CSP's audit is not infallible so their own judgment matters too. Example:
 
-   > This store is new to you, and CSP doesn't know who runs it. Crafts can
-   > make their way into your agent's context and change its behavior, so
+   > This store is new to you. Crafts can change your agent's behavior, so
    > please use caution when loading crafts from unknown stores. CSP audits
    > crafts before use, but that check isn't infallible, so your own judgment
    > matters too.

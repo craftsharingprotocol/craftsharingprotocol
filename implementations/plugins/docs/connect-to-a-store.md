@@ -29,7 +29,7 @@ In your agent session, replace the example StoreUri with the one you want to use
 
 ### A note on new stores
 
-When you add a remote store as a source, your agent reminds you that the store is new to you and that CSP doesn't know who runs it. Crafts can make their way into your agent's context and change its behavior, so use caution when loading crafts from unknown stores. CSP audits crafts before use, but that check isn't infallible, so your own judgment matters too. Local `csp+file://` stores don't show the reminder.
+When you add a remote store as a source, your agent reminds you that the store is new to you. Crafts can change your agent's behavior, so use caution when loading crafts from unknown stores. CSP audits crafts before use, but that check isn't infallible, so your own judgment matters too. Local `csp+file://` stores don't show the reminder.
 
 ## Add a publishing destination
 
