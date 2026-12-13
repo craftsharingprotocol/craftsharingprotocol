@@ -1,5 +1,8 @@
 """Canonical store metadata and current GitHub visibility."""
 
+import re
+from collections.abc import Mapping
+
 from csp_sdk.backend import ResolveResult, StoreAudience, StoreCreateResult
 from csp_sdk.backend.model_errors import confirmed_rejection, stored_data, submission
 from csp_sdk.backend.store import reviewed_store, store_metadata_at, store_submission
@@ -60,18 +63,29 @@ def _repository_settings(visibility: str, owner_type: str | None) -> dict[str, b
     return settings
 
 
-def _settings_match(info: dict, settings: dict[str, bool], host: str) -> bool:
-    # GitHub Enterprise Server does not expose has_pull_requests at all; on such a
-    # host an absent field means there is no setting to confirm, unlike a present
-    # True, which still fails. github.com always reports the field, so absence
-    # there is not accepted. Every other setting must read back exactly.
+def _enterprise_version(headers: Mapping[str, str]) -> str | None:
+    return headers.get("x-github-enterprise-version")
+
+
+def _absent_pull_requests_allowed(enterprise_version: str | None) -> bool:
+    # Only GHES before 3.21 omits has_pull_requests. Enterprise Cloud and newer
+    # GHES report the setting, so absence there (or a missing or unreadable
+    # version header) is not accepted as confirmation that it is disabled.
+    if enterprise_version is None or (match := re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", enterprise_version)) is None:
+        return False
+    return (int(match[1]), int(match[2]), int(match[3] or 0)) < (3, 21, 0)
+
+
+def _settings_match(info: dict, settings: dict[str, bool], enterprise_version: str | None) -> bool:
+    # A present True still fails; every other setting must read back exactly.
     return all(
-        info.get(key) is value or (key == "has_pull_requests" and key not in info and host != "github.com")
+        info.get(key) is value
+        or (key == "has_pull_requests" and key not in info and _absent_pull_requests_allowed(enterprise_version))
         for key, value in settings.items()
     )
 
 
-def _configure_repository(api: GitHubApi, host: str, location: str, visibility: str, created: dict) -> dict[str, bool]:
+def _configure_repository(api: GitHubApi, location: str, visibility: str, created: dict) -> dict[str, bool]:
     if created.get("full_name", "").lower() != location or created.get("visibility") != visibility:
         raise ValueError("created repository identity or visibility differs")
     if created.get("permissions", {}).get("admin") is not True:
@@ -79,7 +93,8 @@ def _configure_repository(api: GitHubApi, host: str, location: str, visibility: 
     endpoint = "repos/" + location
     settings = _repository_settings(visibility, created.get("owner", {}).get("type"))
     api.request(endpoint, "PATCH", settings)
-    if not _settings_match(api.request(endpoint), settings, host):
+    info, headers = api.request_with_headers(endpoint)
+    if not _settings_match(info, settings, _enterprise_version(headers)):
         raise UnavailableError("GitHub did not confirm the required store repository settings")
     api.request(endpoint + "/topics", "PUT", {"names": ["csp-store"]})
     return settings
@@ -186,12 +201,12 @@ class GitHubStoreCreation:
     def _create(self, store: StoreUri, metadata: bytes, visibility: str, audience: StoreAudience) -> StoreCreateResult:
         repository = self.reader.repository
         api = repository.api
-        location, actor, endpoint, existing = self._destination(store, metadata, visibility)
+        location, actor, endpoint, existing, existing_version = self._destination(store, metadata, visibility)
         store = repository.canonical(store)
         metadata = store_metadata_at(metadata, store)
         browser_url = repository.addressing.parse(store).url()
         if existing is not None:
-            return self._existing_store(store, metadata, audience, existing)
+            return self._existing_store(store, metadata, audience, existing, existing_version)
         with confirmed_rejection():
             _require_creation_scope(api, location, endpoint, audience)
         parameters = {"name": location.split("/")[1], "auto_init": True}
@@ -199,11 +214,11 @@ class GitHubStoreCreation:
             parameters["private"] = visibility == "private"
         else:
             parameters["visibility"] = visibility
-        created, new = self._new_repository(location, endpoint, parameters)
+        created, new, created_version = self._new_repository(location, endpoint, parameters)
         if not new:
-            return self._existing_store(store, metadata, audience, created)
+            return self._existing_store(store, metadata, audience, created, created_version)
         try:
-            settings = _configure_repository(api, repository.host, location, visibility, created)
+            settings = _configure_repository(api, location, visibility, created)
             snapshot = repository.snapshot(store)
             if snapshot.actor != repository.host + "/" + actor or snapshot.visibility != visibility:
                 raise ValueError("created store access changed")
@@ -221,13 +236,13 @@ class GitHubStoreCreation:
                 snapshot, {path: File(path, metadata), readme_path: File(readme_path, readme)}, require_admin=True
             )
             result = self.reader.snapshot(store)
-            current = api.request("repos/" + location)
+            current, headers = api.request_with_headers("repos/" + location)
             if (
                 result.metadata != metadata
                 or result.visibility != visibility
                 or current.get("visibility") != visibility
                 or current.get("permissions", {}).get("admin") is not True
-                or not _settings_match(current, settings, repository.host)
+                or not _settings_match(current, settings, _enterprise_version(headers))
                 or observe_audience(repository, result) != audience
                 or self.reader.indices(result)
             ):
@@ -244,7 +259,7 @@ class GitHubStoreCreation:
             raise UnavailableError("store initialization was not confirmed") from exc
 
     def _existing_store(
-        self, store: StoreUri, metadata: bytes, audience: StoreAudience, info: dict
+        self, store: StoreUri, metadata: bytes, audience: StoreAudience, info: dict, enterprise_version: str | None
     ) -> StoreCreateResult:
         """Confirm an identical creation or classify the observed conflict."""
         repository = self.reader.repository
@@ -261,7 +276,7 @@ class GitHubStoreCreation:
                         and _settings_match(
                             info,
                             _repository_settings(snapshot.visibility, info.get("owner", {}).get("type")),
-                            repository.host,
+                            enterprise_version,
                         )
                         and observe_audience(repository, snapshot) == audience
                     ):
@@ -282,7 +297,9 @@ class GitHubStoreCreation:
             "a repository already occupies this store location", resource=resource, backend=backend
         )
 
-    def _destination(self, store: StoreUri, metadata: bytes, visibility: str) -> tuple[str, str, str, dict | None]:
+    def _destination(
+        self, store: StoreUri, metadata: bytes, visibility: str
+    ) -> tuple[str, str, str, dict | None, str | None]:
         """Validate the destination and return any repository already at its location."""
         repository = self.reader.repository
         api = repository.api
@@ -304,17 +321,20 @@ class GitHubStoreCreation:
             elif visibility == "internal":
                 raise PermissionDeniedError("internal stores require an enterprise organization")
             try:
-                existing: dict | None = api.request("repos/" + location)
+                existing, headers = api.request_with_headers("repos/" + location)
+                existing_version = _enterprise_version(headers)
             except NotFoundError:
-                existing = None
-        return location, actor, endpoint, existing
+                existing, existing_version = None, None
+        return location, actor, endpoint, existing, existing_version
 
-    def _new_repository(self, location: str, endpoint: str, parameters: dict) -> tuple[dict, bool]:
+    def _new_repository(self, location: str, endpoint: str, parameters: dict) -> tuple[dict, bool, str | None]:
         api = self.reader.repository.api
         try:
-            return api.request(endpoint, "POST", parameters), True
+            # A new repository is verified by the read-back in _configure_repository.
+            return api.request(endpoint, "POST", parameters), True, None
         except InvalidSubmissionError as exc:
             try:
-                return api.request("repos/" + location), False
+                existing, headers = api.request_with_headers("repos/" + location)
+                return existing, False, _enterprise_version(headers)
             except OperationError:
                 raise exc from None

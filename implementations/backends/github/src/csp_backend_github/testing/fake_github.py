@@ -39,6 +39,7 @@ class FakeGitHub(GitHubApi):
         self.uncertain = False
         self.search_stores = []
         self.graphql_supported = True
+        self.enterprise_version: str | None = None
         self.lock = RLock()
         self.sequence = 0
 
@@ -131,6 +132,15 @@ class FakeGitHub(GitHubApi):
             Repository(self, GitHubAddressing(snapshot.actor.split("/", 1)[0])).commit(
                 snapshot, {**files, **removals}, require_admin=True
             )
+
+    def request_with_headers(
+        self, endpoint: str, method: str = "GET", body: dict | None = None
+    ) -> tuple[dict, dict[str, str]]:
+        """Dispatch a request and report the simulated enterprise version header, if any."""
+        headers = (
+            {"x-github-enterprise-version": self.enterprise_version} if self.enterprise_version is not None else {}
+        )
+        return self.request(endpoint, method, body), headers
 
     def request(self, endpoint: str, method: str = "GET", body: dict | None = None) -> dict:
         """Dispatch a simulated host request while holding the repository lock."""

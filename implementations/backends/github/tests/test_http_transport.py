@@ -119,6 +119,31 @@ def test_search_excerpts_use_native_media_type_in_both_transports(
     assert (requests[0].headers["Accept"] == "application/vnd.github.text-match+json") is matches
 
 
+def test_request_with_headers_reports_enterprise_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Both transports surface the GHES version header from the repository read-back."""
+    run = subprocess.run
+
+    def capture(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        if args[1] == "api":
+            return subprocess.CompletedProcess(
+                args, 0, b"HTTP/2 200\r\nX-GitHub-Enterprise-Version: 3.20.9\r\n\r\n{}", b""
+            )
+        return run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", capture)
+    body, headers = GhApi("code.example.com", "/trusted/gh", {}).request_with_headers("repos/alice/store")
+    assert body == {}
+    assert headers["x-github-enterprise-version"] == "3.20.9"
+
+    def handle(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={}, headers={"X-GitHub-Enterprise-Version": "3.20.9"})
+
+    with httpx.Client(transport=httpx.MockTransport(handle)) as client:
+        body, headers = HttpApi("code.example.com", "/trusted/gh", {}, client).request_with_headers("repos/alice/store")
+    assert body == {}
+    assert headers["x-github-enterprise-version"] == "3.20.9"
+
+
 @pytest.mark.parametrize("endpoint", ["/user", "--help", "https://other.example/user"])
 def test_invalid_endpoint_precedes_auth(saved_auth: list, endpoint: str) -> None:
     """Invalid addresses cannot trigger credential capture or an outbound request."""
