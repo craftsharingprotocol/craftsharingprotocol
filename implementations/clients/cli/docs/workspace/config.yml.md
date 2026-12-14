@@ -16,7 +16,7 @@ plugin:
   craft_hint:
     enabled: true         # default on; set false to disable
   craft_hint_reminder:
-    enabled: true         # default on; Stop hook reminder to check for a craft hint after each response
+    enabled: false        # default off; set true for a Stop hook reminder that costs an extra model call per response
   craft_used_notice:
     enabled: true         # default on; Stop hook asks for a line crediting the crafts used in a turn
 telemetry:
@@ -48,7 +48,7 @@ Host entries managed by `csp config set-user-id` serve network discovery.
 
 ## Plugin settings
 
-The plugin flags below default to on. Disable one with `csp config set plugin.<name>.enabled false`. For what each hook does during a session, see [Agent plugin hooks](../../../../plugins/docs/plugin-settings/agent-plugin-hooks.md).
+The plugin flags below default to on, except the craft hint reminder, which defaults to off. Disable one with `csp config set plugin.<name>.enabled false`. Enable the reminder with `csp config set plugin.craft_hint_reminder.enabled true`. For what each hook does during a session, see [Agent plugin hooks](../../../../plugins/docs/plugin-settings/agent-plugin-hooks.md).
 
 ### Craft hint
 
@@ -56,7 +56,7 @@ The plugin flags below default to on. Disable one with `csp config set plugin.<n
 
 ### Craft hint reminder
 
-`plugin.craft_hint_reminder.enabled` controls the extra hint check at turn end while craft hints are enabled.
+`plugin.craft_hint_reminder.enabled` controls the extra hint check at turn end while craft hints are enabled. It defaults to off. When on, every response that has no craft hint is followed by a second model call, which roughly doubles the input tokens of a short turn (mostly cache reads) and adds a few seconds of latency. The session-start craft hint keeps working without it.
 
 ### Craft used notice
 
@@ -89,7 +89,7 @@ Telemetry sends nothing until `telemetry.notice` matches the current notice.
 | Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
 | `craft_hint` | object | no |  | The craft_hint prompt injected at SessionStart |
-| `craft_hint_reminder` | object | no |  | The craft hint reminder the Stop hook sends after each response |
+| `craft_hint_reminder` | object | no |  | The craft hint reminder the Stop hook sends after each response. Off by default because it costs an extra model call per turn |
 | `craft_used_notice` | object | no |  | The line crediting the crafts used in a turn, appended to the response by the Stop hook |
 
 **`telemetry`**
@@ -106,10 +106,16 @@ Telemetry sends nothing until `telemetry.notice` matches the current notice.
 | `store_uri` | string | no |  | Canonical csp+file:// StoreUri of the draft store. The CLI creates the store's parent directory when it is missing. Absent means &lt;workspace&gt;/vault/data/drafts/store. |
 | `user_uri` | string | no | pattern `^[^/\x00-\x20\x7f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/[^/\x00-\x20\x7f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+(?![\s\S])` | Identity the CLI writes drafts as, a canonical host/username string such as local/0123456789ab or github.com/alice. csp init workspace saves the identity the user chose, or generates a local one, and drafts cannot be written until it is set. It applies only to the draft store. |
 
-**`plugin.craft_hint`, `plugin.craft_hint_reminder`, `plugin.craft_used_notice`**
+**`plugin.craft_hint`, `plugin.craft_used_notice`**
 
 | Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
 | `enabled` | boolean | no | default `true` | Whether the feature is active, defaulting to on |
+
+**`plugin.craft_hint_reminder`**
+
+| Field | Type | Required | Constraints | Description |
+| --- | --- | --- | --- | --- |
+| `enabled` | boolean | no | default `false` | Whether the feature is active, defaulting to off |
 
 <!-- generated:config.schema.json END -->

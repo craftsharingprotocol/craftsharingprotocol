@@ -16,11 +16,15 @@ FINDING = (
 ) * 2
 
 
+REMINDER_ON = "plugin:\n  craft_hint_reminder:\n    enabled: true\n"
+
+
 def _event(message: str, *, active: bool = False) -> str:
     return json.dumps({"stop_hook_active": active, "last_assistant_message": message})
 
 
-def test_substantive_finding_requests_review(run_script, real_csp, csp_env, plugin_root) -> None:
+def test_substantive_finding_requests_review(run_script, real_csp, csp_env, csp_workspace, plugin_root) -> None:
+    write_config(csp_workspace, "config.yml", REMINDER_ON)
     result = run_script(
         "hooks/craft_hint_reminder.sh",
         stdin=_event(FINDING),
@@ -49,7 +53,10 @@ def test_existing_hints_skip_review(run_script) -> None:
         assert result.stdout == ""
 
 
-def test_hint_in_earlier_turn_does_not_skip_review(run_script, real_csp, csp_env, plugin_root, tmp_path) -> None:
+def test_hint_in_earlier_turn_does_not_skip_review(
+    run_script, real_csp, csp_env, csp_workspace, plugin_root, tmp_path
+) -> None:
+    write_config(csp_workspace, "config.yml", REMINDER_ON)
     transcript = tmp_path / "session.jsonl"
     transcript.write_text('{"type":"assistant","message":{"content":[{"type":"text","text":"⬣ Craft hint ─────"}]}}\n')
     event = json.dumps(
@@ -64,7 +71,8 @@ def test_hint_in_earlier_turn_does_not_skip_review(run_script, real_csp, csp_env
     assert "new craft hint from this turn" in json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
 
 
-def test_short_or_routine_response_requests_review(run_script, real_csp, csp_env, plugin_root) -> None:
+def test_short_or_routine_response_requests_review(run_script, real_csp, csp_env, csp_workspace, plugin_root) -> None:
+    write_config(csp_workspace, "config.yml", REMINDER_ON)
     for message in ("Done.", "The work is complete. " * 30):
         result = run_script(
             "hooks/craft_hint_reminder.sh",
@@ -78,11 +86,33 @@ def test_short_or_routine_response_requests_review(run_script, real_csp, csp_env
 
 
 def test_disabled_feature_is_silent(run_script, real_csp, csp_env, csp_workspace, plugin_root) -> None:
-    write_config(csp_workspace, "config.yml", "plugin:\n  craft_hint:\n    enabled: false\n")
+    write_config(csp_workspace, "config.yml", REMINDER_ON + "  craft_hint:\n    enabled: false\n")
     result = run_script(
         "hooks/craft_hint_reminder.sh",
         stdin=_event(FINDING),
         env={**csp_env, "CLAUDE_PLUGIN_ROOT": str(plugin_root)},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+
+
+def test_reminder_is_off_by_default(run_script, real_csp, csp_env, plugin_root) -> None:
+    result = run_script(
+        "hooks/craft_hint_reminder.sh",
+        stdin=_event(FINDING),
+        env={**csp_env, "CLAUDE_PLUGIN_ROOT": str(plugin_root)},
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+
+
+def test_config_without_reminder_key_is_silent(run_script, fake_cmd, plugin_root) -> None:
+    """A CLI that predates the reminder key reports nothing for it, which must not mean on."""
+    fake_cmd("csp", {"--output json config get": {"stdout": '{"plugin": {"craft_hint": {"enabled": true}}}\n'}})
+    result = run_script(
+        "hooks/craft_hint_reminder.sh", stdin=_event(FINDING), env={"CLAUDE_PLUGIN_ROOT": str(plugin_root)}
     )
 
     assert result.returncode == 0, result.stderr

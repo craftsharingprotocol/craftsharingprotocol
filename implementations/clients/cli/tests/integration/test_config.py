@@ -56,7 +56,7 @@ def test_empty_config_exposes_declared_feature_defaults() -> None:
     env = _env()
 
     assert resolve_key(env, "plugin.craft_hint.enabled") == "True"
-    assert resolve_key(env, "plugin.craft_hint_reminder.enabled") == "True"
+    assert resolve_key(env, "plugin.craft_hint_reminder.enabled") == "False"
 
 
 def test_unused_discovery_setting_does_not_hide_supported_features(tmp_path: Path) -> None:
@@ -313,7 +313,7 @@ class TestConfigNamespaces:
             tmp_path,
             "config.yml",
             "plugin:\n"
-            "  craft_hint_reminder: {enabled: false, note: kept}\n"
+            "  craft_hint_reminder: {enabled: true, note: kept}\n"
             "  craft_used_notice: {enabled: false}\n"
             "telemetry: {enabled: false}\n"
             "user_ids: {github.com: github.com/alice}\n"
@@ -329,7 +329,7 @@ class TestConfigNamespaces:
 
         saved = yaml.safe_load((tmp_path / "vault/config/config.yml").read_text())
         assert saved == {
-            "plugin": {"craft_hint_reminder": {"enabled": False, "note": "kept"}, "craft_hint": {"enabled": False}},
+            "plugin": {"craft_hint_reminder": {"enabled": True, "note": "kept"}, "craft_hint": {"enabled": False}},
             "telemetry": {"enabled": False},
             "user_ids": {"github.com": "github.com/alice"},
             "draft_store": {"user_uri": "local/0123456789ab"},
