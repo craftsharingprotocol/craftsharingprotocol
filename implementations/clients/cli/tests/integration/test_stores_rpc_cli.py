@@ -464,6 +464,30 @@ def test_invalid_expected_json_is_reported_without_update(tmp_path: Path, peer) 
     assert len(snapshots(capture)) == 1
 
 
+@pytest.mark.parametrize("mode", ["settings-mismatch", "final-settings-mismatch"])
+def test_store_create_reports_github_settings_mismatches(tmp_path: Path, peer, mode: str) -> None:
+    capture = peer(mode)
+    uri = "csp+https://github.com/alice/new-store"
+    submitted, _, _ = inputs(tmp_path, uri)
+
+    result = invoke(tmp_path, "create", uri, "--metadata", str(submitted))
+
+    assert result.exit_code == 1
+    assert result.stderr == ""
+    assert json.loads(result.stdout)["error"] == {
+        "code": "Unavailable",
+        "action": "retry_later",
+        "message": "unavailable",
+        "backend": {
+            "namespace": "github",
+            "reason": "store_settings_not_confirmed",
+            "metadata": {"hasPullRequests": "missing", "hasIssues": "enabled", "hasWiki": "invalid"},
+        },
+    }
+    response = snapshots(capture)[-1]
+    assert ("alice/new-store" in response["metadata"]) == (mode == "final-settings-mismatch")
+
+
 @pytest.mark.parametrize("command", ["resolve", "create", "update"])
 def test_remote_operations_accept_aliases_without_destination_membership(tmp_path: Path, peer, command: str) -> None:
     capture = peer()

@@ -39,6 +39,13 @@ there after a successful settings update. Enterprise Cloud, GHES 3.21 and
 later, and hosts that report no version must report pull requests disabled
 before creation is acknowledged.
 
+If GitHub does not confirm the required repository settings, `stores/create`
+returns `Unavailable` with the GitHub reason `store_settings_not_confirmed`.
+Its backend metadata names each mismatched setting in camel case (for example,
+`hasPullRequests`) and reports `missing`, `invalid` (not a boolean), `enabled`,
+or `disabled` rather than echoing GitHub's response. The repository may already
+exist even if store initialization did not complete.
+
 An existing GitHub repository can occupy a store address before it contains CSP
 metadata. CSP creation treats an occupied address as a conflict unless the
 existing store already satisfies the request.

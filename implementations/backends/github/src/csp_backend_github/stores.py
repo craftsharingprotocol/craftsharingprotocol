@@ -76,13 +76,30 @@ def _absent_pull_requests_allowed(enterprise_version: str | None) -> bool:
     return (int(match[1]), int(match[2]), int(match[3] or 0)) < (3, 21, 0)
 
 
-def _settings_match(info: dict, settings: dict[str, bool], enterprise_version: str | None) -> bool:
-    # A present True still fails; every other setting must read back exactly.
-    return all(
-        info.get(key) is value
-        or (key == "has_pull_requests" and key not in info and _absent_pull_requests_allowed(enterprise_version))
-        for key, value in settings.items()
-    )
+def _settings_mismatches(info: dict, settings: dict[str, bool], enterprise_version: str | None) -> dict[str, str]:
+    mismatches = {}
+    for key, expected in settings.items():
+        observed = info.get(key)
+        if observed is expected:
+            continue
+        if key not in info:
+            if key == "has_pull_requests" and _absent_pull_requests_allowed(enterprise_version):
+                continue
+            state = "missing"
+        else:
+            state = "enabled" if observed is True else "disabled" if observed is False else "invalid"
+        # Backend metadata keys are alphanumeric; use only names from the required settings.
+        first, *rest = key.split("_")
+        mismatches[first + "".join(word.title() for word in rest)] = state
+    return mismatches
+
+
+def _require_settings(info: dict, settings: dict[str, bool], headers: Mapping[str, str]) -> None:
+    if mismatches := _settings_mismatches(info, settings, _enterprise_version(headers)):
+        raise UnavailableError(
+            "GitHub did not confirm the required store repository settings",
+            backend=detail(GitHubReason.STORE_SETTINGS_NOT_CONFIRMED, **mismatches),
+        )
 
 
 def _configure_repository(api: GitHubApi, location: str, visibility: str, created: dict) -> dict[str, bool]:
@@ -94,8 +111,7 @@ def _configure_repository(api: GitHubApi, location: str, visibility: str, create
     settings = _repository_settings(visibility, created.get("owner", {}).get("type"))
     api.request(endpoint, "PATCH", settings)
     info, headers = api.request_with_headers(endpoint)
-    if not _settings_match(info, settings, _enterprise_version(headers)):
-        raise UnavailableError("GitHub did not confirm the required store repository settings")
+    _require_settings(info, settings, headers)
     api.request(endpoint + "/topics", "PUT", {"names": ["csp-store"]})
     return settings
 
@@ -237,12 +253,12 @@ class GitHubStoreCreation:
             )
             result = self.reader.snapshot(store)
             current, headers = api.request_with_headers("repos/" + location)
+            _require_settings(current, settings, headers)
             if (
                 result.metadata != metadata
                 or result.visibility != visibility
                 or current.get("visibility") != visibility
                 or current.get("permissions", {}).get("admin") is not True
-                or not _settings_match(current, settings, _enterprise_version(headers))
                 or observe_audience(repository, result) != audience
                 or self.reader.indices(result)
             ):
@@ -273,7 +289,7 @@ class GitHubStoreCreation:
                     if (
                         info.get("permissions", {}).get("admin") is True
                         and digest == store_metadata_digest(metadata)
-                        and _settings_match(
+                        and not _settings_mismatches(
                             info,
                             _repository_settings(snapshot.visibility, info.get("owner", {}).get("type")),
                             enterprise_version,
