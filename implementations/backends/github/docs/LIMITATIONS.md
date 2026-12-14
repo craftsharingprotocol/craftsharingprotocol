@@ -32,6 +32,13 @@ GitHub allows forks of public repositories. Repository, organization, and
 enterprise policies govern private and internal forks. Pull request refs can
 retain old commits. [GitHub fork rules](https://docs.github.com/en/pull-requests/reference/forks)
 
+GitHub Enterprise Server before 3.21 (identified by the
+`X-GitHub-Enterprise-Version` response header) does not expose the
+`has_pull_requests` repository setting, so store creation accepts its absence
+there after a successful settings update. Enterprise Cloud, GHES 3.21 and
+later, and hosts that report no version must report pull requests disabled
+before creation is acknowledged.
+
 An existing GitHub repository can occupy a store address before it contains CSP
 metadata. CSP creation treats an occupied address as a conflict unless the
 existing store already satisfies the request.

@@ -134,6 +134,110 @@ def test_create_does_not_initialize_when_github_ignores_a_setting(setup_backend:
     assert not any(path.endswith("/topics") for path, _, _ in api.calls)
 
 
+@pytest.mark.parametrize("version", ["3.20", "3.20.0", "3.20.9"])
+def test_create_succeeds_when_host_does_not_expose_pull_request_setting(version: str) -> None:
+    """GHES before 3.21 omits has_pull_requests; absence is not enablement."""
+    api = FakeGitHub()
+    api.enterprise_version = version
+    backend = BackendFactory().github(
+        hosts=("enterprise.example",), apis={"enterprise.example": api}, cache_enabled=False
+    )
+    request = api.request
+    patches: list[dict] = []
+
+    def ghes(path: str, method: str = "GET", body: dict | None = None) -> dict:
+        if method == "PATCH" and body is not None:
+            patches.append(dict(body))
+            body = {key: value for key, value in body.items() if key != "has_pull_requests"}
+        result = request(path, method, body)
+        result.pop("has_pull_requests", None)
+        return result
+
+    api.request = ghes
+    store = StoreUri("csp+https://enterprise.example/alice/new-private-store")
+    raw = metadata(store)
+    result = backend.operations.create_store(store, raw, StoreAudience(scope="personal"))
+
+    assert result.store_uri == store
+    assert patches
+    assert patches[0]["has_pull_requests"] is False
+    assert backend.operations.resolve(store).store_metadata == raw
+    api.calls.clear()
+    assert backend.operations.create_store(store, raw, StoreAudience(scope="personal")) == result
+    assert not any(method in {"PATCH", "PUT", "DELETE"} for _, method, _ in api.calls)
+
+
+@pytest.mark.parametrize("version", [None, "3.21.0", "3.21", "4.0.0", "not-a-version"])
+def test_create_rejects_absent_pull_request_setting_outside_old_ghes(version: str | None) -> None:
+    """Only GHES before 3.21 may omit has_pull_requests; other hosts must report it disabled."""
+    api = FakeGitHub()
+    api.enterprise_version = version
+    backend = BackendFactory().github(
+        hosts=("enterprise.example",), apis={"enterprise.example": api}, cache_enabled=False
+    )
+    request = api.request
+
+    def omit(path: str, method: str = "GET", body: dict | None = None) -> dict:
+        if method == "PATCH" and body is not None:
+            body = {key: value for key, value in body.items() if key != "has_pull_requests"}
+        result = request(path, method, body)
+        result.pop("has_pull_requests", None)
+        return result
+
+    api.request = omit
+    store = StoreUri("csp+https://enterprise.example/alice/new-private-store")
+    with pytest.raises(UnavailableError, match="required store repository settings"):
+        backend.operations.create_store(store, metadata(store), StoreAudience(scope="personal"))
+
+    assert not any(path.endswith("/topics") for path, _, _ in api.calls)
+
+
+def test_create_rejects_enabled_pull_requests_on_old_ghes() -> None:
+    """A reported enabled value is never accepted, even where absence would be."""
+    api = FakeGitHub()
+    api.enterprise_version = "3.20.9"
+    backend = BackendFactory().github(
+        hosts=("enterprise.example",), apis={"enterprise.example": api}, cache_enabled=False
+    )
+    request = api.request
+
+    def ignore(path: str, method: str = "GET", body: dict | None = None) -> dict:
+        if method == "PATCH" and body is not None:
+            body = {key: value for key, value in body.items() if key != "has_pull_requests"}
+        return request(path, method, body)
+
+    api.request = ignore
+    store = StoreUri("csp+https://enterprise.example/alice/new-private-store")
+    with pytest.raises(UnavailableError, match="required store repository settings"):
+        backend.operations.create_store(store, metadata(store), StoreAudience(scope="personal"))
+
+
+def test_create_replay_rejects_absent_pull_request_setting_on_new_ghes() -> None:
+    """A store created on old GHES is not replay-confirmed once the host reports 3.21."""
+    api = FakeGitHub()
+    api.enterprise_version = "3.20.9"
+    backend = BackendFactory().github(
+        hosts=("enterprise.example",), apis={"enterprise.example": api}, cache_enabled=False
+    )
+    request = api.request
+
+    def omit(path: str, method: str = "GET", body: dict | None = None) -> dict:
+        if method == "PATCH" and body is not None:
+            body = {key: value for key, value in body.items() if key != "has_pull_requests"}
+        result = request(path, method, body)
+        result.pop("has_pull_requests", None)
+        return result
+
+    api.request = omit
+    store = StoreUri("csp+https://enterprise.example/alice/new-private-store")
+    raw = metadata(store)
+    backend.operations.create_store(store, raw, StoreAudience(scope="personal"))
+    api.enterprise_version = "3.21.0"
+    with pytest.raises(OperationError) as error:
+        backend.operations.create_store(store, raw, StoreAudience(scope="personal"))
+    assert error.value.code == "AlreadyExists"
+
+
 def test_create_replay_requires_repository_settings(setup_backend: BackendSetup) -> None:
     """Replaying creation cannot acknowledge or change a store whose settings drifted."""
     api, backend = setup_backend
