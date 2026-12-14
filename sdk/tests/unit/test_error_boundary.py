@@ -41,6 +41,7 @@ from csp_sdk.rpc.methods import Method
 from csp_sdk.rpc.search_codec import decode_result
 
 UNAUTHENTICATED = 1010
+INVALID_SUBMISSION = 1006
 INTERNAL_ERROR = -32603
 ROUNDED_UP = 2
 
@@ -196,7 +197,8 @@ def test_submitted_validation_names_the_field_without_echoing_its_value() -> Non
     error = submitted(raised.value)
 
     assert error.code == CspErrorCode.INVALID_SUBMISSION
-    assert error.details.parameter == "/name"
+    # The protocol spec does not allow `parameter` on InvalidSubmission.
+    assert error.details.parameter is None
     assert "name" in str(error)
     assert "invalid syntax" in str(error)
     assert "ServiceNow" not in str(error)
@@ -214,6 +216,47 @@ def test_submitted_minted_field_is_named() -> None:
     error = submitted(raised.value)
 
     assert "must not set csp_spec" in str(error)
+
+
+def test_schema_invalid_submission_crosses_a_strict_boundary(operations: BackendOperations) -> None:
+    """A CRAFT.md that fails its schema stays InvalidSubmission over strict RPC, with only fields that error allows.
+
+    The document is an opaque string to the request schema, so only content validation can reject it.
+    """
+    publish = Mock()
+    stub = BackendStub(operations=replace(operations, publish=publish), addressing=UriPrefixAddressing("csp+demo://"))
+    params = valid_params(Method.CRAFT_PUBLISH)
+    params["revision"]["document"] = params["revision"]["document"].replace(
+        'name: "retry-helper"', 'name: "Retry Helper"'
+    )
+
+    error = _call(Dispatcher(stub, strict=True), Method.CRAFT_PUBLISH, params)["error"]
+
+    assert error["code"] == INVALID_SUBMISSION
+    assert "parameter" not in error.get("data", {})
+    publish.assert_not_called()
+
+
+@pytest.mark.parametrize("key", ["x" * 400, "first\nsecond"])
+def test_submitted_extra_key_is_not_echoed_when_unbounded(key: str) -> None:
+    """An extra input's key appears in the validation location, so long or multi-line keys stay out."""
+    document = {
+        "csp_spec": "0.19.0",
+        "uri": "csp+demo://example/store",
+        "name": "example-store",
+        "description": "Shared operational knowledge",
+        "guidelines": "Review before use",
+        "tags": ["operations"],
+        "curator": {"uri": "example.com/alice"},
+        key: "extra",
+    }
+    with pytest.raises(InvalidDataError) as raised:
+        validate_store(dump(document), StoreUri(document["uri"]))
+
+    error = submitted(raised.value)
+
+    assert key not in str(error)
+    assert "\n" not in str(error)
 
 
 def test_a_path_too_long_to_report_keeps_its_resource_kind() -> None:

@@ -19,10 +19,10 @@ _POLICY_MESSAGE = "publication policy rejected content"
 _MAX_DETAIL = 300
 
 
-def _operation(code: CspErrorCode, error: CspError, message: str, parameter: str | None = None) -> OperationError:
+def _operation(code: CspErrorCode, error: CspError, message: str) -> OperationError:
     """Keep the model's located text out of the message; it remains available as the cause."""
     reason = error.code if _REASON.fullmatch(error.code) else None
-    details = ErrorDetails(reason=reason, resource=error.resource, parameter=parameter)
+    details = ErrorDetails(reason=reason, resource=error.resource)
     return OperationError.from_code(code, message, details=details)
 
 
@@ -36,11 +36,14 @@ def _validation(error: CspError) -> ValidationError | None:
     return None
 
 
-def _submitted_detail(error: CspError) -> tuple[str, str | None]:
+def _submitted_detail(error: CspError) -> str:
     """Name the failing field and rule without echoing the submitted values.
 
     The submitter already holds this content, so unlike stored data its field
     names are safe to report; the values themselves stay out of the message.
+    A location can still carry a submitted key name verbatim (for example an
+    extra input), so the joined text is bounded like the fallback detail:
+    multi-line or overlong text is dropped rather than reported.
     """
     validation = _validation(error)
     if validation is not None:
@@ -48,12 +51,12 @@ def _submitted_detail(error: CspError) -> tuple[str, str | None]:
         located = "; ".join(
             f"{'.'.join(str(part) for part in entry['loc']) or error.path}: {entry['msg']}" for entry in entries
         )
-        first = entries[0]["loc"] if entries else ()
-        parameter = "/" + "/".join(str(part) for part in first) if first else None
-        return f"{error.path}: {located}" if error.path else located, parameter
-    if error.detail and "\n" not in error.detail and len(error.detail) <= _MAX_DETAIL:
-        return f"{error.path}: {error.detail}" if error.path else error.detail, None
-    return "", None
+        detail = f"{error.path}: {located}" if error.path else located
+    elif error.detail:
+        detail = f"{error.path}: {error.detail}" if error.path else error.detail
+    else:
+        return ""
+    return detail if "\n" not in detail and len(detail) <= _MAX_DETAIL else ""
 
 
 def stored(error: CspError) -> OperationError:
@@ -71,10 +74,10 @@ def submitted(error: CspError) -> OperationError:
         _POLICY_MESSAGE if isinstance(error, PublicationPolicyError) else _MESSAGES[CspErrorCode.INVALID_SUBMISSION]
     )
     # Policy rejections can name local-only paths, so they keep the generic message.
-    detail, parameter = ("", None) if isinstance(error, PublicationPolicyError) else _submitted_detail(error)
+    detail = "" if isinstance(error, PublicationPolicyError) else _submitted_detail(error)
     if detail:
         message = f"{message}: {detail}"
-    return _operation(CspErrorCode.INVALID_SUBMISSION, error, message, parameter)
+    return _operation(CspErrorCode.INVALID_SUBMISSION, error, message)
 
 
 @contextmanager
