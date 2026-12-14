@@ -56,7 +56,7 @@ The plugin flags below default to on, except the craft hint reminder, which defa
 
 ### Craft hint reminder
 
-`plugin.craft_hint_reminder.enabled` controls the extra hint check at turn end while craft hints are enabled. It defaults to off. When on, every response that has no craft hint is followed by a second model call, which roughly doubles the input tokens of a short turn (mostly cache reads) and adds a few seconds of latency. The session-start craft hint keeps working without it.
+`plugin.craft_hint_reminder.enabled` controls the extra hint check at turn end while craft hints are enabled. It defaults to off. When on, every response that has no craft hint is followed by a second model call. In one benchmark that switched the whole plugin on and off, input tokens roughly doubled on a short turn (mostly cache reads) and each turn took a few seconds longer. That comparison did not isolate the reminder, so treat the figures as indicative. The session-start craft hint keeps working without it.
 
 ### Craft used notice
 

@@ -53,9 +53,11 @@ check for a new craft hint after each response. It is **off by default**.
 The criteria and format were already given by the `SessionStart` hook above,
 so the reminder text itself is small. The cost is the extra turn it forces:
 Claude Code treats the reminder as a reason to continue, so every response
-without a hint is followed by a second model call. That roughly doubles the
-input tokens of a short turn (mostly cache reads) and adds a few seconds of
-latency. When there is nothing to hint, Claude replies with a single `⬡`.
+without a hint is followed by a second model call. In one benchmark that
+switched the whole plugin on and off, input tokens roughly doubled on a short
+turn (mostly cache reads) and each turn took a few seconds longer. That
+comparison did not isolate the reminder, so treat the figures as indicative.
+When there is nothing to hint, Claude replies with a single `⬡`.
 
 Turn it on with `csp config set plugin.craft_hint_reminder.enabled true`.
 The session-start hint works without it.
