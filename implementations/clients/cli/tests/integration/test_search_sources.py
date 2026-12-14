@@ -171,6 +171,26 @@ def test_explicit_stores_replace_sources_and_skip_unrelated_backends(
     assert request.target == ("all" if include_content else "metadata")
 
 
+def test_options_after_the_pattern_are_accepted(tmp_path: Path, backend) -> None:
+    result = invoke(
+        tmp_path,
+        "craft",
+        "search",
+        "retry",
+        "--store",
+        "csp+demo://team/other",
+        "--include-content",
+    )
+
+    assert result.exit_code == 0, result.output
+    assert [hit["uri"] for hit in json.loads(result.stdout)["hits"]] == [f"csp+demo://team/other#{ID}"]
+    assert len(backend) == 1
+    name, request = backend[0]
+    assert name == "demo"
+    assert tuple(map(str, request.stores)) == ("csp+demo://team/other",)
+    assert request.target == "all"
+
+
 @pytest.mark.parametrize("target", [ID, DIGEST])
 @pytest.mark.parametrize("explicit", [False, True])
 def test_declines_apply_across_backends_to_sources_and_one_off_stores(
