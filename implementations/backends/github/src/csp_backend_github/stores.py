@@ -85,7 +85,7 @@ def _settings_mismatches(info: dict, settings: dict[str, bool], enterprise_versi
         if key not in info:
             if key == "has_pull_requests" and _absent_pull_requests_allowed(enterprise_version):
                 continue
-            state = "missing"
+            state = "not_returned"
         else:
             state = "enabled" if observed is True else "disabled" if observed is False else "invalid"
         # Backend metadata keys are alphanumeric; use only names from the required settings.
@@ -94,11 +94,18 @@ def _settings_mismatches(info: dict, settings: dict[str, bool], enterprise_versi
     return mismatches
 
 
-def _require_settings(info: dict, settings: dict[str, bool], headers: Mapping[str, str]) -> None:
+def _require_settings(
+    info: dict, settings: dict[str, bool], headers: Mapping[str, str], *, store_metadata_written: bool
+) -> None:
     if mismatches := _settings_mismatches(info, settings, _enterprise_version(headers)):
         raise UnavailableError(
             "GitHub did not confirm the required store repository settings",
-            backend=detail(GitHubReason.STORE_SETTINGS_NOT_CONFIRMED, **mismatches),
+            backend=detail(
+                GitHubReason.STORE_SETTINGS_MISMATCH,
+                repositoryCreated=True,
+                storeMetadataWritten=store_metadata_written,
+                **mismatches,
+            ),
         )
 
 
@@ -111,7 +118,7 @@ def _configure_repository(api: GitHubApi, location: str, visibility: str, create
     settings = _repository_settings(visibility, created.get("owner", {}).get("type"))
     api.request(endpoint, "PATCH", settings)
     info, headers = api.request_with_headers(endpoint)
-    _require_settings(info, settings, headers)
+    _require_settings(info, settings, headers, store_metadata_written=False)
     api.request(endpoint + "/topics", "PUT", {"names": ["csp-store"]})
     return settings
 
@@ -253,7 +260,7 @@ class GitHubStoreCreation:
             )
             result = self.reader.snapshot(store)
             current, headers = api.request_with_headers("repos/" + location)
-            _require_settings(current, settings, headers)
+            _require_settings(current, settings, headers, store_metadata_written=True)
             if (
                 result.metadata != metadata
                 or result.visibility != visibility

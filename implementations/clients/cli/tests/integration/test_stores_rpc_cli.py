@@ -474,18 +474,28 @@ def test_store_create_reports_github_settings_mismatches(tmp_path: Path, peer, m
 
     assert result.exit_code == 1
     assert result.stderr == ""
-    assert json.loads(result.stdout)["error"] == {
+    initial = mode == "settings-mismatch"
+    output = json.loads(result.stdout)
+    assert output["error"] == {
         "code": "Unavailable",
         "action": "retry_later",
         "message": "unavailable",
         "backend": {
             "namespace": "github",
-            "reason": "store_settings_not_confirmed",
-            "metadata": {"hasPullRequests": "missing", "hasIssues": "enabled", "hasWiki": "invalid"},
+            "reason": "store_settings_mismatch",
+            "metadata": {
+                "repositoryCreated": True,
+                "storeMetadataWritten": not initial,
+                "hasPullRequests": "not_returned",
+                "hasIssues": "enabled",
+                "hasWiki": "invalid",
+            },
         },
     }
+    assert output["notes"] == [f"Attempted: {uri}. {RETRY_NOTE}"]
     response = snapshots(capture)[-1]
-    assert ("alice/new-store" in response["metadata"]) == (mode == "final-settings-mismatch")
+    assert "alice/new-store" in response["repositories"]
+    assert ("alice/new-store" in response["metadata"]) == (not initial)
 
 
 @pytest.mark.parametrize("command", ["resolve", "create", "update"])

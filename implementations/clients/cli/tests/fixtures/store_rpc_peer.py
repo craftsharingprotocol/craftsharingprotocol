@@ -79,6 +79,7 @@ class RecordingOutput:
         state = {
             "response": response,
             "calls": api.calls,
+            "repositories": sorted(api.repos),
             "metadata": {
                 name: api.files(name)[".csp_store/csp_store.json"].decode()
                 for name in api.repos

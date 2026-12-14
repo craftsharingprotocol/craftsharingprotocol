@@ -30,7 +30,7 @@ class GitHubReason(StrEnum):
     INVALID_RESPONSE = "invalid_response"
     PERSONAL_REQUIRES_INDIVIDUAL_OWNER = "personal_requires_individual_owner"
     SHARED_REQUIRES_ORG_WITHOUT_BASE_ACCESS = "shared_requires_org_without_base_access"
-    STORE_SETTINGS_NOT_CONFIRMED = "store_settings_not_confirmed"
+    STORE_SETTINGS_MISMATCH = "store_settings_mismatch"
     REPOSITORY_WITHOUT_STORE = "repository_without_store"
     PUBLIC_REQUIRES_GITHUB_COM = "public_requires_github_com"
     STORE_SEARCH_INDEX_INCOMPLETE = "store_search_index_incomplete"
