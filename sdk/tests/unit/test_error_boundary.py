@@ -238,8 +238,8 @@ def test_schema_invalid_submission_crosses_a_strict_boundary(operations: Backend
 
 
 @pytest.mark.parametrize("key", ["x" * 400, "first\nsecond"])
-def test_submitted_extra_key_is_not_echoed_when_unbounded(key: str) -> None:
-    """An extra input's key appears in the validation location, so long or multi-line keys stay out."""
+def test_submitted_extra_key_detail_is_bounded(key: str) -> None:
+    """An extra input's key appears in the validation location, so its detail is flattened and truncated."""
     document = {
         "csp_spec": "0.19.0",
         "uri": "csp+demo://example/store",
@@ -257,6 +257,10 @@ def test_submitted_extra_key_is_not_echoed_when_unbounded(key: str) -> None:
 
     assert key not in str(error)
     assert "\n" not in str(error)
+    if key.startswith("x"):
+        assert "…" in str(error)
+    else:
+        assert "first second" in str(error)
 
 
 def test_a_path_too_long_to_report_keeps_its_resource_kind() -> None:

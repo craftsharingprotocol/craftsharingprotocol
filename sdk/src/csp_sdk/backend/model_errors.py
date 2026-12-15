@@ -43,7 +43,8 @@ def _submitted_detail(error: CspError) -> str:
     names are safe to report; the values themselves stay out of the message.
     A location can still carry a submitted key name verbatim (for example an
     extra input), so the joined text is bounded like the fallback detail:
-    multi-line or overlong text is dropped rather than reported.
+    line breaks are flattened and overlong text is truncated with an ellipsis
+    rather than dropped.
     """
     validation = _validation(error)
     if validation is not None:
@@ -56,7 +57,10 @@ def _submitted_detail(error: CspError) -> str:
         detail = f"{error.path}: {error.detail}" if error.path else error.detail
     else:
         return ""
-    return detail if "\n" not in detail and len(detail) <= _MAX_DETAIL else ""
+    detail = " ".join(detail.splitlines())
+    if len(detail) > _MAX_DETAIL:
+        detail = detail[: _MAX_DETAIL - 1].rstrip() + "…"
+    return detail
 
 
 def stored(error: CspError) -> OperationError:
