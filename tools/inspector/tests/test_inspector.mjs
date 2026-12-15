@@ -2174,15 +2174,21 @@ test("example menu loads independent read calls without sending and preserves ot
   document.getElementById("params").value = '{"store_uri":"csp+demo://example/edited"}';
   inspector.methods.select("crafts/fetch");
   const menu = document.getElementById("request-examples");
-  assert.deepEqual(Array.from(menu.children).map(option => option.value), ["single", "batch"]);
-  assert.deepEqual(Array.from(menu.children).map(option => option.textContent), ["Single request", "Batch request"]);
+  assert.deepEqual(Array.from(menu.children).map(option => option.value), ["", "single", "batch"]);
+  assert.deepEqual(Array.from(menu.children).map(option => option.textContent), ["Examples…", "Single request", "Batch request"]);
+  assert.equal(menu.value, "");
   menu.value = "batch";
   fire(menu, "change");
   const batch = JSON.parse(document.getElementById("params").value);
   assert.deepEqual(batch, [defaults["crafts/fetch"], defaults["crafts/fetch"]]);
   assert.equal(defaults["crafts/fetch"]["craft_uri"], "csp+demo://example/store#craft_4z3gq4mysx9j79mr9dby5grfgq");
   assert.equal(document.getElementById("status").textContent, "Example loaded");
+  assert.equal(menu.value, "batch");
+  assert.equal(menu.selectedOptions[0].textContent, "Batch request");
+  fire(document.getElementById("params"), "input");
+  assert.equal(menu.value, "");
   inspector.methods.select("stores/resolve"); inspector.methods.select("crafts/fetch");
+  assert.equal(menu.value, "");
   assert.deepEqual(JSON.parse(document.getElementById("params").value), batch);
   menu.value = "single";
   fire(menu, "change");
@@ -2203,7 +2209,7 @@ test("write and unknown methods offer only single examples and cannot load a bat
   const menu = document.getElementById("request-examples");
   for (const method of Object.keys(defaults)) {
     inspector.methods.select(method);
-    assert.deepEqual(Array.from(menu.children).map(option => option.value), ["single"]);
+    assert.deepEqual(Array.from(menu.children).map(option => option.value), ["", "single"]);
     const previous = document.getElementById("params").value;
     menu.value = "batch";
     fire(menu, "change");
@@ -2228,13 +2234,14 @@ test("named examples load only the selected method and open publication files wi
   await inspector.methods.loadMethods();
   fetch = () => { throw new Error("choosing a named example must not fetch or send"); };
   const menu = document.getElementById("request-examples");
-  assert.deepEqual(Array.from(menu.options).map(option => option.value), ["single", "batch", "named:batch"]);
+  assert.deepEqual(Array.from(menu.options).map(option => option.value), ["", "single", "batch", "named:batch"]);
   menu.value = "named:batch";
   await fire(menu, "change");
   assert.deepEqual(JSON.parse(document.getElementById("params").value), {store_uri: "csp+demo://example/team"});
+  assert.equal(menu.value, "named:batch");
 
   inspector.methods.select(method);
-  assert.deepEqual(Array.from(menu.options).map(option => option.value), ["single", "named:Draft a publication"]);
+  assert.deepEqual(Array.from(menu.options).map(option => option.value), ["", "single", "named:Draft a publication"]);
   menu.value = "named:Draft a publication";
   await fire(menu, "change");
   assert.equal(inspector.state.fileDraft.files[0].text, draft.revision.document);
