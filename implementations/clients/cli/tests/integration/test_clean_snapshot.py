@@ -784,8 +784,8 @@ class TestPreparedCopies:
 
         assert result.exit_code == 1
         payload = json.loads(result.stdout)
-        assert f"1. {source}@{digest}" in payload["error"]
-        assert second not in payload["error"]
+        assert payload["error"]["code"] == "Revoked"
+        assert payload["error"]["default_revision_digest"] == second
         assert _craft_runs(ws) == []
 
     def test_a_copy_needs_a_different_destination(self, ws: Path, published: tuple[str, str]) -> None:

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from csp_sdk.backend import StoreAudience
-from csp_sdk.errors import MissingRequiredMethodError, RevokedError
+from csp_sdk.errors import MissingRequiredMethodError
 from csp_sdk.model.craft_document import (
     CRAFT_DOCUMENT_FILENAME,
     encode_craft_document,
@@ -42,7 +42,7 @@ from csp.ops.results import OpResult
 from csp.store_uri import parse_store_input
 from csp.workflow.isolated_agent import run_isolated
 from csp.workflow.preferences import requests_secret
-from csp.workflow.publication import require_active_draft, revoked_default_error
+from csp.workflow.publication import require_active_draft
 from csp.workflow.unknown_fields import unknown_fields_warning
 from csp.workspace import Workspace
 from csp.workspace.backend_connection import connect_store as _connect
@@ -286,14 +286,7 @@ def prepare_snapshot(
     else:
         author = publishers[str(craft_uri.store)] if revises_own_store else ws.identity.draft()
     with _connect(ws, craft_uri.store) as client:
-        try:
-            fetched = client.fetch(craft_uri)
-        except RevokedError as exc:
-            default = exc.details.default_revision_digest
-            if is_draft or craft_uri.digest is not None or default is None:
-                raise
-            revoked = client.fetch(CraftUri(craft_uri.store, craft_uri.id, default))
-            raise revoked_default_error(craft_uri, revoked.latest_index) from exc
+        fetched = client.fetch(craft_uri)
         if is_draft:
             require_active_draft(craft_uri, fetched.latest_index)
         original = fetched.for_use()

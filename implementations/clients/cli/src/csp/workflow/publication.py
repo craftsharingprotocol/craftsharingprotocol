@@ -96,24 +96,6 @@ def require_active_draft(uri: CraftUri, index: CraftIndex) -> None:
     )
 
 
-def revoked_default_error(uri: CraftUri, index: CraftIndex) -> ValueError:
-    """Explain a revoked default and list up to five newest revisions that are not revoked or deleted."""
-    message = f"The default revision of {uri} is revoked"
-    if index.deprecated is not None:
-        return ValueError(f"{message}, and the craft is deprecated, so no other revision is offered")
-    usable = []
-    for digest, record in index.revisions.items():
-        if record.revoked is None and record.deleted is None:
-            usable.append((record.published_at, digest))
-    usable.sort(reverse=True)
-    if not usable:
-        return ValueError(f"{message}, and every other revision is revoked or deleted")
-    lines = [f"{message}. Copy one of its newest usable revisions instead:"]
-    for number, (published_at, digest) in enumerate(usable[:5], 1):
-        lines.append(f"  {number}. {CraftUri(uri.store, index.id, digest)}  (published {published_at})")
-    return ValueError("\n".join(lines))
-
-
 def _require_draft_not_discarded(
     ws: Workspace, destination: StoreUri, craft_id: str, upstream: CraftUri | None
 ) -> None:
