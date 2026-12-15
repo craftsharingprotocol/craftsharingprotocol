@@ -135,3 +135,44 @@ def test_unreadable_configuration_shows_only_the_last_error_line(run_script, fak
     result = run_script("hooks/craft_hint_reminder.sh", stdin=_event(FINDING))
     assert result.returncode == 1
     assert result.stderr.strip() == f"csp craft_hint Stop hook could not read configuration: {reason}"
+
+
+def test_headless_session_is_skipped(run_script, real_csp, csp_env, plugin_root) -> None:
+    for entrypoint in ("sdk-cli", "sdk-ts", "sdk-py", "claude-code-github-action"):
+        result = run_script(
+            "hooks/craft_hint_reminder.sh",
+            stdin=_event(FINDING),
+            env={**csp_env, "CLAUDE_PLUGIN_ROOT": str(plugin_root), "CLAUDE_CODE_ENTRYPOINT": entrypoint},
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == ""
+
+
+def test_headless_session_can_force_the_hook_on(run_script, real_csp, csp_env, plugin_root) -> None:
+    result = run_script(
+        "hooks/craft_hint_reminder.sh",
+        stdin=_event(FINDING),
+        env={
+            **csp_env,
+            "CLAUDE_PLUGIN_ROOT": str(plugin_root),
+            "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
+            "CSP_STOP_HOOKS_HEADLESS": "1",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["hookSpecificOutput"]["hookEventName"] == "Stop"
+
+
+def test_headless_off_skips_any_launcher(run_script, real_csp, csp_env, plugin_root) -> None:
+    result = run_script(
+        "hooks/craft_hint_reminder.sh",
+        stdin=_event(FINDING),
+        env={
+            **csp_env,
+            "CLAUDE_PLUGIN_ROOT": str(plugin_root),
+            "CLAUDE_CODE_ENTRYPOINT": "some-other-launcher",
+            "CSP_STOP_HOOKS_HEADLESS": "0",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""

@@ -342,6 +342,9 @@ def run_script(bin_dir: Path):
         assert script_path.exists(), f"missing script: {script_path}"
 
         full_env = dict(os.environ)
+        # The Stop hooks branch on these; the shell that launched pytest must not change results.
+        for name in ("CLAUDE_CODE_ENTRYPOINT", "CSP_STOP_HOOKS_HEADLESS"):
+            full_env.pop(name, None)
         full_env["PATH"] = f"{bin_dir}{os.pathsep}{_filtered_system_path()}"
         if env:
             full_env.update(env)
