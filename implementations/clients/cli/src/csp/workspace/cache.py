@@ -40,10 +40,17 @@ class IdentityCache(BaseModel):
 
 
 class LatestReleaseCache(TimedCachePayload):
-    """Cached latest GitHub release tag for the CSP plugin itself.
+    """Cached outcome of the last latest-release lookup for the CSP plugin itself.
 
-    Refreshed from published GitHub plugin releases. TTL-based (24h by
-    default) to stay well under GitHub's unauthenticated rate limit.
+    Every lookup attempt is recorded, failed ones included, so the release
+    check does not reach GitHub at every session start. The file-level TTL
+    (24h) applies to successful lookups; a failed one is retried sooner (see
+    ``csp.workflow.plugin_release.FAILED_LOOKUP_TTL_SECONDS``). ``tag_name``
+    is the latest plugin release tag found; ``None`` means the last attempt
+    failed, and ``reason`` then holds why (the same reason the failed check
+    reported). Files written before failures were recorded hold only ``ts``
+    and ``tag_name`` and load as successful lookups.
     """
 
-    tag_name: str
+    tag_name: str | None = None
+    reason: str = ""

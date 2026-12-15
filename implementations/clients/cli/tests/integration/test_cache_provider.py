@@ -123,6 +123,24 @@ def test_timed_load_fresh_at_ttl_boundary(tmp_path: Path) -> None:
     assert provider.load() is not None
 
 
+def test_timed_load_old_format_release_cache_is_a_successful_lookup(tmp_path: Path) -> None:
+    path = tmp_path / "c.json"
+    path.write_text(json.dumps({"ts": _now(), "tag_name": "v0.12.2"}))
+    cached = _release_provider(path).load()
+    assert cached is not None
+    assert cached.tag_name == "v0.12.2"
+    assert cached.reason == ""
+
+
+def test_timed_failed_release_lookup_round_trips(tmp_path: Path) -> None:
+    provider = _release_provider(tmp_path / "c.json")
+    provider.save(LatestReleaseCache(ts=_now(), reason="network"))
+    cached = provider.load()
+    assert cached is not None
+    assert cached.tag_name is None
+    assert cached.reason == "network"
+
+
 # ---------------------------------------------------------------------------
 # Workspace factory wiring
 # ---------------------------------------------------------------------------
