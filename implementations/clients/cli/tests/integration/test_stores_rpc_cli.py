@@ -456,6 +456,34 @@ def test_invalid_reviewed_digest_is_rejected_by_sdk_before_mutation(tmp_path: Pa
     assert len(snapshots(capture)) == 1
 
 
+@pytest.mark.parametrize("backend", ["rpc", "file"])
+def test_invalid_store_name_names_the_field_and_rule(tmp_path: Path, peer, backend: str) -> None:
+    if backend == "rpc":
+        capture = peer()
+        uri = "csp+https://github.com/alice/new-store"
+        options: tuple[str, ...] = ()
+    else:
+        root = tmp_path / "stores"
+        root.mkdir()
+        command = [sys.executable, "-m", "csp_backend_file", "serve", "--stdio", "--root", str(root)]
+        entry = {"uri_prefixes": ["csp+file://"], "command": [*command, "--user-uri", "github.com/alice"]}
+        write_config(tmp_path, "servers.yml", yaml.safe_dump({"servers": {"file": entry}}))
+        uri = "csp+" + (root / "new-store").as_uri()
+        options = ("--server", "file")
+    submitted = tmp_path / "csp_store.json"
+    submitted.write_text(json.dumps({**metadata(uri), "name": "ServiceNow team lessons (test)"}))
+    result = invoke(tmp_path, *options, "create", uri, "--metadata", str(submitted))
+    assert result.exit_code == 1, result.output
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "InvalidSubmission"
+    assert "name: must fully match [a-z][a-z0-9]*(-[a-z0-9]+)*" in error["message"]
+    assert "ServiceNow" not in error["message"]
+    if backend == "rpc":
+        assert not any(method == "POST" for state in snapshots(capture) for _, method, _ in state["calls"])
+    else:
+        assert not any(root.iterdir())
+
+
 @pytest.mark.parametrize("command", ["search", "create", "update"])
 def test_missing_optional_capabilities_fail_without_mutation(tmp_path: Path, peer, command: str) -> None:
     capture = peer("read-only")

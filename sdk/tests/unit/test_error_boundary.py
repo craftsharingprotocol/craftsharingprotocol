@@ -31,7 +31,7 @@ from csp_sdk.errors import (
 from csp_sdk.model.craft_document import complete_craft_document
 from csp_sdk.model.documents import dump
 from csp_sdk.model.errors import CspError, IntegrityError, InvalidDataError
-from csp_sdk.model.identity import StoreUri
+from csp_sdk.model.identity import NAME, StoreUri
 from csp_sdk.model.revision import File, Manifest, file_resource, verify_file
 from csp_sdk.model.store import validate_store
 from csp_sdk.rpc import _results as results
@@ -200,7 +200,8 @@ def test_submitted_validation_names_the_field_without_echoing_its_value() -> Non
     # The protocol spec does not allow `parameter` on InvalidSubmission.
     assert error.details.parameter is None
     assert "name" in str(error)
-    assert "invalid syntax" in str(error)
+    assert "csp_store.json: name: " in str(error)
+    assert f"name: must fully match {NAME}" in str(error)
     assert "ServiceNow" not in str(error)
     assert "name" not in str(stored(raised.value))
 

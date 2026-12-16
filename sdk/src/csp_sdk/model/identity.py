@@ -40,10 +40,10 @@ PINNED_CRAFT_URI = rf"{UNPINNED_CRAFT_URI}@{DIGEST}"
 CRAFT_URI = rf"{UNPINNED_CRAFT_URI}(?:@{DIGEST})?"
 
 
-def matches(value: str, pattern: str, path: str = "value") -> str:
+def matches(value: str, pattern: str, path: str = "value", *, show_pattern: bool = False) -> str:
     """Require a complete pattern match or raise a path-specific validation error."""
     if not isinstance(value, str) or re.fullmatch(pattern, value) is None:
-        raise InvalidDataError(path, "invalid syntax")
+        raise InvalidDataError(path, f"must fully match {pattern}" if show_pattern else "invalid syntax")
     return value
 
 
