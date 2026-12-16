@@ -4,6 +4,8 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from pydantic import ValidationError
+
 from csp_sdk.errors import CspErrorCode, ErrorDetails, OperationError
 from csp_sdk.errors import UnsupportedSpecVersionError as UnsupportedStoredVersionError
 from csp_sdk.model.errors import CspError, PublicationPolicyError, UnsupportedSpecVersionError
@@ -14,6 +16,7 @@ _MESSAGES = {
     CspErrorCode.INVALID_SUBMISSION: "submitted content failed validation",
 }
 _POLICY_MESSAGE = "publication policy rejected content"
+_MAX_DETAIL = 300
 
 
 def _operation(code: CspErrorCode, error: CspError, message: str) -> OperationError:
@@ -21,6 +24,43 @@ def _operation(code: CspErrorCode, error: CspError, message: str) -> OperationEr
     reason = error.code if _REASON.fullmatch(error.code) else None
     details = ErrorDetails(reason=reason, resource=error.resource)
     return OperationError.from_code(code, message, details=details)
+
+
+def _validation(error: CspError) -> ValidationError | None:
+    """Find the schema failure behind a model error, if it came from one."""
+    cause: BaseException | None = error.__cause__
+    while cause is not None:
+        if isinstance(cause, ValidationError):
+            return cause
+        cause = cause.__cause__
+    return None
+
+
+def _submitted_detail(error: CspError) -> str:
+    """Name the failing field and rule without echoing the submitted values.
+
+    The submitter already holds this content, so unlike stored data its field
+    names are safe to report; the values themselves stay out of the message.
+    A location can still carry a submitted key name verbatim (for example an
+    extra input), so the joined text is bounded like the fallback detail:
+    line breaks are flattened and overlong text is truncated with an ellipsis
+    rather than dropped.
+    """
+    validation = _validation(error)
+    if validation is not None:
+        entries = validation.errors(include_input=False, include_url=False, include_context=False)[:5]
+        located = "; ".join(
+            f"{'.'.join(str(part) for part in entry['loc']) or error.path}: {entry['msg']}" for entry in entries
+        )
+        detail = f"{error.path}: {located}" if error.path else located
+    elif error.detail:
+        detail = f"{error.path}: {error.detail}" if error.path else error.detail
+    else:
+        return ""
+    detail = " ".join(detail.splitlines())
+    if len(detail) > _MAX_DETAIL:
+        detail = detail[: _MAX_DETAIL - 1].rstrip() + "…"
+    return detail
 
 
 def stored(error: CspError) -> OperationError:
@@ -37,6 +77,10 @@ def submitted(error: CspError) -> OperationError:
     message = (
         _POLICY_MESSAGE if isinstance(error, PublicationPolicyError) else _MESSAGES[CspErrorCode.INVALID_SUBMISSION]
     )
+    # Policy rejections can name local-only paths, so they keep the generic message.
+    detail = "" if isinstance(error, PublicationPolicyError) else _submitted_detail(error)
+    if detail:
+        message = f"{message}: {detail}"
     return _operation(CspErrorCode.INVALID_SUBMISSION, error, message)
 
 

@@ -12,7 +12,7 @@ from helpers import BackendStub, RpcResolution, RpcRetrieval
 from test_parameter_errors import valid_params
 from test_server import _call
 
-from csp_sdk.backend import BackendOperations, SearchFailure, SearchResult, UriPrefixAddressing, stored
+from csp_sdk.backend import BackendOperations, SearchFailure, SearchResult, UriPrefixAddressing, stored, submitted
 from csp_sdk.errors import (
     BackendDetail,
     CspErrorCode,
@@ -28,9 +28,12 @@ from csp_sdk.errors import (
     UnavailableError,
     UnsupportedSchemeError,
 )
-from csp_sdk.model.errors import CspError, IntegrityError
+from csp_sdk.model.craft_document import complete_craft_document
+from csp_sdk.model.documents import dump
+from csp_sdk.model.errors import CspError, IntegrityError, InvalidDataError
 from csp_sdk.model.identity import StoreUri
 from csp_sdk.model.revision import File, Manifest, file_resource, verify_file
+from csp_sdk.model.store import validate_store
 from csp_sdk.rpc import _results as results
 from csp_sdk.rpc.dispatch import Dispatcher
 from csp_sdk.rpc.errors import ContractViolationError
@@ -38,6 +41,7 @@ from csp_sdk.rpc.methods import Method
 from csp_sdk.rpc.search_codec import decode_result
 
 UNAUTHENTICATED = 1010
+INVALID_SUBMISSION = 1006
 INTERNAL_ERROR = -32603
 ROUNDED_UP = 2
 
@@ -174,6 +178,89 @@ def test_model_reasons_outside_the_vocabulary_are_dropped_not_raised() -> None:
     error = stored(CspError("x", "detail", code="Not-A-Reason"))
     assert error.code == CspErrorCode.INVALID_STORED_DATA
     assert error.reason is None
+
+
+def test_submitted_validation_names_the_field_without_echoing_its_value() -> None:
+    """A rejected store name says which field failed and the rule, not the submitted text."""
+    document = {
+        "csp_spec": "0.19.0",
+        "uri": "csp+demo://example/store",
+        "name": "ServiceNow team lessons (test)",
+        "description": "Shared operational knowledge",
+        "guidelines": "Review before use",
+        "tags": ["operations"],
+        "curator": {"uri": "example.com/alice"},
+    }
+    with pytest.raises(InvalidDataError) as raised:
+        validate_store(dump(document), StoreUri(document["uri"]))
+
+    error = submitted(raised.value)
+
+    assert error.code == CspErrorCode.INVALID_SUBMISSION
+    # The protocol spec does not allow `parameter` on InvalidSubmission.
+    assert error.details.parameter is None
+    assert "name" in str(error)
+    assert "invalid syntax" in str(error)
+    assert "ServiceNow" not in str(error)
+    assert "name" not in str(stored(raised.value))
+
+
+def test_submitted_minted_field_is_named() -> None:
+    """An authored CRAFT.md that sets a minted field is told which field to remove."""
+    authored = b"---\ncsp_spec: 0.19.0\nname: example\n---\nBody.\n"
+    with pytest.raises(InvalidDataError) as raised:
+        complete_craft_document(
+            authored, identity="craft_example", by="example.com/alice", at="2026-01-01T00:00:00Z", environment={}
+        )
+
+    error = submitted(raised.value)
+
+    assert "must not set csp_spec" in str(error)
+
+
+def test_schema_invalid_submission_crosses_a_strict_boundary(operations: BackendOperations) -> None:
+    """A CRAFT.md that fails its schema stays InvalidSubmission over strict RPC, with only fields that error allows.
+
+    The document is an opaque string to the request schema, so only content validation can reject it.
+    """
+    publish = Mock()
+    stub = BackendStub(operations=replace(operations, publish=publish), addressing=UriPrefixAddressing("csp+demo://"))
+    params = valid_params(Method.CRAFT_PUBLISH)
+    params["revision"]["document"] = params["revision"]["document"].replace(
+        'name: "retry-helper"', 'name: "Retry Helper"'
+    )
+
+    error = _call(Dispatcher(stub, strict=True), Method.CRAFT_PUBLISH, params)["error"]
+
+    assert error["code"] == INVALID_SUBMISSION
+    assert "parameter" not in error.get("data", {})
+    publish.assert_not_called()
+
+
+@pytest.mark.parametrize("key", ["x" * 400, "first\nsecond"])
+def test_submitted_extra_key_detail_is_bounded(key: str) -> None:
+    """An extra input's key appears in the validation location, so its detail is flattened and truncated."""
+    document = {
+        "csp_spec": "0.19.0",
+        "uri": "csp+demo://example/store",
+        "name": "example-store",
+        "description": "Shared operational knowledge",
+        "guidelines": "Review before use",
+        "tags": ["operations"],
+        "curator": {"uri": "example.com/alice"},
+        key: "extra",
+    }
+    with pytest.raises(InvalidDataError) as raised:
+        validate_store(dump(document), StoreUri(document["uri"]))
+
+    error = submitted(raised.value)
+
+    assert key not in str(error)
+    assert "\n" not in str(error)
+    if key.startswith("x"):
+        assert "…" in str(error)
+    else:
+        assert "first second" in str(error)
 
 
 def test_a_path_too_long_to_report_keeps_its_resource_kind() -> None:
