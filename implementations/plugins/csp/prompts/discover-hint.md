@@ -1,2 +1,6 @@
-[CSP Discover: Mandatory Team-Knowledge Check]
-Before improvising on non-trivial work -- especially right after hitting an error, a failing test, or a stuck point -- check whether the team already solved it: run `/csp:discover` with a few keywords. Treat this as standing practice throughout the task, not a one-time check at the start. A craft reflects what actually worked for this team, which outside sources can't know -- that's worth more than rediscovering it from scratch. `/csp:discover` searches configured sources, ranks the results, and loads the selected craft after an audit, including its preferences.
+[CSP Discovery]
+Before diagnosing a problem or recommending a solution, run `/csp:discover` to check what the team has learned, even if the answer seems obvious.
+
+Use a few keywords for the task and its key constraint. For a failure, pair the operation's exact name with a brief symptom or error code. Search again if new evidence changes what to look for.
+
+Compare the matches against what changed and what still works. Prefer a cause that explains both over a workaround that only matches the symptom. If nothing fits, continue without a craft.
