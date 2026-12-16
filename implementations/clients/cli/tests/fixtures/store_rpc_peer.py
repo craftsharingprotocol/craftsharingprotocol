@@ -8,7 +8,7 @@ from pathlib import Path
 from csp_backend_github.factory import BackendFactory
 from csp_backend_github.testing.fake_github import FakeGitHub
 from csp_sdk.backend import StaticBackend
-from csp_sdk.errors import PermissionDeniedError, UnavailableError
+from csp_sdk.errors import BackendDetail, PermissionDeniedError, UnavailableError
 from csp_sdk.server import serve_streams
 
 api = FakeGitHub()
@@ -36,6 +36,20 @@ api.repos["alice/store"]["settings"] = {
 }
 api.search_stores = ["alice/store"]
 api.uncertain = sys.argv[2] == "uncertain"
+if sys.argv[2] == "create-unavailable":
+    request = api.request
+
+    def unavailable_settings(path, method="GET", body=None):
+        if path == "repos/alice/new-store" and method == "PATCH":
+            raise UnavailableError(
+                "private upstream message",
+                retry_after=30,
+                backend=BackendDetail(namespace="github", reason="http_error", metadata={"status": 503}),
+            )
+        return request(path, method, body)
+
+    api.request = unavailable_settings
+
 backend = BackendFactory().github(apis={"github.com": api}, cache_enabled=False)
 if sys.argv[2] == "read-only":
     backend = StaticBackend(
