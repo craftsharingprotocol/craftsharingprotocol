@@ -737,6 +737,57 @@ class TestPreparedCopies:
         assert result.exit_code == 0, result.output
         assert json.loads(result.stdout)["source_uri"] == f"{source}@{digest}"
 
+    @staticmethod
+    def _publish_and_revoke_second_revision(ws: Path, source: str, digest: str) -> str:
+        """Publish a second revision as the default, revoke it, and return its digest."""
+        uri = CraftUri.parse(source)
+        backend = BackendFactory().file(roots=(ws.parent / "stores",), user_uri=USER)
+        client = Client(backend, MemoryIndexState())
+        first = client.fetch(CraftUri(uri.store, uri.id, digest))
+        fields = first.revision.metadata.document()
+        fields["provenance"].append(
+            {
+                "action": "revised",
+                "at": "2026-01-03T00:00:00.000Z",
+                "by": USER,
+                "parent": digest,
+                "environment": {"csp.client.name": "cli", "csp.client.version": __version__},
+            }
+        )
+        notes = File("references/notes.md", b"Related notes.\n")
+        files = build_authored_revision(
+            RevisionFiles((File("CRAFT.md", join_craft_document(fields, BODY + "\nSecond revision.\n")), notes))
+        ).files
+        assert client.updater is not None
+        result = client.updater.update(uri, files, first.latest_index.digest)
+        revoked = _cli(
+            ws,
+            "craft",
+            "revisions",
+            "revoke",
+            f"{source}@{result.revision}",
+            "--expected-index-digest",
+            result.index.digest,
+            "--reason",
+            "Wrong steps",
+        )
+        assert revoked.exit_code == 0, revoked.output
+        return result.revision
+
+    def test_copying_a_craft_with_a_revoked_default_shows_older_usable_revision_to_copy(
+        self, ws: Path, published: tuple[str, str]
+    ) -> None:
+        source, digest = published
+        second = self._publish_and_revoke_second_revision(ws, source, digest)
+
+        result = _cli(ws, "craft", "clean", source, "--store", _other(ws))
+
+        assert result.exit_code == 1
+        payload = json.loads(result.stdout)
+        assert payload["error"]["code"] == "Revoked"
+        assert payload["error"]["default_revision_digest"] == second
+        assert _craft_runs(ws) == []
+
     def test_a_copy_needs_a_different_destination(self, ws: Path, published: tuple[str, str]) -> None:
         source, _ = published
         result = _cli(ws, "craft", "clean", source, "--store", _target(ws))
