@@ -216,7 +216,7 @@ Digest = Annotated[
 ]
 Name = Annotated[
     str,
-    checked(lambda v: matches(v, NAME, "name")),
+    checked(lambda v: matches(v, NAME, "name", show_pattern=True)),
     Field(json_schema_extra={"pattern": rf"^{NAME}(?![\s\S])"}),
 ]
 CraftId = Annotated[str, checked(craft_id), Field(json_schema_extra={"pattern": rf"^{CRAFT_ID}(?![\s\S])"})]
