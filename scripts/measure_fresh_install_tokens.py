@@ -482,9 +482,8 @@ def _measure() -> int:
     # missing `csp` with a valid envelope, an empty context and exit 0.
     #
     # check_latest_release.sh stays tolerant by design: it is network-dependent
-    # and documented above as 0 tokens whenever the release check cannot run
-    # (offline, or a dev checkout's channel), so an offline machine must not
-    # fail the push.
+    # and can print nothing (no installed version, or a channel it does not
+    # report on), so an offline machine must not fail the push.
     REQUIRED_HOOKS = {"session_start.sh"}
 
     hooks = [
