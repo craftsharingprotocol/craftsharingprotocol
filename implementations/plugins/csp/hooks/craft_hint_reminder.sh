@@ -48,7 +48,8 @@ fi
 if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint"].enabled == false then false else true end')" = "false" ]; then
   exit 0
 fi
-if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint_reminder"].enabled == false then false else true end')" = "false" ]; then
+# The reminder costs an extra model call per turn, so it is opt-in: anything but an explicit true is off.
+if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint_reminder"].enabled == true then true else false end')" = "false" ]; then
   exit 0
 fi
 
