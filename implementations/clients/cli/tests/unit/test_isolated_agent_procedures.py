@@ -2,9 +2,28 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
+from csp_sdk.model import Preference
+from pydantic import ValidationError
 
 from csp.providers.isolated_agent import runner
+
+# Each text the SDK rejects in a preference's acquire, and how the clean procedure names it.
+_REJECTED_ACQUIRE = [
+    ("Run `scope`.", "backtick"),
+    ("A *bold* scope.", "asterisk"),
+    ("It starts with x_.", "underscore"),
+    ("See [the docs].", "square bracket"),
+    ("Use your <vendor> scope.", "angle bracket"),
+    ("See https://example.com.", "`://`"),
+    ("# Scope", "`#`"),
+    ("> Scope", "`>`"),
+    ("- Scope", "`-`"),
+    ("+ Scope", "`+`"),
+    ("1. Scope", "a number followed by a period"),
+]
 
 
 @pytest.mark.parametrize("name", sorted(runner._OPERATIONS))
@@ -55,3 +74,23 @@ def test_audit_checks_destinations_against_the_same_audience_rules_as_clean() ->
     assert procedure.count(rules) == 1
     assert procedure.index("## Step 3") < procedure.index(rules) < procedure.index("## Step 4")
     assert rules in runner._resolve_procedure("clean")
+
+
+def _acquire_rule() -> str:
+    """Return the clean procedure's line on writing a preference's acquire text."""
+    return next(line for line in runner._resolve_procedure("clean").splitlines() if "`acquire`" in line)
+
+
+@pytest.mark.parametrize(("acquire", "named"), _REJECTED_ACQUIRE, ids=[named for _, named in _REJECTED_ACQUIRE])
+def test_clean_names_each_acquire_text_the_sdk_rejects(acquire: str, named: str) -> None:
+    with pytest.raises(ValidationError, match="acquire must be plain text"):
+        Preference(key="app_scope", acquire=acquire)
+
+    assert named in _acquire_rule()
+
+
+def test_the_clean_procedure_acquire_example_is_valid() -> None:
+    example = re.search(r'for example "([^"]+)"', _acquire_rule())
+
+    assert example is not None
+    Preference(key="app_scope", acquire=example.group(1))
