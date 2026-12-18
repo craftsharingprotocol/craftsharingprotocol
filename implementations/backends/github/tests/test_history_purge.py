@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import shlex
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -195,14 +196,52 @@ def test_ref_change_during_receive_is_contention(tmp_path: Path, remote: GitHist
     server = _server(tmp_path, remote)
     tree = server.run("rev-parse", head + "^{tree}")
     competing = server.run("commit-tree", tree, "-p", head, "-m", "Concurrent publication")
+    marker = tmp_path / "hook-ran"
+    probe = tmp_path / "probe.git"
+    server.run("init", "--bare", "-b", "main", str(probe))
+    probe_hook = probe / "hooks" / "pre-receive"
+    probe_hook.write_text(f"#!/bin/sh\nset -e\ntouch {shlex.quote(str(marker))}\n")
+    probe_hook.chmod(0o755)
+    remote.run("push", str(probe), REF)
+    if not marker.exists():
+        pytest.skip("git hooks do not run in this environment")
+    marker.unlink()
     hook = server.directory / "hooks" / "pre-receive"
-    hook.write_text(f"#!/bin/sh\nunset GIT_QUARANTINE_PATH\ngit update-ref {REF} {competing} {head}\n")
+    hook.write_text(
+        f"#!/bin/sh\nset -e\ntouch {shlex.quote(str(marker))}\n"
+        f"unset GIT_QUARANTINE_PATH\ngit update-ref {REF} {competing} {head}\n"
+    )
     hook.chmod(0o755)
 
     with pytest.raises(RefUpdateRejectedError, match="changed during the history push"):
         history.push(REF, head, replacement)
+    assert marker.exists()
     assert server.run("rev-parse", REF) == competing
     assert server.run("show", f"{REF}:{OLD}") == "Old Craft example"
+
+
+def test_ref_change_during_push_is_contention_without_hooks(
+    tmp_path: Path, remote: GitHistory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Map a rejected push with a moved tip to contention, without relying on server hooks."""
+    head = remote.run("rev-parse", REF)
+    history = _scratch(tmp_path, remote)
+    replacement = history.prepare(REF, head, REVISIONS + "old/", {OLD: None}, "Delete revision")
+    server = _server(tmp_path, remote)
+    tree = server.run("rev-parse", head + "^{tree}")
+    competing = server.run("commit-tree", tree, "-p", head, "-m", "Concurrent publication")
+    run = history.run
+
+    def rejected_push(command: str, *args: str, data: bytes | None = None) -> str:
+        if command == "push":
+            server.run("update-ref", REF, competing, head)
+            raise PermissionDeniedError("rejected")
+        return run(command, *args, data=data)
+
+    monkeypatch.setattr(history, "run", rejected_push)
+    with pytest.raises(RefUpdateRejectedError, match="changed during the history push"):
+        history.push(REF, head, replacement)
+    assert server.run("rev-parse", REF) == competing
 
 
 def test_purge_acknowledges_default_branch_when_a_tag_appears_during_push(
