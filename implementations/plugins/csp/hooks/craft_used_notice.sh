@@ -1,18 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-# A headless run (claude -p, SDK) has no one to review crafts, and the extra turn
-# this hook requests would replace the answer as the run's result.
-# CSP_STOP_HOOKS_HEADLESS=1 keeps the hook on; =0 skips it whatever launched Claude.
-case "${CSP_STOP_HOOKS_HEADLESS:-}" in
-  0) exit 0 ;;
-  1) ;;
-  *)
-    case "${CLAUDE_CODE_ENTRYPOINT:-}" in
-      sdk-* | claude-code-github-action) exit 0 ;;
-    esac
-    ;;
-esac
+# An unattended run (claude -p, SDK, CI) has no one to review crafts, and the extra
+# turn this hook requests would replace the answer as the run's result. Claude Code
+# sets CLAUDE_CODE_SESSION_ATTENDED=0 for these. CSP_STOP_HOOKS_HEADLESS=1 keeps the hook on.
+if [ "${CLAUDE_CODE_SESSION_ATTENDED:-}" = "0" ] && [ "${CSP_STOP_HOOKS_HEADLESS:-}" != "1" ]; then
+  exit 0
+fi
 
 if ! command -v jq &>/dev/null; then
   echo "csp craft_used_notice Stop hook requires jq" >&2

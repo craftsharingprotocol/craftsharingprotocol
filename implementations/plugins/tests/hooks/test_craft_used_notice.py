@@ -177,42 +177,29 @@ def test_unreadable_configuration_shows_only_the_last_error_line(run_script, fak
     assert result.stderr.strip() == f"csp craft_used_notice Stop hook could not read configuration: {reason}"
 
 
-def test_headless_session_is_skipped(run_script, real_csp, csp_env, plugin_root, session) -> None:
-    for entrypoint in ("sdk-cli", "sdk-ts", "sdk-py", "claude-code-github-action"):
-        result = run_script(
-            "hooks/craft_used_notice.sh",
-            stdin=_event(session),
-            env={**csp_env, "CLAUDE_PLUGIN_ROOT": str(plugin_root), "CLAUDE_CODE_ENTRYPOINT": entrypoint},
-        )
-        assert result.returncode == 0, result.stderr
-        assert result.stdout == ""
-
-
-def test_headless_session_can_force_the_hook_on(run_script, real_csp, csp_env, plugin_root, session) -> None:
-    result = run_script(
+def _unattended(run_script, plugin_root, csp_env, session, **env):
+    return run_script(
         "hooks/craft_used_notice.sh",
         stdin=_event(session),
-        env={
-            **csp_env,
-            "CLAUDE_PLUGIN_ROOT": str(plugin_root),
-            "CLAUDE_CODE_ENTRYPOINT": "sdk-cli",
-            "CSP_STOP_HOOKS_HEADLESS": "1",
-        },
+        env={**csp_env, "CLAUDE_PLUGIN_ROOT": str(plugin_root), **env},
     )
+
+
+def test_unattended_session_is_skipped(run_script, real_csp, csp_env, plugin_root, session) -> None:
+    result = _unattended(run_script, plugin_root, csp_env, session, CLAUDE_CODE_SESSION_ATTENDED="0")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == ""
+
+
+def test_attended_session_runs_the_hook(run_script, real_csp, csp_env, plugin_root, session) -> None:
+    result = _unattended(run_script, plugin_root, csp_env, session, CLAUDE_CODE_SESSION_ATTENDED="1")
     assert result.returncode == 0, result.stderr
     assert "⬡ Craft used:" in json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
 
 
-def test_headless_off_skips_any_launcher(run_script, real_csp, csp_env, plugin_root, session) -> None:
-    result = run_script(
-        "hooks/craft_used_notice.sh",
-        stdin=_event(session),
-        env={
-            **csp_env,
-            "CLAUDE_PLUGIN_ROOT": str(plugin_root),
-            "CLAUDE_CODE_ENTRYPOINT": "some-other-launcher",
-            "CSP_STOP_HOOKS_HEADLESS": "0",
-        },
+def test_unattended_session_can_force_the_hook_on(run_script, real_csp, csp_env, plugin_root, session) -> None:
+    result = _unattended(
+        run_script, plugin_root, csp_env, session, CLAUDE_CODE_SESSION_ATTENDED="0", CSP_STOP_HOOKS_HEADLESS="1"
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout == ""
+    assert "⬡ Craft used:" in json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]

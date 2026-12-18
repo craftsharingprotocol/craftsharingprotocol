@@ -343,7 +343,7 @@ def run_script(bin_dir: Path):
 
         full_env = dict(os.environ)
         # The Stop hooks branch on these; the shell that launched pytest must not change results.
-        for name in ("CLAUDE_CODE_ENTRYPOINT", "CSP_STOP_HOOKS_HEADLESS"):
+        for name in ("CLAUDE_CODE_SESSION_ATTENDED", "CSP_STOP_HOOKS_HEADLESS"):
             full_env.pop(name, None)
         full_env["PATH"] = f"{bin_dir}{os.pathsep}{_filtered_system_path()}"
         if env:
