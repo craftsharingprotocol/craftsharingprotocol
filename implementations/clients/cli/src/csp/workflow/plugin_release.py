@@ -26,7 +26,7 @@ _log = logging.getLogger(__name__)
 FAILED_LOOKUP_TTL_SECONDS = 6 * 60 * 60
 """How long a failed lookup is reused before GitHub is tried again (a successful one is reused 24h)."""
 
-RELEASE_CHECK_TIMEOUT_SECONDS = 5.0
+RELEASE_CHECK_TIMEOUT_SECONDS = 3.0
 """Seconds to wait for GitHub before giving up: the check runs on SessionStart, so a hung network must not stall it."""
 
 
