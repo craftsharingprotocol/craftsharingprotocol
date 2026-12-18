@@ -1,0 +1,3 @@
+# scripts/generate-examples.js matches example regions by LF line endings.
+MINIMAL.md text eol=lf
+examples/** text eol=lf
