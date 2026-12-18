@@ -19,10 +19,10 @@ The `PostToolUse` read hook records reads of plugin skill files as local analyti
 | Cue | What it means | Config |
 | --- | --- | --- |
 | `⬣ Craft hint` | The agent spotted a lesson you can save with `/csp:capture`. | [Craft hint](../../../clients/cli/docs/workspace/config.yml.md#craft-hint) |
-| `⬡` on its own | The turn-end reminder asked the agent for one more check, and the agent reported no new hint. The one-character reply keeps that check brief. | [Craft hint reminder](../../../clients/cli/docs/workspace/config.yml.md#craft-hint-reminder) |
+| `⬡` on its own | Appears only if you turned the turn-end reminder on. The reminder asked the agent for one more check, and the agent reported no new hint. The one-character reply keeps that check brief. | [Craft hint reminder](../../../clients/cli/docs/workspace/config.yml.md#craft-hint-reminder) |
 | `⬡ Craft used:` | The CLI recorded a craft load during the turn. The footer names the craft and can credit its creator and source store. | [Craft used notice](../../../clients/cli/docs/workspace/config.yml.md#craft-used-notice) |
 
-The `Stop` hint reminder runs when hints are enabled and the response does not already contain a craft hint. Both turn-end hooks skip continuations that a previous `Stop` hook triggered. They also skip headless runs such as `claude -p`, where the extra turn would replace the answer as the run's result; see [token usage](token-usage.md) for the `CSP_STOP_HOOKS_HEADLESS` override. To keep the session-start guidance and stop the extra turn-end check, use the [reminder flag](../../../clients/cli/docs/workspace/config.yml.md#craft-hint-reminder).
+The `Stop` hint reminder runs when hints are enabled and the response does not already contain a craft hint. Both turn-end hooks skip continuations that a previous `Stop` hook triggered. They also skip headless runs such as `claude -p`, where the extra turn would replace the answer as the run's result; see [token usage](token-usage.md) for the `CSP_STOP_HOOKS_HEADLESS` override. They also skip headless runs such as `claude -p`, where the extra turn would replace the answer as the run's result; see [token usage](token-usage.md) for the `CSP_STOP_HOOKS_HEADLESS` override. To keep the session-start guidance and stop the extra turn-end check, use the [reminder flag](../../../clients/cli/docs/workspace/config.yml.md#craft-hint-reminder).
 
 ## At session boundaries
 

@@ -181,6 +181,7 @@ change it. See [SDK download guidance](../../../sdk/docs/build-a-client.md#allow
 | `PermissionDenied` with `sso_authorization_required` or `insufficient_scope` | Authorize the credential for the organization or check its repository permissions. |
 | `AlreadyExists` with `repository_without_store` | The URI points to a repository without CSP store metadata. Inspect it or choose another URI. |
 | `Unavailable` with `rate_limited` | Wait for `retry_after` when available. |
+| `Unavailable` with `store_settings_mismatch` | Inspect the listed settings on the repository this request created (`repositoryCreated: true`). `storeMetadataWritten: false` means CSP stopped before writing metadata; an identical retry won’t finish initialization. `true` means CSP wrote the metadata but couldn’t verify the final settings. |
 | `Unavailable` with `store_search_index_incomplete` | Limit the search to one owner, add a text query, or resolve a known store URI. |
 
 GitHub diagnostics appear under `error.data.backend`. See the

@@ -375,7 +375,9 @@ def test_channel_falls_back_to_source_tree_walk_when_unset(monkeypatch: pytest.M
 def test_status_latest_release_reports_update(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, tmp_csp_home: Path
 ) -> None:
-    monkeypatch.setattr("csp.workflow.plugin_release.published_release_tags", lambda slug, *, host=None: ["v0.6.0"])
+    monkeypatch.setattr(
+        "csp.workflow.plugin_release.published_release_tags", lambda slug, *, host=None, timeout=None: ["v0.6.0"]
+    )
     root = tmp_path / "csp" / "0.5.0"
     (root / ".claude-plugin").mkdir(parents=True)
     (root / ".claude-plugin" / "plugin.json").write_text(

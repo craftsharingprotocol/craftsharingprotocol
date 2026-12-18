@@ -1,7 +1,10 @@
 """Destructive contract checks for caller-provided disposable stores."""
 
+import hashlib
+import json
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
+from dataclasses import replace
 from functools import partial
 from typing import cast
 
@@ -17,10 +20,11 @@ from csp_sdk.backend import (
 from csp_sdk.errors import OperationError
 from csp_sdk.model import CraftIndex, CraftUri, RevisionFiles, RevisionPublication, parse_index
 from csp_sdk.model.craft_document import CRAFT_DOCUMENT_FILENAME, encode_craft_document, split_craft_document
+from csp_sdk.model.documents import canonical_json
 from csp_sdk.model.errors import InvalidDataError
 from csp_sdk.model.identity import UserUri, craft_identity
 from csp_sdk.model.publication import first_publication_holds, prepare_revision
-from csp_sdk.model.revision import CRAFT_MANIFEST_FILENAME, File, build_revision, parse_manifest
+from csp_sdk.model.revision import CRAFT_MANIFEST_FILENAME, File, Manifest, build_revision, parse_manifest
 from csp_sdk.rpc.dispatch import Dispatcher, RpcError
 from csp_sdk.rpc.errors import INVALID_PARAMS
 from csp_sdk.rpc.wire import ERROR_NAMES, encode_publication
@@ -459,6 +463,27 @@ def _noncanonical_manifest(files: RevisionFiles) -> RevisionFiles:
     )
 
 
+def _schema_invalid_document(files: RevisionFiles, manifest: Manifest, document: File) -> RevisionFiles:
+    """Replace CRAFT.md and rehash the manifest without the metadata validation build_revision applies."""
+    record = manifest.files[document.path]
+    records = {
+        **manifest.files,
+        document.path: replace(record, sha256=hashlib.sha256(document.content).hexdigest(), size=len(document.content)),
+    }
+    original = json.loads(files.get(CRAFT_MANIFEST_FILENAME).content)
+    raw = canonical_json({**Manifest("", records).document(), "csp_spec": original["csp_spec"]})
+    return RevisionFiles(
+        tuple(
+            File(CRAFT_MANIFEST_FILENAME, raw)
+            if file.path == CRAFT_MANIFEST_FILENAME
+            else document
+            if file.path == document.path
+            else file
+            for file in files.files
+        )
+    )
+
+
 def _invalid_publication_cases(files: RevisionFiles, uri: CraftUri) -> tuple[tuple[RevisionFiles, str], ...]:
     revision = prepare_revision(files, uri.id)
     manifest = parse_manifest(files.get(CRAFT_MANIFEST_FILENAME).content, revision.digest)
@@ -469,6 +494,12 @@ def _invalid_publication_cases(files: RevisionFiles, uri: CraftUri) -> tuple[tup
     document = files.get(CRAFT_DOCUMENT_FILENAME)
     noncanonical_document = File(document.path, document.content.replace(b"---\n", b"---\r\n", 1))
     preference_path = "local/preferences.yml"
+    # InvalidSubmission names no field, so isolate the cause instead: rebuilt with the valid name,
+    # the bundle must equal the valid input, leaving the name as the only invalid_data cause.
+    # A bundle that does not rebuild is the caller's input at fault, not the backend under test.
+    if _schema_invalid_document(files, manifest, File(document.path, encode_craft_document(metadata, body))) != files:
+        msg = "check_publication_profile requires a bundle with canonical CRAFT.md and manifest bytes"
+        raise ValueError(msg)
     cases = [
         (
             build_revision(
@@ -485,6 +516,14 @@ def _invalid_publication_cases(files: RevisionFiles, uri: CraftUri) -> tuple[tup
                 media_types={**media_types, preference_path: "application/yaml"},
             ).files,
             "local_data",
+        ),
+        (
+            _schema_invalid_document(
+                files,
+                manifest,
+                File(CRAFT_DOCUMENT_FILENAME, encode_craft_document({**metadata, "name": "Retry Helper"}, body)),
+            ),
+            "invalid_data",
         ),
     ]
     fields = (
@@ -506,6 +545,9 @@ def check_publication_profile(
     publish, update = backend.operations.publish, backend.operations.update
     if publish is None or update is None:
         raise ValueError("check_publication_profile requires publish and update")
+    # Built first, so an input bundle that cannot be checked fails before the backend is called.
+    original_cases = _invalid_publication_cases(original, uri)
+    replacement_cases = _invalid_publication_cases(replacement, uri)
     dispatcher = Dispatcher(backend, strict=True)
 
     def check_rejection(
@@ -538,14 +580,14 @@ def check_publication_profile(
             raise InvalidDataError("backend contract", f"{method}: invalid publication succeeded over RPC")
 
     check_rejection(_noncanonical_manifest(original), "invalid_data", include_manifest=True)
-    for bundle, reason in _invalid_publication_cases(original, uri):
+    for bundle, reason in original_cases:
         check_rejection(bundle, reason)
         check_error(partial(backend.operations.fetch, uri), "NotFound", resource_kind="craft")
     first = publish(uri, original)
     check_rejection(
         _noncanonical_manifest(replacement), "invalid_data", expected=first.index.digest, include_manifest=True
     )
-    for bundle, reason in _invalid_publication_cases(replacement, uri):
+    for bundle, reason in replacement_cases:
         check_rejection(bundle, reason, expected=first.index.digest)
         require(backend.operations.fetch(uri).index.raw == first.index.raw, "rejected update changed the index")
     _unchanged_files(backend, uri, {first.revision: original})

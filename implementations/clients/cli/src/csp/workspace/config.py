@@ -12,6 +12,12 @@ class FeatureToggle(BaseModel):
     enabled: bool = Field(True, description="Whether the feature is active, defaulting to on")
 
 
+class DefaultOffFeatureToggle(FeatureToggle):
+    """A default-off CSP feature switch."""
+
+    enabled: bool = Field(False, description="Whether the feature is active, defaulting to off")
+
+
 class TelemetryConfig(FeatureToggle):
     """Product telemetry consent."""
 
@@ -32,10 +38,11 @@ class PluginConfig(BaseModel):
         alias="craft_hint",
         description="The craft_hint prompt injected at SessionStart",
     )
-    craft_hint_reminder: FeatureToggle = Field(
-        default_factory=FeatureToggle,
+    craft_hint_reminder: DefaultOffFeatureToggle = Field(
+        default_factory=DefaultOffFeatureToggle,
         alias="craft_hint_reminder",
-        description="The craft hint reminder the Stop hook sends after each response",
+        description="The craft hint reminder the Stop hook sends after each response. Off by default because "
+        "it costs an extra model call per turn",
     )
     craft_used_notice: FeatureToggle = Field(
         default_factory=FeatureToggle,

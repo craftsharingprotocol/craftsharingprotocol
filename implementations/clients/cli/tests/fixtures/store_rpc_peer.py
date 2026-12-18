@@ -36,7 +36,21 @@ api.repos["alice/store"]["settings"] = {
 }
 api.search_stores = ["alice/store"]
 api.uncertain = sys.argv[2] == "uncertain"
-if sys.argv[2] == "create-unavailable":
+if sys.argv[2] in {"settings-mismatch", "final-settings-mismatch"}:
+    request = api.request
+
+    def mismatched_settings(path, method="GET", body=None):
+        result = request(path, method, body)
+        if path == "repos/alice/new-store" and method == "GET":
+            initialized = ".csp_store/csp_store.json" in api.files("alice/new-store")
+            if initialized == (sys.argv[2] == "final-settings-mismatch"):
+                result.pop("has_pull_requests", None)
+                result["has_issues"] = True
+                result["has_wiki"] = "unexpected upstream value"
+        return result
+
+    api.request = mismatched_settings
+elif sys.argv[2] == "create-unavailable":
     request = api.request
 
     def unavailable_settings(path, method="GET", body=None):
@@ -78,6 +92,7 @@ class RecordingOutput:
         state = {
             "response": response,
             "calls": api.calls,
+            "repositories": sorted(api.repos),
             "metadata": {
                 name: api.files(name)[".csp_store/csp_store.json"].decode()
                 for name in api.repos
