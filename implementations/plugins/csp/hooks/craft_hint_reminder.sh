@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+# An unattended run (claude -p, SDK, CI) has no one to review crafts, and the extra
+# turn this hook requests would replace the answer as the run's result. Claude Code
+# sets CLAUDE_CODE_SESSION_ATTENDED=0 for these. CSP_STOP_HOOKS_HEADLESS=1 keeps the hook on.
+if [ "${CLAUDE_CODE_SESSION_ATTENDED:-}" = "0" ] && [ "${CSP_STOP_HOOKS_HEADLESS:-}" != "1" ]; then
+  exit 0
+fi
+
 # Validate the hook event before reading fields from it.
 if ! command -v jq &>/dev/null; then
   echo "csp craft_hint Stop hook requires jq" >&2

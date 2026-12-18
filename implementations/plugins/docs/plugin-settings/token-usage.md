@@ -62,6 +62,11 @@ When there is nothing to hint, Claude replies with a single `⬡`.
 Turn it on with `csp config set plugin.craft_hint_reminder.enabled true`.
 The session-start hint works without it.
 
+Both `Stop` hooks (this one and the craft-used notice) skip unattended runs
+such as `claude -p`, where the extra turn would replace the answer as the run's
+result. Claude Code marks these with `CLAUDE_CODE_SESSION_ATTENDED=0`. Set
+`CSP_STOP_HOOKS_HEADLESS=1` to keep the hooks on in those runs.
+
 The text lives in `implementations/plugins/csp/prompts/craft-hint-reminder.md`:
 
 ```text
