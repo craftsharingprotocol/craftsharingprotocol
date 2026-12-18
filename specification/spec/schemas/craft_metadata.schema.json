@@ -150,7 +150,10 @@
             {
               "properties": {
                 "action": {
-                  "const": "created"
+                  "enum": [
+                    "created",
+                    "combined"
+                  ]
                 }
               }
             }
@@ -171,7 +174,7 @@
           }
         ]
       },
-      "description": "Portable creation and revision events. The first event is created; later events are revised. Every event requires client name and version."
+      "description": "Portable creation and revision events. The first event is created or combined; later events are revised. Every event requires client name and version."
     },
     "extensions": {
       "type": "object",
@@ -231,6 +234,7 @@
           "type": "string",
           "enum": [
             "created",
+            "combined",
             "revised"
           ],
           "description": "Portable provenance action."
@@ -245,7 +249,16 @@
         },
         "parent": {
           "$ref": "integrity_manifest.schema.json#/$defs/Digest",
-          "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created events."
+          "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created and combined events."
+        },
+        "combined_from": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/CombinedSource"
+          },
+          "description": "Pinned source revisions this Craft was combined from, with each source's contributor credits. REQUIRED for combined events and forbidden for other events."
         },
         "environment": {
           "$ref": "evidence.schema.json#/$defs/Environment",
@@ -287,8 +300,55 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "combined"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "combined_from"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "combined_from"
+              ]
+            }
+          }
         }
       ]
+    },
+    "CombinedSource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "$ref": "common.schema.json#/$defs/PinnedCraftUri",
+          "description": "Pinned address of the source revision."
+        },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/UserUri"
+          },
+          "description": "Contributor credits of the source revision at the time it was combined, in the order its consumers present them."
+        }
+      },
+      "required": [
+        "uri",
+        "authors"
+      ],
+      "additionalProperties": false
     },
     "Effort": {
       "type": "object",

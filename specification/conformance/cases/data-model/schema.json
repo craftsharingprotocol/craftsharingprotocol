@@ -732,8 +732,427 @@
       "valid": false
     },
     {
+      "id": "craft-combined-first",
+      "description": "A Craft may start with a combined event that names at least two pinned sources and their contributor credits.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "craft-combined-then-revised",
+      "description": "A combined Craft may be revised later.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            },
+            {
+              "action": "revised",
+              "at": "2026-01-16T09:00:00.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "parent": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ]
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "craft-combined-one-source",
+      "description": "A combined event must name at least two sources.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-combined-without-sources",
+      "description": "A combined event must list its sources.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              }
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-combined-parent",
+      "description": "A combined event must not have a parent.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ],
+              "parent": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-combined-not-first",
+      "description": "Only the first provenance event may be combined.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "created",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/alice",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              }
+            },
+            {
+              "action": "combined",
+              "at": "2026-01-16T09:00:00.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-created-combined-from",
+      "description": "Only a combined event may list combined sources.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "created",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/alice",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-combined-source-unpinned",
+      "description": "Each combined source must be pinned to a revision.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf",
+                  "authors": [
+                    "github.com/alice"
+                  ]
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "craft-combined-source-no-authors",
+      "description": "Each combined source must carry at least one contributor credit.",
+      "rule": "data-model.md#provenance",
+      "input": {
+        "schema": "craft_metadata.schema.json",
+        "data": {
+          "csp_spec": "0.19.0",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "kinds": [
+            "procedure"
+          ],
+          "name": "api-clients__retry-with-backoff",
+          "description": "Exponential backoff with jitter for transient API failures.",
+          "applicability_contexts": [
+            "An API client receives HTTP 429 and must keep request traffic bounded."
+          ],
+          "provenance": [
+            {
+              "action": "combined",
+              "at": "2026-01-15T14:32:18.000Z",
+              "by": "github.com/dana",
+              "environment": {
+                "csp.client.name": "cli",
+                "csp.client.version": "0.14.0"
+              },
+              "combined_from": [
+                {
+                  "uri": "csp+https://example.com/team/store#craft_48m7ma64yc8zsag09zsd2xr2gf@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "authors": []
+                },
+                {
+                  "uri": "csp+https://example.com/team/store#craft_00s77qkj1g8dx8ypx0ppnzgstv@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "authors": [
+                    "github.com/bob",
+                    "github.com/carol"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "valid": false
+    },
+    {
       "id": "craft-revised-first",
-      "description": "The first provenance event must be created.",
+      "description": "The first provenance event must be created or combined.",
       "rule": "data-model.md#craft-metadata",
       "input": {
         "schema": "craft_metadata.schema.json",
