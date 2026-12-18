@@ -50,6 +50,9 @@ jobs:
           version: "0.13.17"
 
       - run: npm ci --no-audit --prefix specification
+      # UV_LOCKED only rejects a stale lock: with no lock, uv re-resolves.
+      # --check also fails when conformance/check.py.lock is missing.
+      - run: uv lock --script specification/conformance/check.py --check
       - run: make check-spec
         env:
           # Fail instead of re-resolving if conformance/check.py.lock is stale.
