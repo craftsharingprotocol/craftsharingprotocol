@@ -360,10 +360,11 @@ def test_discard_ignores_an_entry_of_a_run_that_was_never_allocated(
 
 
 def test_discard_does_not_release_a_run_another_command_holds(scratch: ScratchFileSystemProvider) -> None:
-    run = scratch.allocate(ScratchKind.CANDIDATES)
+    run = scratch.allocate(ScratchKind.CRAFTS)
     entry = _entry(run)
 
-    with scratch.use(ScratchKind.CANDIDATES, run.id):
+    with scratch.use(ScratchKind.CRAFTS, run.id):
         assert scratch.discard_entry(entry) is True
 
     assert not entry.exists()
+    assert run.path.is_dir()

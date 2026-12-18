@@ -202,7 +202,7 @@ Allocate a temporary folder to author candidate crafts in.
 Returns run and path. Write each candidate as path/\<name\>/CRAFT.md.
 `csp craft create` removes each candidate once its craft is created.
 Call `csp craft candidates finish` when you are done.
-A run nobody finishes is removed after 4 hours.
+A run nobody finishes is removed by the next `candidates start` after 4 hours.
 
 ```
 csp craft candidates start [OPTIONS]

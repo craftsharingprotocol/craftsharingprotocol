@@ -37,10 +37,10 @@ csp craft candidates start --output json
 ```
 
 Retain `run` and retain `path` as `candidates_dir`. It is temporary. `csp craft create`
-removes a candidate folder once its craft exists in the draft store, so nothing
-stays behind. When the run ends, remove what is left:
-`csp craft candidates finish <run> --output json`. Skip that while a creation is
-unresolved, so its retry still has the folder.
+removes a candidate folder once its craft exists in the draft store. The run
+itself stays until `csp craft candidates finish` removes what is left. When the
+run ends, finish it: `csp craft candidates finish <run> --output json`. Skip
+that while a creation is unresolved, so its retry still has the folder.
 
 ## Extraction
 
