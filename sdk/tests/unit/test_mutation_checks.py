@@ -1,5 +1,6 @@
 """Mutation contracts detect acknowledged and rejected-write corruption."""
 
+import hashlib
 import json
 from copy import deepcopy
 from dataclasses import replace
@@ -28,6 +29,7 @@ from csp_sdk.model import (
     encode_index,
     parse_index,
 )
+from csp_sdk.model.documents import canonical_json
 from csp_sdk.model.errors import IntegrityError, InvalidDataError
 from csp_sdk.model.publication import (
     prepare_revision,
@@ -36,8 +38,8 @@ from csp_sdk.model.publication import (
     selection_holds,
     set_lifecycle,
 )
-from csp_sdk.model.revision import VerifiedCraftMetadata
-from csp_sdk.testing import check_deprecate, check_publish, check_revoke, check_update
+from csp_sdk.model.revision import File, VerifiedCraftMetadata
+from csp_sdk.testing import check_deprecate, check_publication_profile, check_publish, check_revoke, check_update
 from csp_sdk.toolbox.publication import lifecycle_settled
 
 ACTOR = "github.com/alice"
@@ -217,6 +219,40 @@ def test_mutation_contract_requires_implemented_operation(operation: str) -> Non
     }
     with pytest.raises(ValueError, match=f"check_{operation} requires {operation}"):
         checks[operation]()
+    unread.assert_not_called()
+
+
+def _noncanonical_input(files: RevisionFiles, part: str) -> RevisionFiles:
+    """Re-encode one part non-canonically; a new CRAFT.md is rehashed so prepare_revision still accepts it."""
+    manifest = json.loads(files.get("craft_manifest.json").content)
+    if part == "manifest":
+        changed = {"craft_manifest.json": json.dumps(manifest, indent=2).encode()}
+    else:
+        document = files.get("CRAFT.md").content
+        flow = document.replace(b'kinds:\n  - "procedure"', b'kinds: ["procedure"]')
+        assert flow != document
+        manifest["craft_document"] = {"sha256": hashlib.sha256(flow).hexdigest(), "size": len(flow)}
+        changed = {"CRAFT.md": flow, "craft_manifest.json": canonical_json(manifest)}
+    noncanonical = RevisionFiles(
+        tuple(File(file.path, changed[file.path]) if file.path in changed else file for file in files.files)
+    )
+    prepare_revision(noncanonical, URI.id)
+    return noncanonical
+
+
+@pytest.mark.parametrize("part", ["manifest", "document"])
+@pytest.mark.parametrize("bundle", ["original", "replacement"])
+def test_publication_profile_rejects_noncanonical_input_before_calling_backend(bundle: str, part: str) -> None:
+    """An input bundle that cannot be rebuilt is the caller's fault, not a backend contract failure."""
+    files = response().files
+    noncanonical = _noncanonical_input(files, part)
+    unread = Mock(side_effect=AssertionError("storage must not be read"))
+    backend = BackendStub(
+        BackendOperations(fetch=unread, publish=unread, update=unread), addressing=UriPrefixAddressing("csp+https://")
+    )
+    bundles = {"original": files, "replacement": files, bundle: noncanonical}
+    with pytest.raises(ValueError, match=r"requires a bundle with canonical CRAFT\.md and manifest bytes"):
+        check_publication_profile(backend, URI, bundles["original"], bundles["replacement"])
     unread.assert_not_called()
 
 
