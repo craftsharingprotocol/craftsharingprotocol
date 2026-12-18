@@ -26,6 +26,9 @@ _log = logging.getLogger(__name__)
 FAILED_LOOKUP_TTL_SECONDS = 6 * 60 * 60
 """How long a failed lookup is reused before GitHub is tried again (a successful one is reused 24h)."""
 
+RELEASE_CHECK_TIMEOUT_SECONDS = 3.0
+"""Seconds to wait for GitHub before giving up: the check runs on SessionStart, so a hung network must not stall it."""
+
 
 def _plugin_release_version(tag: str) -> str | None:
     match = re.fullmatch(r"(?:csp--)?v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))", tag)
@@ -118,7 +121,7 @@ def _cached_lookup_usable(cached: LatestReleaseCache, *, now: float) -> bool:
 
 def _lookup_latest_release(slug: str, *, host: str, ts: float) -> LatestReleaseCache:
     """Look up the latest plugin release tag on GitHub, recording a failure as ``tag_name=None``."""
-    tags = published_release_tags(slug, host=host)
+    tags = published_release_tags(slug, host=host, timeout=RELEASE_CHECK_TIMEOUT_SECONDS)
     if tags is None:
         return LatestReleaseCache(ts=ts, reason="network")
     releases = {tag: version for tag in tags if (version := _plugin_release_version(tag)) is not None}
