@@ -127,9 +127,14 @@ def test_create_does_not_initialize_when_github_ignores_a_setting(setup_backend:
         return request(path, method, body)
 
     api.request = ignore
-    with pytest.raises(UnavailableError, match="required store repository settings"):
+    with pytest.raises(UnavailableError, match="required store repository settings") as error:
         backend.operations.create_store(STORE, metadata(), StoreAudience(scope="personal"))
 
+    assert error.value.public_data()["backend"] == {
+        "namespace": "github",
+        "reason": "store_settings_mismatch",
+        "metadata": {"repositoryCreated": True, "storeMetadataWritten": False, "hasPullRequests": "enabled"},
+    }
     assert set(api.files("alice/new-private-store")) == {"README.md"}
     assert not any(path.endswith("/topics") for path, _, _ in api.calls)
 
