@@ -12,8 +12,10 @@
 #
 # This hook is the one place that shows the plugin version, so it prints on
 # every release-channel session, whether up to date or behind, not just
-# when behind. Dev-channel sessions print the version too and skip only the
-# upgrade check.
+# when behind. When the release check could not run (offline, no plugin
+# release found, ...; a failed lookup is cached 6h), it still prints the
+# installed version, without the latest/upgrade part. Dev-channel sessions
+# print the version too and skip only the upgrade check.
 set -euo pipefail
 
 if ! command -v csp &>/dev/null || ! command -v jq &>/dev/null; then
@@ -27,10 +29,14 @@ CHANNEL=$(printf '%s' "$STATUS_JSON" | jq -r '.channel // empty' 2>/dev/null || 
 INSTALLED_VERSION=$(printf '%s' "$STATUS_JSON" | jq -r '.installed_version // empty' 2>/dev/null || true)
 
 if [ "$CHECKED" != "true" ]; then
-  if [ "$CHANNEL" != "dev" ] || [ -z "$INSTALLED_VERSION" ]; then
+  if [ -z "$INSTALLED_VERSION" ]; then
     exit 0
   fi
-  MSG="csp plugin: v${INSTALLED_VERSION} (dev)"
+  case "$CHANNEL" in
+    dev) MSG="csp plugin: v${INSTALLED_VERSION} (dev)" ;;
+    release) MSG="csp plugin: v${INSTALLED_VERSION}" ;;
+    *) exit 0 ;;
+  esac
   jq -n --arg msg "$MSG" '{
     systemMessage: $msg,
     hookSpecificOutput: {

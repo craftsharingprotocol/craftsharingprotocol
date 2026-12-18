@@ -210,7 +210,6 @@ textarea:focus-visible, button:focus-visible, .json-tree:focus-visible { outline
 .quiet-button { border: 0; border-radius: 4px; padding: 5px 8px; background: transparent; color: var(--muted); font: 11px var(--sans); cursor: pointer; white-space: nowrap; }
 .quiet-button:hover { color: var(--ink); background: #f0f0f2; }
 .examples-picker { position: relative; min-width: 0; }
-.examples-label { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ink); font: 11px/18px var(--sans); pointer-events: none; }
 .examples-picker > svg { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 #request-examples { appearance: none; min-width: 0; max-width: 170px; border: 1px solid var(--line); border-radius: 4px; padding: 4px 30px 4px 10px; background: var(--surface); color: var(--ink); font: 11px/18px var(--sans); cursor: pointer; }
 .upload-button { position: relative; overflow: hidden; }

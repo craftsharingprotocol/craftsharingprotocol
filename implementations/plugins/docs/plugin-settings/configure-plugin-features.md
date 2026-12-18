@@ -6,16 +6,18 @@ sidebar_position: 6
 
 Use feature settings to control the prompts, notices, and other behavior you see from CSP. Run these commands in a terminal against the same workspace your agent uses.
 
-## Turn off the extra craft hint check
+## Turn on the extra craft hint check
 
-If you see a bare `⬡` at the end of a turn, the [craft hint reminder](agent-plugin-hooks.md#during-work-and-at-the-end-of-a-turn) asked the agent to check once more for a craft worth capturing. To turn off that extra check, set the reminder flag.
+The [craft hint reminder](agent-plugin-hooks.md#during-work-and-at-the-end-of-a-turn) is off by default. When you turn it on, the agent checks once more at the end of every turn for a craft worth capturing, and a bare `⬡` means it found none.
+
+That check is an extra model call on every turn that has no craft hint. In one benchmark that switched the whole plugin on and off, input tokens roughly doubled on a short turn, mostly as cache reads, and each turn took a few seconds longer. That comparison did not isolate the reminder, so treat the figures as indicative. The craft hint at session start still works without it. See [Token usage](token-usage.md#craft-hint-reminder) for the details.
 
 ```sh title="Terminal"
-csp config set plugin.craft_hint_reminder.enabled false
+csp config set plugin.craft_hint_reminder.enabled true
 csp config get plugin.craft_hint_reminder.enabled
 ```
 
-The second command prints `False`. Reset the setting to restore the default.
+The second command prints `True`. To turn the check off again, reset the setting to its default.
 
 ```sh title="Terminal"
 csp config reset plugin.craft_hint_reminder.enabled

@@ -1,6 +1,8 @@
 """Real CLI commands and SDK stdio clients against production GitHub operations."""
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -365,6 +367,55 @@ def test_retryable_update_failure_is_explained_in_plain_output(tmp_path: Path, p
     assert RETRY_NOTE in result.stderr
 
 
+@pytest.mark.parametrize("debug", [False, True])
+def test_store_create_logs_rpc_error_only_with_debug(tmp_path: Path, peer, debug: bool) -> None:
+    peer("create-unavailable")
+    uri = "csp+https://github.com/alice/new-store"
+    submitted, _, _ = inputs(tmp_path, uri)
+    args = [
+        sys.executable,
+        "-c",
+        "from csp.cli import run; run()",
+        "--workspace",
+        str(tmp_path),
+        "store",
+        "create",
+        uri,
+        "--metadata",
+        str(submitted),
+        "--output",
+        "json",
+    ]
+    if debug:
+        args.append("--debug")
+    result = subprocess.run(args, env={**os.environ, "CSP_DEBUG": "0"}, capture_output=True, text=True, timeout=10)
+
+    backend = {"namespace": "github", "reason": "http_error", "metadata": {"status": 503}}
+    assert result.returncode == 1
+    assert result.stderr == ""
+    assert json.loads(result.stdout) == {
+        "error": {
+            "code": "Unavailable",
+            "message": "unavailable",
+            "action": "retry_later",
+            "retry_after": 30,
+            "backend": backend,
+        },
+        "notes": [f"Attempted: {uri}. {RETRY_NOTE}"],
+    }
+    log = tmp_path / "logs" / "csp_debug.log"
+    if debug:
+        contents = log.read_text()
+        entry = next(line for line in contents.splitlines() if "store create failed: " in line)
+        _, record = entry.split(" failed: ", 1)
+        assert json.loads(record) == {"code": "Unavailable", "retry_after": 30, "backend": backend}
+        assert uri not in contents
+        assert "private upstream message" not in contents
+    else:
+        assert not log.exists()
+    assert "http_error" not in (tmp_path / "logs" / "csp_err.log").read_text()
+
+
 def test_empty_update_acknowledgement_is_retryable_and_not_retried(tmp_path: Path, peer) -> None:
     capture = peer("empty-ack")
     submitted, raw, expected = inputs(tmp_path)
@@ -403,6 +454,34 @@ def test_invalid_reviewed_digest_is_rejected_by_sdk_before_mutation(tmp_path: Pa
     assert error["code"] == "InvalidSubmission"
     assert "notes" not in json.loads(result.stdout)
     assert len(snapshots(capture)) == 1
+
+
+@pytest.mark.parametrize("backend", ["rpc", "file"])
+def test_invalid_store_name_names_the_field_and_rule(tmp_path: Path, peer, backend: str) -> None:
+    if backend == "rpc":
+        capture = peer()
+        uri = "csp+https://github.com/alice/new-store"
+        options: tuple[str, ...] = ()
+    else:
+        root = tmp_path / "stores"
+        root.mkdir()
+        command = [sys.executable, "-m", "csp_backend_file", "serve", "--stdio", "--root", str(root)]
+        entry = {"uri_prefixes": ["csp+file://"], "command": [*command, "--user-uri", "github.com/alice"]}
+        write_config(tmp_path, "servers.yml", yaml.safe_dump({"servers": {"file": entry}}))
+        uri = "csp+" + (root / "new-store").as_uri()
+        options = ("--server", "file")
+    submitted = tmp_path / "csp_store.json"
+    submitted.write_text(json.dumps({**metadata(uri), "name": "ServiceNow team lessons (test)"}))
+    result = invoke(tmp_path, *options, "create", uri, "--metadata", str(submitted))
+    assert result.exit_code == 1, result.output
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "InvalidSubmission"
+    assert "name: must fully match [a-z][a-z0-9]*(-[a-z0-9]+)*" in error["message"]
+    assert "ServiceNow" not in error["message"]
+    if backend == "rpc":
+        assert not any(method == "POST" for state in snapshots(capture) for _, method, _ in state["calls"])
+    else:
+        assert not any(root.iterdir())
 
 
 @pytest.mark.parametrize("command", ["search", "create", "update"])

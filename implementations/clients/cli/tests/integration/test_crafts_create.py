@@ -91,19 +91,34 @@ class TestCraftCreationRejection:
         return tmp_path / ".csp"
 
     @pytest.mark.parametrize(
-        ("change", "reason"),
+        ("change", "reason", "detail", "submitted"),
         [
-            ({"fields": {"id": "craft_4z3gq4mysx9j79mr9dby5grfgq", **FIELDS}}, "invalid_document"),
-            ({"extra": {"craft_manifest.json": "{}"}}, "invalid_data"),
-            ({"extra": {"preferences.yml": "api_base_url: https://example.test\n"}}, "invalid_data"),
-            ({"fields": {**FIELDS, "name": "Bad_Name"}}, "invalid_data"),
-            ({"fields": {key: value for key, value in FIELDS.items() if key != "description"}}, "invalid_data"),
-            ({"fields": {**FIELDS, "kinds": []}}, "invalid_data"),
+            (
+                {"fields": {"id": "craft_4z3gq4mysx9j79mr9dby5grfgq", **FIELDS}},
+                "invalid_document",
+                "CRAFT.md: must not set id; they are assigned when a craft is created",
+                "craft_4z3gq4mysx9j79mr9dby5grfgq",
+            ),
+            ({"extra": {"craft_manifest.json": "{}"}}, "invalid_data", None, None),
+            ({"extra": {"preferences.yml": "api_base_url: https://example.test\n"}}, "invalid_data", None, None),
+            (
+                {"fields": {**FIELDS, "name": "Bad_Name"}},
+                "invalid_data",
+                "name: must fully match [a-z]",
+                "Bad_Name",
+            ),
+            (
+                {"fields": {key: value for key, value in FIELDS.items() if key != "description"}},
+                "invalid_data",
+                None,
+                None,
+            ),
+            ({"fields": {**FIELDS, "kinds": []}}, "invalid_data", None, None),
         ],
         ids=["minted-field", "manifest", "root-preferences-file", "invalid-name", "missing-description", "empty-kinds"],
     )
     def test_invalid_authored_folders_fail_before_writing(
-        self, ws: Path, tmp_path: Path, change: dict, reason: str
+        self, ws: Path, tmp_path: Path, change: dict, reason: str, detail: str | None, submitted: str | None
     ) -> None:
         folder = _authored(tmp_path / "authored", change.get("fields"), **change.get("extra", {}))
         result = _create(ws, folder)
@@ -111,6 +126,10 @@ class TestCraftCreationRejection:
         error = json.loads(result.stdout)["error"]
         assert error["code"] == "InvalidSubmission"
         assert error["reason"] == reason
+        if detail is not None:
+            assert detail in error["message"]
+        if submitted is not None:
+            assert submitted not in error["message"]
         assert error["action"] == "fix_request"
         assert "outcome" not in error
         assert not _crafts(ws).exists()

@@ -133,6 +133,11 @@ diagnostics to stderr. SDK failures use the
 [SDK error document](../../../sdk/docs/errors.md) under `error`. Readiness checks
 report `ready` and `findings` and exit with status 1 when attention is needed.
 
+Use `--debug` to record handled SDK failures in the selected workspace’s
+`logs/csp_debug.log`. Entries include the command and structured error details
+the SDK received, not the exception message, request arguments, or backend
+subprocess output. JSON output is unchanged.
+
 `csp --version` reports the installed version. Add `--verbose` for Python,
 package location, and installation provenance when available.
 

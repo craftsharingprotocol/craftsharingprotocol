@@ -1,6 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "DefaultOffFeatureToggle": {
+      "additionalProperties": true,
+      "description": "A default-off CSP feature switch.",
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Whether the feature is active, defaulting to off",
+          "title": "Enabled",
+          "type": "boolean"
+        }
+      },
+      "title": "DefaultOffFeatureToggle",
+      "type": "object"
+    },
     "DraftStoreConfig": {
       "description": "The local draft store's location and writing identity.",
       "properties": {
@@ -58,8 +72,8 @@
           "description": "The craft_hint prompt injected at SessionStart"
         },
         "craft_hint_reminder": {
-          "$ref": "#/$defs/FeatureToggle",
-          "description": "The craft hint reminder the Stop hook sends after each response"
+          "$ref": "#/$defs/DefaultOffFeatureToggle",
+          "description": "The craft hint reminder the Stop hook sends after each response. Off by default because it costs an extra model call per turn"
         },
         "craft_used_notice": {
           "$ref": "#/$defs/FeatureToggle",

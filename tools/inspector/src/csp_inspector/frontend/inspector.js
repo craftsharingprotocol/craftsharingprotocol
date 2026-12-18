@@ -24,6 +24,7 @@ export function createInspector({document, fetch}) {
     paramsNode: document.getElementById("params"),
     jsonEditorNode: document.getElementById("request-json"),
     requestExamplesNode: document.getElementById("request-examples"),
+    requestBodyNode: document.querySelector(".request-body"),
     previewNode: document.getElementById("request-preview"),
     previewJsonNode: document.getElementById("json-preview"),
     previewRawNode: document.getElementById("raw-preview"),

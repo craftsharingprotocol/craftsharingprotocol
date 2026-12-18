@@ -5,6 +5,7 @@ Import before Rich or Typer so ``NO_COLOR`` applies to their output.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
@@ -57,8 +58,6 @@ def emit_json(ctx: object, data: Any) -> None:
 
     Accepts plain dicts/lists or pydantic BaseModel instances.
     """
-    import json
-
     import typer
 
     if hasattr(data, "model_dump"):
@@ -86,11 +85,20 @@ def emit_error(ctx: object, error: Exception | str, **context: Any) -> None:
     """Render an expected command failure through the SDK's error presentation."""
     import click
     import typer
+    from csp_sdk.errors import OperationError
 
     from csp.ops.results import error_document, error_notes, error_text
 
     if ctx is None:
         ctx = click.get_current_context(silent=True)
+    if isinstance(error, OperationError):
+        # Only log diagnostic facts, not exception text, resource paths, or invocation notes.
+        details = error.public_data()
+        diagnostic = {
+            key: details[key] for key in ("reason", "retry_after", "diagnostic_id", "backend") if key in details
+        }
+        command = ctx.command_path if isinstance(ctx, click.Context) else "csp"
+        logging.getLogger(__name__).debug("%s failed: %s", command, json.dumps({"code": error.code, **diagnostic}))
     notes = error_notes(error)
     if get_mode(ctx) == JSON:
         emit_json(ctx, {"error": error_document(error), **({"notes": notes} if notes else {}), **context})

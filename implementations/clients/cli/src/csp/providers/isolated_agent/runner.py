@@ -68,6 +68,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import AbstractContextManager
@@ -322,8 +323,19 @@ def _fail_host_detection() -> str:
 # ---------------------------------------------------------------------------
 
 
-def _read_raw_token() -> str:
-    """Read the raw credential token from the platform credential store."""
+# An OAuth token this close to expiry is treated as expired: the child keeps
+# using the injected token for the whole job, so one that is about to lapse
+# would fail with 401 partway through.
+_OAUTH_EXPIRY_MARGIN_MS = 60_000
+
+
+def _read_raw_token() -> tuple[str, int | None]:
+    """Read the raw credential token from the platform credential store.
+
+    Returns (token, expires_at_ms). expires_at_ms is the OAuth token's
+    ``expiresAt`` (milliseconds since the epoch), or None when the store
+    records no expiry (API keys, or OAuth entries without the field).
+    """
     if platform.system() == "Darwin":
         proc = subprocess.run(  # noqa: S603,S607
             ["/usr/bin/security", "find-generic-password", "-s", "Claude Code-credentials", "-w"],
@@ -345,21 +357,30 @@ def _read_raw_token() -> str:
             raise RuntimeError(f"credentials not found: {creds_path}") from exc
 
     # Try OAuth token first, fall back to API key credentials.
-    if token := (data.get("claudeAiOauth") or {}).get("accessToken", ""):
-        return token
+    oauth = data.get("claudeAiOauth") or {}
+    if token := oauth.get("accessToken", ""):
+        expires_at = oauth.get("expiresAt")
+        return token, expires_at if isinstance(expires_at, int) and not isinstance(expires_at, bool) else None
     if token := (data.get("claudeAiApiKey") or {}).get("apiKey", ""):
-        return token
+        return token, None
     raise RuntimeError("no usable credentials found in credential store")
 
 
-def _read_auth_from_store() -> tuple[str, str]:
+def _read_auth_from_store() -> tuple[str, str] | None:
     """Return (env_var_name, token) from the platform credential store.
 
     Re-read on each job so long-running batches pick up refreshed tokens.
     OAuth tokens (sk-ant-oat01-) go via ANTHROPIC_AUTH_TOKEN (Bearer).
     API keys (sk-ant-api03-) go via ANTHROPIC_API_KEY (X-Api-Key).
+
+    Returns None when the stored OAuth token has expired (or expires within
+    _OAUTH_EXPIRY_MARGIN_MS). Injecting it would pin the child to a dead
+    token and fail with 401; left alone, the child reads its own login from
+    the same store and refreshes it.
     """
-    token = _read_raw_token()
+    token, expires_at_ms = _read_raw_token()
+    if expires_at_ms is not None and expires_at_ms <= time.time() * 1000 + _OAUTH_EXPIRY_MARGIN_MS:
+        return None
     if token.startswith("sk-ant-oat"):
         return "ANTHROPIC_AUTH_TOKEN", token
     return "ANTHROPIC_API_KEY", token
@@ -441,6 +462,69 @@ def run_one(
     return {"exit": 1, "error": f"Unsupported agent host {host!r}", "add_dirs": add_dirs}
 
 
+def _result_event(data: object) -> dict | None:
+    """Reduce parsed `claude --print --output-format json` output to its result event.
+
+    The CLI prints a JSON array of stream events (system/assistant/...)
+    terminated by a single {"type": "result", ...} object (subtype, is_error,
+    result, api_error_status); older CLIs printed that result object directly.
+    Accept both. Returns None when there is no result event.
+    """
+    if isinstance(data, list):
+        return next((m for m in reversed(data) if isinstance(m, dict) and m.get("type") == "result"), None)
+    # A bare object counts as the result event only when it carries one:
+    # an empty {} (or any object without a result) is no explanation at all,
+    # and callers fall back to stderr for the real cause.
+    if isinstance(data, dict) and (data.get("type") == "result" or "result" in data):
+        return data
+    return None
+
+
+def _event_error_detail(event: dict) -> str:
+    """The human-readable failure detail of a result event, or "" if it has none.
+
+    The ``errors`` list wins: it is where the CLI puts the messages for a
+    failed result (e.g. a request timeout), including on exit 0 with
+    ``is_error`` set. The ``result`` text is the fallback (it carries the
+    API error on a failed call).
+    """
+    errors = event.get("errors")
+    if isinstance(errors, list):
+        messages = [str(e).strip() for e in errors if str(e).strip()]
+        if messages:
+            return "; ".join(messages)
+    return str(event.get("result") or "").strip()
+
+
+def _claude_failure(proc: subprocess.CompletedProcess[str]) -> str:
+    """Describe a non-zero `claude` exit.
+
+    The CLI still prints its result envelope on stdout when an API call fails,
+    and that envelope carries the real cause (e.g. a 401). stderr usually
+    opens with unrelated "⚠" warnings, so it is only the fallback, and those
+    warning lines are skipped.
+    """
+    try:
+        event = _result_event(json.loads(proc.stdout or ""))
+    except json.JSONDecodeError:
+        event = None
+    if event is not None:
+        detail = _event_error_detail(event)
+        if detail:
+            status = event.get("api_error_status")
+            suffix = f" (api_error_status={status})" if status is not None else ""
+            return f"claude exited {proc.returncode}: {detail}{suffix}"
+        # A result event with no errors and no result text explains nothing:
+        # fall through to stderr, where the CLI wrote the actual error.
+
+    stderr_lines = [line.strip() for line in (proc.stderr or "").splitlines()]
+    stdout_lines = [line.strip() for line in (proc.stdout or "").splitlines()]
+    for line in (*stderr_lines, *stdout_lines):
+        if line and not line.startswith("⚠"):
+            return line
+    return f"claude exited {proc.returncode}"
+
+
 def _run_one_claude(
     job: dict,
     model: str,
@@ -458,14 +542,17 @@ def _run_one_claude(
     # Inject auth only when the caller hasn't already configured it.
     # Respects existing ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN (e.g. Bedrock,
     # Vertex, Console API key users, or enterprise gateway setups).
-    if "ANTHROPIC_AUTH_TOKEN" in os.environ or "ANTHROPIC_API_KEY" in os.environ:
-        subprocess_env = dict(os.environ)
-    else:
+    # An expired stored OAuth token is not injected: the child then uses its
+    # own login, which refreshes the token itself.
+    subprocess_env = dict(os.environ)
+    if "ANTHROPIC_AUTH_TOKEN" not in os.environ and "ANTHROPIC_API_KEY" not in os.environ:
         try:
-            auth_var, auth_token = _read_auth_from_store()
+            auth = _read_auth_from_store()
         except Exception as exc:  # noqa: BLE001
             return {"exit": 1, "error": f"auth: {exc}", "add_dirs": add_dirs}
-        subprocess_env = {**os.environ, auth_var: auth_token}
+        if auth is not None:
+            auth_var, auth_token = auth
+            subprocess_env[auth_var] = auth_token
 
     sysprompt = tempfile.NamedTemporaryFile(mode="w", suffix=".md", delete=False, prefix="agent-sysprompt-")
     try:
@@ -513,35 +600,29 @@ def _run_one_claude(
         os.unlink(sysprompt.name)
 
     if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "").strip().splitlines()
-        return {
-            "exit": proc.returncode,
-            "error": err[0] if err else f"claude exited {proc.returncode}",
-            "add_dirs": add_dirs,
-        }
+        return {"exit": proc.returncode, "error": _claude_failure(proc), "add_dirs": add_dirs}
 
-    # Parse the result envelope (subtype/is_error/result fields). `claude --print
-    # --output-format json` returns a JSON array of stream events (system/assistant/
-    # ...) terminated by a single {"type": "result", ...} object; older CLIs returned
-    # that result object directly. Accept both by reducing to the result object.
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
         return {"exit": 1, "error": f"failed to parse claude output: {exc}", "add_dirs": add_dirs}
 
-    if isinstance(data, list):
-        data = next((m for m in reversed(data) if isinstance(m, dict) and m.get("type") == "result"), None)
-        if data is None:
-            return {"exit": 1, "error": "no result event in claude JSON output", "add_dirs": add_dirs}
-    elif not isinstance(data, dict):
+    if not isinstance(data, (list, dict)):
         return {"exit": 1, "error": f"unexpected claude output type: {type(data).__name__}", "add_dirs": add_dirs}
+    data = _result_event(data)
+    if data is None:
+        return {"exit": 1, "error": "no result event in claude JSON output", "add_dirs": add_dirs}
 
     if data.get("is_error") or data.get("subtype") not in (None, "success"):
-        return {
-            "exit": 1,
-            "error": f"agent error: subtype={data.get('subtype')!r} is_error={data.get('is_error')!r}",
-            "add_dirs": add_dirs,
-        }
+        # Exit 0 is not success when the result itself is marked failed:
+        # surface its errors (or result text), not just the flags.
+        detail = _event_error_detail(data)
+        error = (
+            f"agent error: {detail}"
+            if detail
+            else f"agent error: subtype={data.get('subtype')!r} is_error={data.get('is_error')!r}"
+        )
+        return {"exit": 1, "error": error, "add_dirs": add_dirs}
 
     result_text = data.get("result", "")
     candidate, _found = _extract_json(result_text)
