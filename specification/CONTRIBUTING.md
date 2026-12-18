@@ -58,6 +58,18 @@ bundle. The OpenRPC generator resolves file-relative JSON pointers within
 dependencies. `make check` verifies artifact freshness, the contracts and
 their examples, and the portable corpus.
 
+The JSON examples in `docs/MINIMAL.md` are generated from the files that their
+`<!-- example: … -->` markers name under `docs/examples/`. Edit those files,
+not the blocks in the guide. Write `{{csp_spec}}` where the specification
+version belongs; the generator fills it in from `VERSION`. Write
+`{{craft_document_sha256}}`, `{{craft_document_size}}`, `{{revision_digest}}`,
+or `{{index_digest}}` where a computed value belongs. The generator parses each
+file as JSON before it fills placeholders, so write every placeholder inside a
+JSON string. A string that holds only a number placeholder becomes a bare
+number: write `"size": "{{craft_document_size}}"` to get `"size": 385`. After
+editing an example or bumping the specification version, run
+`make spec-examples` and commit the updated guide.
+
 ## Publish a specification release
 
 Compatible changes keep the stored format and binding version. Incompatible

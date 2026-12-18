@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "crafts/undeprecate",
+  "params": {
+    "craft_uri": "csp+https://github.com/example/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
+    "expected_index_digest": "{{index_digest}}",
+    "reason": "Maintenance resumed"
+  }
+}

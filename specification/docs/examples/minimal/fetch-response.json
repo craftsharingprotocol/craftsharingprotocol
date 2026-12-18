@@ -1,0 +1,58 @@
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "craft": {
+      "revision": {
+        "digest": "{{revision_digest}}",
+        "manifest": {
+          "csp_spec": "{{csp_spec}}",
+          "craft_document": {
+            "sha256": "{{craft_document_sha256}}",
+            "size": "{{craft_document_size}}"
+          }
+        },
+        "metadata": {
+          "csp_spec": "{{csp_spec}}",
+          "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+          "name": "retry-helper",
+          "description": "Bound retries",
+          "kinds": ["procedure"],
+          "applicability_contexts": ["Transient failures"],
+          "provenance": [{
+            "action": "created",
+            "at": "2026-09-21T13:07:00.000Z",
+            "by": "github.com/alice",
+            "environment": {
+              "csp.client.name": "sdk",
+              "csp.client.version": "0.1.0"
+            }
+          }]
+        },
+        "content": {"text": "Retry carefully.\n"}
+      },
+      "index": {
+        "csp_spec": "{{csp_spec}}",
+        "id": "craft_4z3gq4mysx9j79mr9dby5grfgq",
+        "default_revision_digest": "sha256:f95cef4531ae2df99d463981e0c5281802874fe46aa57514aca820ff41c261d3",
+        "updated_at": "2026-09-22T13:07:00.000Z",
+        "deprecated": {
+          "at": "2026-09-22T13:07:00.000Z",
+          "by": "github.com/alice",
+          "reason": "Maintenance paused"
+        },
+        "revisions": {
+          "{{revision_digest}}": {
+            "published_at": "2026-09-21T13:07:00.000Z",
+            "by": "github.com/alice"
+          },
+          "sha256:f95cef4531ae2df99d463981e0c5281802874fe46aa57514aca820ff41c261d3": {
+            "published_at": "2026-09-22T11:07:00.000Z",
+            "by": "github.com/alice"
+          }
+        }
+      },
+      "index_digest": "{{index_digest}}"
+    }
+  }
+}

@@ -3,7 +3,7 @@
 .PHONY: help bootstrap check check-secrets check-spec check-sdk check-backend-file check-backend-github
 .PHONY: test-spec test-csp-cli test-tox test-sdk test-python-sdk-conformance
 .PHONY: test-backend-file test-backend-conformance test-inspector test-plugin
-.PHONY: docs-dev docs-build cli-reference plugin-package schemas error-contract openrpc-bundle spec-tables spec-glossary spec-uri-schemas
+.PHONY: docs-dev docs-build cli-reference plugin-package schemas error-contract spec-examples openrpc-bundle spec-tables spec-glossary spec-uri-schemas
 
 help: ## List public development commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z-]*:.*## / {printf "  %-30s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -90,6 +90,9 @@ spec-tables: ## Regenerate specification field tables
 
 spec-glossary: ## Regenerate the specification glossary
 	$(MAKE) -C specification spec-glossary
+
+spec-examples: ## Regenerate the JSON examples in the Minimal implementation guide
+	$(MAKE) -C specification spec-examples
 
 spec-uri-schemas: ## Regenerate specification and SDK URI patterns
 	node specification/scripts/generate-uri-schemas.js specification/spec/schemas sdk/src/csp_sdk/model/_uri_patterns.py
