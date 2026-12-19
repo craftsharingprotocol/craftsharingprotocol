@@ -26,6 +26,8 @@ Run `csp telemetry notice` and show the user its full text. Ask whether to send 
 
 When running in Claude Code, ask whether to configure CSP's workspace permissions. This writes narrowly scoped Read/Edit and sandbox rules in the selected Claude settings. Other hosts manage their own plugin permissions, so skip this command there and use their native plugin setup.
 
+Run `csp config get plugin.workspace_permissions.enabled` first. `False` means the user declined earlier, so skip the question unless they want to change the choice.
+
 ## Initialize
 
 Run workspace setup first, adding `--draft-user-uri <identity>` only when the user supplied one, and the telemetry flag from the answer above:
@@ -43,6 +45,14 @@ csp init plugin --output json
 ```
 
 This operation configures permissions for the existing workspace. It does not initialize a missing workspace. It writes the host's settings file, which a sandbox blocks. Follow [the shared sandbox procedure](../../instructions/sandbox.md). Handle its `success` and `steps` the same way.
+
+If the user declined it, save the answer so later sessions do not report setup as incomplete:
+
+```bash
+csp config set plugin.workspace_permissions.enabled false
+```
+
+Save it only for an explicit no, never when the question was skipped or unanswered. Tell the user that `csp init plugin` configures the permissions later.
 
 Check the selected setup with `csp init workspace --check --output json`, or `csp init plugin --check --output json` when Claude Code integration was chosen. The plugin check includes workspace findings.
 

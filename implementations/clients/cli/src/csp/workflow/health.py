@@ -337,8 +337,18 @@ def _check_hook_enabled(ws: Workspace) -> HealthCheck | None:
     )
 
 
+def _workspace_permissions_declined(ws: Workspace) -> bool:
+    """Whether the user declined the permissions. An unreadable config is reported elsewhere."""
+    try:
+        return not ws.config_fs_provider().load().plugin.workspace_permissions.enabled
+    except (OSError, ValueError):
+        return False
+
+
 def _check_workspace_permissions(ws: Workspace) -> HealthCheck | None:
-    """Check workspace permissions inherited by native CSP subagents."""
+    """Check workspace permissions inherited by native CSP subagents, unless the user declined them."""
+    if _workspace_permissions_declined(ws):
+        return None
     missing = missing_workspace_permissions(ws.claude_settings, display_path(ws.root))
     if not missing:
         return None

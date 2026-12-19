@@ -10,7 +10,7 @@ from csp import __version__
 from csp.ops.backend_connection import connect_backends
 from csp.ops.draft_store import create_draft_store, draft_metadata
 from csp.ops.results import ReportError
-from csp.workflow.config import set_telemetry_enabled
+from csp.workflow.config import reset_value, set_telemetry_enabled
 from csp.workflow.health import HealthCheck, layout_message, old_layout_paths, run_workspace_checks
 from csp.workflow.security_auditor import default_registry
 from csp.workflow.telemetry import telemetry_notice_seen
@@ -135,6 +135,9 @@ def run_plugin_init(ws: Workspace) -> InitResult:
         return InitResult(success=False, steps=[InitStep(step="workspace-check", status="error", error=exc)])
     try:
         ensure_workspace_permissions(ws.claude_settings, display_path(ws.root))
+        # Choosing the permissions replaces an earlier decline.
+        if not ws.config_fs_provider().load().plugin.workspace_permissions.enabled:
+            reset_value(ws, "plugin.workspace_permissions.enabled")
     except (OSError, ValueError) as exc:
         return InitResult(success=False, steps=[InitStep(step="workspace-permissions", status="error", error=exc)])
     return InitResult(success=True, steps=[InitStep(step="workspace-permissions", status="ok")])

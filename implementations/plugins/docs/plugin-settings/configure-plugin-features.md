@@ -32,3 +32,4 @@ Use the same commands with the setting for the feature you want to change.
 | [Craft hint](../../../clients/cli/docs/workspace/config.yml.md#craft-hint) | `plugin.craft_hint.enabled` |
 | [Craft hint reminder](../../../clients/cli/docs/workspace/config.yml.md#craft-hint-reminder) | `plugin.craft_hint_reminder.enabled` |
 | [Craft used notice](../../../clients/cli/docs/workspace/config.yml.md#craft-used-notice) | `plugin.craft_used_notice.enabled` |
+| [Workspace permissions check](../../../clients/cli/docs/workspace/config.yml.md#workspace-permissions) | `plugin.workspace_permissions.enabled` |
