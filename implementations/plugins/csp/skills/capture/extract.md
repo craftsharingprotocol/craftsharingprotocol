@@ -50,7 +50,7 @@ csp craft search --store <draft_store> '<query>' --output json
 
 Compare the returned names and descriptions. A candidate is a duplicate if its name matches a hit, or if a hit covers the same ground. A duplicate is never scored, written or saved.
 
-A query with no matches exits 1. A valid report with empty `hits`, `errors` and `skipped` and no warnings means no duplicate was found. Backend errors, skipped stores, result_limit warnings, or missing or invalid output mean the check is incomplete. Write nothing and return `{"crafts": [], "dropped": [], "error": "<what failed>"}` rather than claiming the candidate is novel.
+A query with no matches exits 1. A valid report with empty `hits`, `errors` and `skipped` means no duplicate was found. Any entry in `errors` or `skipped` (including `result_limit`), or missing or invalid output, means the check is incomplete. Write nothing and return `{"crafts": [], "dropped": [], "error": "<what failed>"}` rather than claiming the candidate is novel.
 
 ### Quality Rubric — the Seven Virtues
 
