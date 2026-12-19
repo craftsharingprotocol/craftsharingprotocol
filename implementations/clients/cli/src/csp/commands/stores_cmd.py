@@ -17,11 +17,12 @@ from csp_sdk.rpc.wire import encode_resolve, encode_store_create, encode_store_s
 
 from csp.commands.output import MODE, RICH_MARKUP, apply_global_overrides, emit_error, emit_json
 from csp.commands.store_configuration_cmd import StoreGroup, register
+from csp.ops.backend_connection import serves_store
 from csp.ops.results import mutation_attempt
 from csp.text import discovery_store_search
 from csp.workflow.store_backend import search_stores
 from csp.workspace import get_workspace
-from csp.workspace.backend_connection import connect_backends
+from csp.workspace.backend_connection import connect_backends, select_servers
 from csp.workspace.store_registry import resolve_store_uri
 
 app = typer.Typer(cls=StoreGroup, rich_markup_mode=RICH_MARKUP, no_args_is_help=True)
@@ -70,6 +71,20 @@ def _store(ctx: typer.Context, value: str) -> StoreUri:
         raise typer.BadParameter(str(exc), param_hint="STORE_URI") from exc
 
 
+def _check_file_writer(ctx: typer.Context, store: StoreUri) -> None:
+    """Raise ``ValueError`` with the fix when a file backend registered without ``--user-uri`` serves *store*."""
+    ws = get_workspace(ctx)
+    if ws.is_draft_store(store):
+        return
+    for name, entry in select_servers(ws, store=store, server=ctx.obj["stores_server"]).items():
+        if entry.is_file and entry.command_account() is None and serves_store(name, entry, store):
+            raise ValueError(
+                f"server {name!r} is registered read-only, so it cannot create stores. "
+                f"Run `csp servers remove {name}`, then `csp servers add file` again with every --root "
+                "and `--user-uri <host/username>`."
+            )
+
+
 @app.command("search")
 def search_cmd(
     ctx: typer.Context,
@@ -116,6 +131,7 @@ def create_cmd(
     store = _store(ctx, store_uri)
     with _client(ctx, store) as client:
         if client.store_creator is None:
+            _check_file_writer(ctx, store)
             raise MissingRequiredMethodError("server does not advertise stores/create")
         requested = StoreAudience.model_validate({"scope": audience_scope.value})
         with mutation_attempt(str(store)):

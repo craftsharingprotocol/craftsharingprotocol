@@ -653,3 +653,27 @@ def test_search_sanitizes_and_bounds_match_evidence_and_preserves_store_fields(t
     assert found["store"] == {"uri": STORE, "browser_url": hit.browser_url}
     assert found["match"] == {"field": "description", "text": "[2J" + "x" * 1018 + "..."}
     assert len(hit.match.text) == 1505
+
+
+def test_create_on_a_read_only_file_backend_names_the_registration_fix(tmp_path: Path) -> None:
+    root = tmp_path / "stores"
+    root.mkdir(mode=0o700)
+    store = f"csp+{(root / 'team').resolve().as_uri()}"
+    submitted, _, _ = inputs(tmp_path, store)
+    command = [sys.executable, "-m", "csp_backend_file", "serve", "--stdio", "--root", str(root.resolve())]
+    entry = {"uri_prefixes": [f"csp+{root.resolve().as_uri()}/"], "command": command}
+    write_config(tmp_path, "servers.yml", yaml.safe_dump({"servers": {"file": entry}}))
+
+    result = invoke(tmp_path, "create", store, "--metadata", str(submitted))
+
+    assert result.exit_code == 1, result.output
+    error = json.loads(result.stdout)["error"]
+    assert "registered read-only" in error
+    assert "csp servers remove file" in error
+    assert "--user-uri" in error
+    assert not (root / "team").exists()
+
+    entry["command"] = [*command, "--user-uri", "github.com/alice"]
+    write_config(tmp_path, "servers.yml", yaml.safe_dump({"servers": {"file": entry}}))
+    result = invoke(tmp_path, "create", store, "--metadata", str(submitted))
+    assert result.exit_code == 0, result.output
