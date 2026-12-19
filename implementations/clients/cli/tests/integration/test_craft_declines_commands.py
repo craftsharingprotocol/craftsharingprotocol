@@ -107,9 +107,9 @@ def test_publishing_decline_leaves_search_results_visible(tmp_path, search):
     assert command(tmp_path, "add", ID, "--publish").exit_code == 0
     assert invoke(tmp_path, "craft", "search", "retry").exit_code == 0
     assert command(tmp_path, "add", DIGEST, "--search").exit_code == 0
-    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 1
+    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 2
     assert command(tmp_path, "remove", ID, "--publish").exit_code == 0
-    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 1
+    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 2
 
 
 @pytest.mark.parametrize("target", [URI, f"{URI}@{DIGEST}", "invalid", "sha256:abc", DIGEST.upper(), DIGEST + "\n"])

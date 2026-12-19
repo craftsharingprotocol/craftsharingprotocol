@@ -234,12 +234,12 @@ def test_whole_craft_decline_covers_renames_and_new_revisions_across_stores(tmp_
     for digest, name in ((DIGEST, "retry"), (NEXT, "renamed")):
         search.update(digest=digest, name=name)
         result = invoke(tmp_path, "craft", "search", "retry")
-        assert result.exit_code == 1, result.output
+        assert result.exit_code == 2, result.output
         report = json.loads(result.stdout)
         assert report["hits"] == []
         assert report["errors"] and report["skipped"]
     search["uri"] = f"csp+demo://other/crafts#{ID}"
-    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 1
+    assert invoke(tmp_path, "craft", "search", "retry").exit_code == 2
     search["uri"] = "csp+demo://other/crafts#craft_00000000008008000000000000"
     assert invoke(tmp_path, "craft", "search", "retry").exit_code == 0
 
@@ -248,7 +248,7 @@ def test_digest_decline_allows_updates_but_remembers_rejected_bytes_across_store
     assert invoke(tmp_path, "craft", "declines", "add", "--search", DIGEST).exit_code == 0
     for store in ("csp+demo://team/crafts", "csp+demo://other/crafts"):
         search["uri"] = f"{store}#{ID}"
-        for digest, code in ((DIGEST, 1), (NEXT, 0), (DIGEST, 1)):
+        for digest, code in ((DIGEST, 2), (NEXT, 0), (DIGEST, 2)):
             search["digest"] = digest
             result = invoke(tmp_path, "craft", "search", "--include-content", "retry")
             assert result.exit_code == code, result.output
@@ -266,7 +266,7 @@ def test_bad_declines_stop_search_before_backend_io(tmp_path: Path, search, monk
 
     monkeypatch.setattr("csp.ops.federated_search.connect_backends", forbidden)
     result = invoke(tmp_path, "craft", "search", "retry")
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert "Could not load search declines" in result.output
 
 

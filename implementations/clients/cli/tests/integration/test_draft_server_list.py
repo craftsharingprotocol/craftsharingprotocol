@@ -158,7 +158,7 @@ def test_an_invalid_draft_store_uri_only_matters_when_drafts_are_asked_for(tmp_p
 
 def test_search_does_not_include_the_draft_store(ws: Path) -> None:
     result = _invoke(ws, "craft", "search", "retry")
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert "No backend servers configured" in result.output
 
 
@@ -274,16 +274,16 @@ def test_search_attaches_the_draft_store_when_it_is_a_registered_source(ws: Path
 
 
 @pytest.mark.parametrize(
-    "command",
+    ("command", "exit_code"),
     [
-        ["store", "--server", "local", "resolve", "{store}"],
-        ["craft", "show", "{store}#" + ID],
-        ["craft", "search", "--store", "{store}", "retry"],
+        (["store", "--server", "local", "resolve", "{store}"], 1),
+        (["craft", "show", "{store}#" + ID], 1),
+        (["craft", "search", "--store", "{store}", "retry"], 2),
     ],
     ids=["store", "crafts-show", "crafts-search"],
 )
 def test_an_invalid_draft_setting_does_not_block_an_unrelated_file_store(
-    ws: Path, tmp_path: Path, command: list[str]
+    ws: Path, tmp_path: Path, command: list[str], exit_code: int
 ) -> None:
     other = tmp_path / "other"
     other.mkdir(mode=0o700)
@@ -293,7 +293,7 @@ def test_an_invalid_draft_setting_does_not_block_an_unrelated_file_store(
     store = "csp+" + (other / "store").resolve().as_uri()
     result = _invoke(ws, *(part.format(store=store) for part in command))
     assert "draft_store.store_uri" not in result.output
-    assert result.exit_code == 1
+    assert result.exit_code == exit_code
 
 
 def _candidate(directory: Path, craft_id: str, creator: str, name: str = "draft-writer") -> Path:

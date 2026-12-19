@@ -224,7 +224,7 @@ def test_invalid_sources_fail_before_backend_io(tmp_path: Path, backend, documen
 
     result = invoke(tmp_path, "craft", "search", "retry")
 
-    assert result.exit_code == 1, result.output
+    assert result.exit_code == 2, result.output
     assert "Could not load sources" in result.output
     assert backend == []
     assert path.read_text() == document
@@ -339,7 +339,7 @@ def test_invalid_registry_also_blocks_explicit_search(tmp_path: Path, backend) -
 
     result = invoke(tmp_path, "craft", "search", "--store", "csp+demo://team/crafts", "retry")
 
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert "Could not load sources" in result.output
     assert backend == []
     assert path.read_text() == "broken: ["

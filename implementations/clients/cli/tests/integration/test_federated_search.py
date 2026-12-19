@@ -807,8 +807,44 @@ def test_empty_browse_does_not_hide_failures_or_limits(tmp_path, monkeypatch, pr
         app, ["--workspace", str(tmp_path), "craft", "search", "--store", "csp+demo://team/crafts"]
     )
 
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert ("unavailable" if problem == "fault" else "result_limit") in result.output
+
+
+@pytest.mark.parametrize(
+    ("errors", "skipped", "hits", "code"),
+    [
+        (False, False, False, 1),
+        (True, False, False, 2),
+        (False, True, False, 2),
+        (False, False, True, 0),
+        (True, True, True, 0),
+    ],
+)
+def test_search_exit_code_separates_no_matches_from_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, errors: bool, skipped: bool, hits: bool, code: int
+) -> None:
+    from csp_sdk.backend.search import ResultLimit
+    from csp_sdk.errors import TransportError
+    from typer.testing import CliRunner
+
+    from csp.cli import app
+    from csp.ops.federated_search import FederatedSearchReport, FederatedSkip
+    from csp.ops.results import BackendFailure
+
+    write_config(tmp_path, "servers.yml", "servers:\n  demo:\n    uri_prefixes: [csp+demo://]\n    command: [serve]\n")
+    report = FederatedSearchReport(
+        pattern="hello",
+        hits=[object()] if hits else [],
+        errors=[BackendFailure("demo", TransportError("unavailable"))] if errors else [],
+        skipped=[FederatedSkip("demo", ResultLimit())] if skipped else [],
+    )
+    monkeypatch.setattr("csp.commands.search_cmd.federated_search", lambda *args, **kwargs: report)
+    monkeypatch.setattr("csp.commands.search_cmd.render", lambda *args: None)
+
+    result = CliRunner().invoke(app, ["--workspace", str(tmp_path), "craft", "search", "hello"])
+
+    assert result.exit_code == code, result.output
 
 
 def test_federated_json_documents_operation_errors(capsys: pytest.CaptureFixture[str]) -> None:
