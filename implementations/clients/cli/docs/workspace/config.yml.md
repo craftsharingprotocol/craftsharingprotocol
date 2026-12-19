@@ -19,6 +19,8 @@ plugin:
     enabled: false        # default off; set true for a Stop hook reminder that costs an extra model call per response
   craft_used_notice:
     enabled: true         # default on; Stop hook asks for a line crediting the crafts used in a turn
+  workspace_permissions:
+    enabled: true         # default on; set false to decline the Claude Code permissions
 telemetry:
   enabled: true           # usage statistics and sanitized error reports; set false to disable
   notice: 1               # telemetry notice version the choice was made against; nothing is sent without it
@@ -62,6 +64,10 @@ The plugin flags below default to on, except the craft hint reminder, which defa
 
 `plugin.craft_used_notice.enabled` controls the line crediting crafts used during the turn.
 
+### Workspace permissions
+
+`plugin.workspace_permissions.enabled` controls whether CSP reports missing Claude Code workspace permissions. `/csp:setup` sets it to false when you decline them, so later sessions do not report setup as incomplete. It does not add or remove any permission. Run `csp init plugin` to configure the permissions later, which also turns the check back on.
+
 ## Telemetry
 
 Use [`csp telemetry status`](../commands/telemetry.md#csp-telemetry-status) to see
@@ -91,6 +97,7 @@ Telemetry sends nothing until `telemetry.notice` matches the current notice.
 | `craft_hint` | object | no |  | The craft_hint prompt injected at SessionStart |
 | `craft_hint_reminder` | object | no |  | The craft hint reminder the Stop hook sends after each response. Off by default because it costs an extra model call per turn |
 | `craft_used_notice` | object | no |  | The line crediting the crafts used in a turn, appended to the response by the Stop hook |
+| `workspace_permissions` | object | no |  | The check for CSP's workspace permissions in Claude Code. Set to false when the user declines them, so setup is not reported as incomplete. csp init plugin turns it back on |
 
 **`telemetry`**
 
@@ -106,7 +113,7 @@ Telemetry sends nothing until `telemetry.notice` matches the current notice.
 | `store_uri` | string | no |  | Canonical csp+file:// StoreUri of the draft store. The CLI creates the store's parent directory when it is missing. Absent means &lt;workspace&gt;/vault/data/drafts/store. |
 | `user_uri` | string | no | pattern `^[^/\x00-\x20\x7f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/[^/\x00-\x20\x7f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+(?![\s\S])` | Identity the CLI writes drafts as, a canonical host/username string such as local/0123456789ab or github.com/alice. csp init workspace saves the identity the user chose, or generates a local one, and drafts cannot be written until it is set. It applies only to the draft store. |
 
-**`plugin.craft_hint`, `plugin.craft_used_notice`**
+**`plugin.craft_hint`, `plugin.craft_used_notice`, `plugin.workspace_permissions`**
 
 | Field | Type | Required | Constraints | Description |
 | --- | --- | --- | --- | --- |
