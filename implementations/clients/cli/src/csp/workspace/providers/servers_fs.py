@@ -50,8 +50,10 @@ class ServersFileSystemProvider:
         existing = config.servers.get(name)
         if existing is not None:
             if existing != entry:
+                options = "every --root and the --user-uri" if name == "file" else "every --host"
                 raise ValueError(
-                    f"server {name!r} already differs in {self._path}; review that entry before changing it"
+                    f"server {name!r} already differs in {self._path}. To change it, review that entry, "
+                    f"run `csp servers remove {name}`, then run `csp servers add {name}` again with {options}."
                 )
             return False
         raw.setdefault("schema_version", config.schema_version)

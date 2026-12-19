@@ -98,6 +98,8 @@ def test_different_registration_is_not_replaced(tmp_path: Path, backend_path: No
     error = json.loads(result.stdout)["error"]
     assert "already differs" in error
     assert "review that entry" in error
+    assert "run `csp servers remove github`" in error
+    assert "`csp servers add github` again with every --host" in error
     assert result.stderr == ""
     assert path.read_text() == before
 
@@ -296,7 +298,10 @@ def test_file_preserves_github_and_refuses_changed_roots(tmp_path: Path, backend
     before = provider.path.read_bytes()
     result = invoke(workspace, "file", "--root", str(workspace))
     assert result.exit_code == 1
-    assert "already differs" in json.loads(result.stdout)["error"]
+    error = json.loads(result.stdout)["error"]
+    assert "already differs" in error
+    assert "run `csp servers remove file`" in error
+    assert "`csp servers add file` again with every --root and the --user-uri" in error
     assert result.stderr == ""
     assert provider.path.read_bytes() == before
 
