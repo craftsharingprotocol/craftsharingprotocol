@@ -34,11 +34,15 @@ class DraftStoreFileSystemProvider:
         """
         configured = self._config.load().draft_store.store_uri
         if configured is None:
-            return StoreUri.from_path(self._directory / DEFAULT_DRAFT_STORE)
+            return self.default_uri()
         problem = uri_problem(configured)
         if problem:
             raise ValueError(f"{DRAFT_STORE_URI_KEY} in {self._config.path}: {problem}")
         return StoreUri(configured)
+
+    def default_uri(self) -> StoreUri:
+        """Return the URI used when ``draft_store.store_uri`` is unset."""
+        return StoreUri.from_path(self._directory / DEFAULT_DRAFT_STORE)
 
     def path(self) -> Path:
         """Return the draft store's directory."""

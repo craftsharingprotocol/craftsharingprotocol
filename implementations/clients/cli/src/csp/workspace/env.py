@@ -107,12 +107,16 @@ def resolve_env(ws: Workspace) -> dict[str, Any]:
     telemetry["enabled"] = has_config and telemetry_consented(config.telemetry)
     telemetry["notice_pending"] = has_config and config.telemetry.enabled and not notice_current(config.telemetry)
 
+    draft_store = config.draft_store.model_dump(by_alias=True)
+    if draft_store["store_uri"] is None:
+        draft_store["store_uri"] = str(ws.draft_store_fs_provider().default_uri())
+
     return assemble_env(
         csp_version=_csp_version(ws),
         workspace=str(ws.root),
         plugin=config.plugin.model_dump(by_alias=True),
         telemetry=telemetry,
-        draft_store=config.draft_store.model_dump(by_alias=True),
+        draft_store=draft_store,
         paths={
             "config-yml": str(ws.config_fs_provider().path),
             "stores-yml": str(ws.vault.stores_yml),
