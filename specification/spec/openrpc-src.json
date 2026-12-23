@@ -1057,7 +1057,7 @@
         "description": "Exact catalog filters combined by intersection. Author, kind, and tag test membership in their respective lists.",
         "properties": {
           "id": { "$ref": "#/components/schemas/CraftId", "description": "Match a complete Craft ID exactly." },
-          "author": { "$ref": "#/components/schemas/UserUri", "description": "Match a contributor credit in the catalog's authors list." },
+          "author": { "$ref": "#/components/schemas/UserUri", "description": "Match an author in the catalog's `authors` list." },
           "kind": { "type": "string", "minLength": 1 },
           "tag": { "$ref": "schemas/tags.schema.json#/$defs/Tag" }
         },

@@ -2130,7 +2130,7 @@
           },
           "author": {
             "$ref": "#/components/schemas/UserUri",
-            "description": "Match a contributor credit in the catalog's authors list."
+            "description": "Match an author in the catalog's `authors` list."
           },
           "kind": {
             "type": "string",
@@ -5696,26 +5696,39 @@
         "pattern": "^(?:[cC][sS][pP]\\+[fF][iI][lL][eE]:(?://(?:(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*|\\[(?:(?:(?:[0-9A-Fa-f]{1,4}:){6}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|::(?:[0-9A-Fa-f]{1,4}:){5}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,0}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){4}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,1}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){3}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){2}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}:(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})?::)|[vV][0-9A-Fa-f]+\\.[A-Za-z0-9._~!$&'()*+,;=:-]+)\\]))?)?/(?:(?!(?:\\.|%2[eE]){1,2}(?:/|#|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%(?!2[fF]|5[cC]|00)[0-9A-Fa-f]{2})+(?:/(?!(?:\\.|%2[eE]){1,2}(?:/|#|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%(?!2[fF]|5[cC]|00)[0-9A-Fa-f]{2})+)*)?|[cC][sS][pP]\\+[hH][tT][tT][pP][sS]://(?=[^/:])(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*|\\[(?:(?:(?:[0-9A-Fa-f]{1,4}:){6}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|::(?:[0-9A-Fa-f]{1,4}:){5}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,0}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){4}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,1}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){3}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,2}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:){2}(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,3}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}:(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,4}[0-9A-Fa-f]{1,4})?::(?:[0-9A-Fa-f]{1,4}:[0-9A-Fa-f]{1,4}|(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))|(?:(?:[0-9A-Fa-f]{1,4}:){0,5}[0-9A-Fa-f]{1,4})?::[0-9A-Fa-f]{1,4}|(?:(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{1,4})?::)|[vV][0-9A-Fa-f]+\\.[A-Za-z0-9._~!$&'()*+,;=:-]+)\\])(?::[0-9]+)?/(?:(?!(?:\\.|%2[eE]){1,2}(?:/|#|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%(?!2[fF]|5[cC]|00)[0-9A-Fa-f]{2})+(?:/(?!(?:\\.|%2[eE]){1,2}(?:/|#|$))(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%(?!2[fF]|5[cC]|00)[0-9A-Fa-f]{2})+)*)?|(?![cC][sS][pP]\\+[fF][iI][lL][eE]:|[cC][sS][pP]\\+[hH][tT][tT][pP][sS]:)[cC][sS][pP]\\+[A-Za-z][A-Za-z0-9+.-]*://(?:(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*/)+(?:[A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)#craft_[0-7][0-9abcdefghjkmnpqrstvwxyz]{9}[89][0-9abcdefghjkmnpqrstvwxyz]{2}[89abrstv][0-9abcdefghjkmnpqrstvwxyz]{12}@sha256:[0-9a-f]{64}(?![\\s\\S])",
         "description": "CraftUri with a required CraftRevisionDigest."
       },
-      "SchemasCraftMetadataDefsCombinedSource": {
+      "SchemasCraftMetadataDefsCredit": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "$ref": "#/components/schemas/SchemasCommonDefsUserUri",
+            "description": "Person credited. Credit does not imply direct involvement or endorsement."
+          }
+        },
+        "required": [
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "SchemasCraftMetadataDefsProvenanceSource": {
         "type": "object",
         "properties": {
           "uri": {
             "$ref": "#/components/schemas/SchemasCommonDefsPinnedCraftUri",
             "description": "Pinned address of the source revision."
           },
-          "authors": {
+          "credits": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "$ref": "#/components/schemas/SchemasCommonDefsUserUri"
+              "$ref": "#/components/schemas/SchemasCraftMetadataDefsCredit"
             },
-            "description": "Contributor credits of the source revision at the time it was combined, in the order its consumers present them."
+            "description": "Snapshot of the source revision's complete credits, in order: its authors, then the credits it inherited from its own sources."
           }
         },
         "required": [
           "uri",
-          "authors"
+          "credits"
         ],
         "additionalProperties": false
       },
@@ -5726,7 +5739,6 @@
             "type": "string",
             "enum": [
               "created",
-              "combined",
               "revised"
             ],
             "description": "Portable provenance action."
@@ -5741,16 +5753,16 @@
           },
           "parent": {
             "$ref": "#/components/schemas/SchemasIntegrityManifestDefsDigest",
-            "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created and combined events."
+            "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created events."
           },
-          "combined_from": {
+          "sources": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "$ref": "#/components/schemas/SchemasCraftMetadataDefsCombinedSource"
+              "$ref": "#/components/schemas/SchemasCraftMetadataDefsProvenanceSource"
             },
-            "description": "Pinned source revisions this Craft was combined from, with each source's contributor credits. REQUIRED for combined events and forbidden for other events."
+            "description": "Pinned revisions of other Crafts that contributed knowledge to this revision, each with a snapshot of its credits. Omit when there are none."
           },
           "environment": {
             "$ref": "#/components/schemas/SchemasEvidenceDefsEnvironment",
@@ -5789,30 +5801,6 @@
               "not": {
                 "required": [
                   "parent"
-                ]
-              }
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "action": {
-                  "const": "combined"
-                }
-              },
-              "required": [
-                "action"
-              ]
-            },
-            "then": {
-              "required": [
-                "combined_from"
-              ]
-            },
-            "else": {
-              "not": {
-                "required": [
-                  "combined_from"
                 ]
               }
             }
@@ -5990,10 +5978,7 @@
                   {
                     "properties": {
                       "action": {
-                        "enum": [
-                          "created",
-                          "combined"
-                        ]
+                        "const": "created"
                       }
                     }
                   }
@@ -6014,7 +5999,7 @@
                 }
               ]
             },
-            "description": "Portable creation and revision events. The first event is created or combined; later events are revised. Every event requires client name and version."
+            "description": "Portable creation and revision events. The first event is created; later events are revised. Every event requires client name and version."
           },
           "extensions": {
             "type": "object",
@@ -6074,7 +6059,6 @@
                 "type": "string",
                 "enum": [
                   "created",
-                  "combined",
                   "revised"
                 ],
                 "description": "Portable provenance action."
@@ -6089,16 +6073,16 @@
               },
               "parent": {
                 "$ref": "#/components/schemas/SchemasIntegrityManifestDefsDigest",
-                "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created and combined events."
+                "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created events."
               },
-              "combined_from": {
+              "sources": {
                 "type": "array",
-                "minItems": 2,
+                "minItems": 1,
                 "uniqueItems": true,
                 "items": {
-                  "$ref": "#/components/schemas/SchemasCraftMetadataDefsCombinedSource"
+                  "$ref": "#/components/schemas/SchemasCraftMetadataDefsProvenanceSource"
                 },
-                "description": "Pinned source revisions this Craft was combined from, with each source's contributor credits. REQUIRED for combined events and forbidden for other events."
+                "description": "Pinned revisions of other Crafts that contributed knowledge to this revision, each with a snapshot of its credits. Omit when there are none."
               },
               "environment": {
                 "$ref": "#/components/schemas/SchemasEvidenceDefsEnvironment",
@@ -6140,53 +6124,42 @@
                     ]
                   }
                 }
-              },
-              {
-                "if": {
-                  "properties": {
-                    "action": {
-                      "const": "combined"
-                    }
-                  },
-                  "required": [
-                    "action"
-                  ]
-                },
-                "then": {
-                  "required": [
-                    "combined_from"
-                  ]
-                },
-                "else": {
-                  "not": {
-                    "required": [
-                      "combined_from"
-                    ]
-                  }
-                }
               }
             ]
           },
-          "CombinedSource": {
+          "ProvenanceSource": {
             "type": "object",
             "properties": {
               "uri": {
                 "$ref": "#/components/schemas/SchemasCommonDefsPinnedCraftUri",
                 "description": "Pinned address of the source revision."
               },
-              "authors": {
+              "credits": {
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": true,
                 "items": {
-                  "$ref": "#/components/schemas/SchemasCommonDefsUserUri"
+                  "$ref": "#/components/schemas/SchemasCraftMetadataDefsCredit"
                 },
-                "description": "Contributor credits of the source revision at the time it was combined, in the order its consumers present them."
+                "description": "Snapshot of the source revision's complete credits, in order: its authors, then the credits it inherited from its own sources."
               }
             },
             "required": [
               "uri",
-              "authors"
+              "credits"
+            ],
+            "additionalProperties": false
+          },
+          "Credit": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "$ref": "#/components/schemas/SchemasCommonDefsUserUri",
+                "description": "Person credited. Credit does not imply direct involvement or endorsement."
+              }
+            },
+            "required": [
+              "to"
             ],
             "additionalProperties": false
           },
@@ -6498,7 +6471,7 @@
         "items": {
           "$ref": "#/components/schemas/SchemasCommonDefsUserUri"
         },
-        "description": "Unique contributor credits from the selected revision's `provenance[].by`, followed by its `provenance[].combined_from[].authors`, in order of first appearance. The credited creator is first.",
+        "description": "Unique actors from the selected revision's `provenance[].by`, in order of first appearance. The creator is first.",
         "examples": [
           [
             "github.com/alice",

@@ -64,11 +64,27 @@
           "items": {
             "$ref": "common.schema.json#/$defs/UserUri"
           },
-          "description": "Unique contributor credits from the selected revision's `provenance[].by`, followed by its `provenance[].combined_from[].authors`, in order of first appearance. The credited creator is first.",
+          "description": "Unique actors from the selected revision's `provenance[].by`, in order of first appearance. The creator is first.",
           "examples": [
             [
               "github.com/alice",
               "github.com/bob"
+            ]
+          ]
+        },
+        "credits": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/UserUri"
+          },
+          "description": "All `authors`, followed by unique additional contributors from the selected revision's `provenance[].sources[].credits[].to`, in order of first appearance.",
+          "examples": [
+            [
+              "github.com/alice",
+              "github.com/bob",
+              "github.com/carol"
             ]
           ]
         },
@@ -100,6 +116,7 @@
         "updated_at",
         "description",
         "authors",
+        "credits",
         "kinds"
       ],
       "additionalProperties": false
