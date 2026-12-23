@@ -7,6 +7,7 @@ import re
 import shlex
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -49,6 +50,7 @@ FIELDS = {
         {"summary": "Team postmortem on the outage.", "allowed_audience": {"scope": "organization"}},
     ],
 }
+PLANTED_TOKEN = "ghp_" + "A1b2C3d4" * 5
 BODY = "# Retry with backoff\n\nCall build.corp.example before retrying. See [notes](references/notes.md).\n"
 
 
@@ -99,12 +101,20 @@ def _target(ws: Path) -> str:
     return "csp+" + (ws.parent / "stores" / "team").as_uri()
 
 
-def _draft(ws: Path, tmp_path: Path, kinds: list[str] | None = None) -> dict:
+def _draft(
+    ws: Path,
+    tmp_path: Path,
+    kinds: list[str] | None = None,
+    *,
+    body: str = BODY,
+    notes: str = "Related notes.\n",
+    **fields: object,
+) -> dict:
     folder = tmp_path / "authored"
     (folder / "references").mkdir(parents=True)
-    header = yaml.safe_dump(FIELDS if kinds is None else {**FIELDS, "kinds": kinds}, sort_keys=False)
-    (folder / "CRAFT.md").write_text(f"---\n{header}---\n{BODY}", encoding="utf-8")
-    (folder / "references" / "notes.md").write_text("Related notes.\n", encoding="utf-8")
+    header = yaml.safe_dump({**FIELDS, **({} if kinds is None else {"kinds": kinds}), **fields}, sort_keys=False)
+    (folder / "CRAFT.md").write_text(f"---\n{header}---\n{body}", encoding="utf-8")
+    (folder / "references" / "notes.md").write_text(notes, encoding="utf-8")
     result = _cli(ws, "craft", "create", str(folder))
     assert result.exit_code == 0, result.output
     return json.loads(result.stdout)
@@ -559,24 +569,30 @@ class TestDraftPublication:
         fields, _ = _fields(Path(json.loads(result.stdout)["craft_path"]))
         assert fields["evidence"] == [FIELDS["evidence"][0]]
 
+    @pytest.mark.parametrize(
+        ("host", "seen", "scope"),
+        [("build.corp.example", "build.corp.example", "personal"), ("build.acme.internal", "⟦csp-host-1⟧", "public")],
+    )
     def test_new_preference_value_is_saved_locally(
-        self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, host: str, seen: str, scope: str
     ) -> None:
-        created = _draft(ws, tmp_path)
+        """A redacted value the agent moves to a preference is saved as the real value, whatever the audience."""
+        created = _draft(ws, tmp_path, body=BODY.replace("build.corp.example", host))
+        _scoped(monkeypatch, scope)
 
         def tokenize(craft_path: Path, preferences: Path) -> None:
             fields, body = _fields(craft_path)
             fields["preferences"] = [{"key": "build_host", "acquire": "Ask the user for their build server hostname"}]
-            body = body.replace("build.corp.example", "{{csp_pref.build_host}}")
+            body = body.replace(seen, "{{csp_pref.build_host}}")
             (craft_path / "CRAFT.md").write_text(f"---\n{yaml.safe_dump(fields, sort_keys=False)}---\n{body}")
-            write_preferences_file(preferences, created["index"]["id"], {"build_host": "build.corp.example"})
+            write_preferences_file(preferences, created["index"]["id"], {"build_host": seen})
 
         monkeypatch.setattr("csp.workflow.clean.run_clean_agent", agent(tokenize))
         result = _cli(ws, "craft", "clean", created["craft_uri"], "--store", _target(ws))
         assert result.exit_code == 0, result.output
         state = Workspace(root=ws).vault.craft_state_fs_provider()
-        assert state.read_preferences(CraftUri.parse(created["craft_uri"])) == {"build_host": "build.corp.example"}
-        assert "build.corp.example" not in (Path(json.loads(result.stdout)["craft_path"]) / "CRAFT.md").read_text()
+        assert state.read_preferences(CraftUri.parse(created["craft_uri"])) == {"build_host": host}
+        assert host not in (Path(json.loads(result.stdout)["craft_path"]) / "CRAFT.md").read_text()
 
     def test_only_unpinned_drafts_are_prepared(self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         created = _draft(ws, tmp_path)
@@ -2031,3 +2047,110 @@ class TestRefusedShowStillReportsPublication:
             ws, "craft", "deprecate", uri, "--expected-index-digest", report["index_digest"], "--reason", "Unsafe"
         )
         assert deprecated.exit_code == 0, deprecated.output
+
+
+def _planted_draft(ws: Path, tmp_path: Path) -> dict:
+    """A draft with secrets and private values in its body, a supporting file and a saved preference."""
+    acquire = "Ask the user for their build server hostname"
+    created = _draft(
+        ws,
+        tmp_path,
+        body=(
+            "Open jira.acme.internal and mail jane.doe@acme.com from {{csp_pref.build_host}}.\n"
+            f"export GITHUB_TOKEN={PLANTED_TOKEN}\n"
+            "Run /Users/jdoe/bin/deploy with password=Hunter2024!\n"
+        ),
+        notes="Escalate to jane.doe@acme.com.\n",
+        preferences=[{"key": "build_host", "acquire": acquire}],
+    )
+    Workspace(root=ws).vault.craft_state_fs_provider().write_preferences(
+        CraftUri.parse(created["craft_uri"]), {"build_host": "ci.acme.internal"}, confirmed={"build_host": acquire}
+    )
+    return created
+
+
+def _scoped(monkeypatch: pytest.MonkeyPatch, scope: str) -> None:
+    import csp.workflow.clean as clean
+
+    resolve = clean._resolve_destinations
+    monkeypatch.setattr(
+        clean,
+        "_resolve_destinations",
+        lambda stores, workspace: [
+            item.model_copy(update={"store_audience": StoreAudience(scope=scope)})
+            for item in resolve(stores, workspace)
+        ],
+    )
+
+
+def _generalize_secrets(craft_path: Path, _preferences: Path) -> None:
+    for path in craft_path.rglob("*"):
+        if path.is_file():
+            path.write_text(re.sub(r"⟦csp-(?:token|credential|user)-\d+⟧", "YOUR_VALUE", path.read_text()))
+
+
+def _invent_placeholder(craft_path: Path, preferences: Path) -> None:
+    _generalize_secrets(craft_path, preferences)
+    document = craft_path / "CRAFT.md"
+    document.write_text(document.read_text() + "See ⟦csp-host-9⟧.\n")
+
+
+class TestRedactionBeforeCleaning:
+    PLANTED = (
+        PLANTED_TOKEN,
+        "Hunter2024!",
+        "jdoe",
+        "jira.acme.internal",
+        "jane.doe@acme.com",
+        "ci.acme.internal",
+    )
+
+    def test_the_agent_reads_placeholders_and_kept_values_come_back(
+        self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        created = _planted_draft(ws, tmp_path)
+        _scoped(monkeypatch, "organization")
+        read: list[str] = []
+
+        def isolated(_operation: str, *, add_dirs: list[str], prompt: str, **_: object) -> dict:
+            read.append(prompt)
+            read.extend(path.read_text() for folder in add_dirs for path in Path(folder).rglob("*") if path.is_file())
+            _generalize_secrets(Path(add_dirs[0]), Path(add_dirs[1]))
+            return {"success": True, "craft_path": add_dirs[0]}
+
+        monkeypatch.setattr("csp.workflow.clean.run_isolated", isolated)
+        result = _cli(
+            ws, "craft", "clean", created["craft_uri"], "--store", _target(ws), "--context", "jira.acme.internal"
+        )
+        assert result.exit_code == 0, result.output
+        assert "⟦csp-host-1⟧" in "".join(read)
+        assert [value for value in self.PLANTED if value in "".join(read)] == []
+        craft_path = Path(json.loads(result.stdout)["craft_path"])
+        assert "Open jira.acme.internal and mail jane.doe@acme.com" in (craft_path / "CRAFT.md").read_text()
+        assert (craft_path / "references" / "notes.md").read_text() == "Escalate to jane.doe@acme.com.\n"
+
+    @pytest.mark.parametrize(
+        ("scope", "edit", "message"),
+        [
+            ("public", _generalize_secrets, "redacted host value"),
+            ("organization", None, "redacted token value"),
+            ("organization", _invent_placeholder, "changed or invented"),
+        ],
+    )
+    def test_a_placeholder_that_cannot_be_restored_removes_the_working_copy(
+        self,
+        ws: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        scope: str,
+        edit: Callable[[Path, Path], None] | None,
+        message: str,
+    ) -> None:
+        created = _planted_draft(ws, tmp_path)
+        _scoped(monkeypatch, scope)
+        monkeypatch.setattr("csp.workflow.clean.run_clean_agent", agent(edit))
+        result = _cli(ws, "craft", "clean", created["craft_uri"], "--store", _target(ws))
+        assert result.exit_code == 1, result.output
+        assert message in result.output
+        assert [value for value in self.PLANTED if value in result.output] == []
+        assert _craft_runs(ws) == []

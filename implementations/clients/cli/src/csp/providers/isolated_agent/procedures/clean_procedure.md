@@ -15,6 +15,7 @@ Make the craft at `craft_path` useful and safe for every entry in `destinations`
 - You may clean `description`, `applicability_contexts`, `exclusion_contexts`, `tags`, `evidence[].summary`, and `extensions.<key>.value`. Keep the description one line and semantically equivalent. You may remove unsafe evidence entries, but never reorder them.
 - Never change `csp_spec`, `id`, `name`, or `provenance`. Preserve unrelated metadata and preferences.
 - Never create `craft_manifest.json` or put `preferences.yml` inside the craft folder.
+- Placeholders like `⟦csp-host-1⟧` stand for values the CLI hid from you. The category names what was hidden: `key`, `token`, `credential`, `user`, `email`, `host`, or `ip`. The CLI puts a value back only where every destination may see it, and refuses the craft if any other placeholder is left. Keep one unchanged where that detail is safe for every destination. Otherwise generalize it, or move it to a preference value as in step 3. Never alter, split, or invent a placeholder, and never put one in `acquire`.
 
 ## Process
 
