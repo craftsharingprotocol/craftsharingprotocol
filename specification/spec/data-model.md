@@ -377,7 +377,29 @@ The `provenance` field is part of the hashed revision. Importing or publishing u
 | `at` | When the action happened. | yes | string | DateTime |
 | `by` | UserUri of the actor | yes | string | UserUri |
 | `parent` | Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created events. | conditional | string | Digest |
+| `sources` | Pinned revisions of other Crafts that contributed knowledge to this revision, each with a snapshot of its credits. Omit when there are none. | no | object[] | min 1 item; unique items |
 | `environment` | Runtime environment that performed this action. | yes | object | min 1 member; additional rules in schema |
+
+<!-- schema-table END -->
+
+<!-- schema-table: craft_metadata.schema.json#/$defs/ProvenanceSource | **`provenance[].sources[]`** BEGIN -->
+
+**`provenance[].sources[]`** ([JSON Schema](schemas/craft_metadata.schema.json))
+
+| Field | Description | Required | Type | Constraints |
+| --- | --- | --- | --- | --- |
+| `uri` | Pinned address of the source revision. | yes | string | PinnedCraftUri |
+| `credits` | Snapshot of the source revision's complete credits, in order: its authors, then the credits it inherited from its own sources. | yes | object[] | min 1 item; unique items |
+
+<!-- schema-table END -->
+
+<!-- schema-table: craft_metadata.schema.json#/$defs/Credit | **`provenance[].sources[].credits[]`** BEGIN -->
+
+**`provenance[].sources[].credits[]`** ([JSON Schema](schemas/craft_metadata.schema.json))
+
+| Field | Description | Required | Type | Constraints |
+| --- | --- | --- | --- | --- |
+| `to` | Person credited. Credit does not imply direct involvement or endorsement. | yes | string | UserUri |
 
 <!-- schema-table END -->
 
@@ -391,9 +413,12 @@ The `provenance` field is part of the hashed revision. Importing or publishing u
 - Entries MUST be chronological and append-only.
 - A `revised` event MUST set `parent` to the digest of the revision it changes. A publisher MUST form a publication-ready snapshot, with the same `id`, before using its digest as a `parent`. Local edits before the first snapshot belong to the `created` revision.
 - A consumer SHOULD verify an available parent's digest, `id`, and provenance prefix. An unavailable parent remains an unverified claim.
-- A changed Craft MUST keep its `id`, preserve its prior entries as an exact prefix, and append a `revised` event before a new manifest is created. A remote input is recorded as the destination's `source` ([Craft index](#craft-index)).
+- A `created` or `revised` event MAY list `sources`: the revisions of other Crafts that contributed knowledge to the revision it produces. `parent` names the earlier revision of the same Craft. A source's `id` MUST differ from this Craft's `id`, and an event MUST NOT list the same revision twice.
+- Each source's `credits` MUST be a snapshot of that revision's complete credits, derived by the attribution rule below. Each entry's `to` names one contributor, and a snapshot MUST NOT repeat a `to` value. The snapshot lets credit pass through several generations of Crafts without fetching earlier sources.
+- A consumer SHOULD verify an available source's digest and that its credits match the recorded snapshot. An unavailable source remains an unverified claim.
+- A changed Craft MUST keep its `id`, preserve its prior entries as an exact prefix, and append a `revised` event before a new manifest is created. A remote input is recorded as the destination's `source` ([Craft index](#craft-index)). That publication record is separate from provenance `sources`.
 - An implementation importing a Craft MUST NOT insert local import history into a portable revision.
-- A consumer presenting attribution details for a Craft revision MUST identify the unique actors in its provenance as contributor credits and credit the final event's actor for that revision. Catalog and search authors are contributor credits from provenance.
+- A consumer presenting attribution details for a Craft revision MUST distinguish its authors from its credits and credit the final event's actor for that revision. **Authors** are the unique actors in `provenance[].by`, in order of first appearance. **Credits** are all authors, followed by unique additional contributors from `provenance[].sources[].credits[].to`, in order of first appearance. A consumer MUST NOT present someone who appears only in credits as an author of the Craft. Catalog and search authors are the authors defined here.
 - When the selected revision's publication record is available, a consumer presenting its attribution details MUST show the store publisher separately and SHOULD show a recorded `source` as the immediate upstream revision.
 
 Provenance does not authenticate actors or prove the record was never rewritten. A consumer MUST establish trust independently of these claims.
@@ -1416,7 +1441,8 @@ A Craft catalog is a UTF-8 JSON object with a `csp_spec` string and a `crafts` c
 | `default_revision_revoked` | Whether `revisions[default_revision_digest]` in the index contains a `revoked` record. | yes | boolean |  |
 | `updated_at` | Index change timestamp, copied exactly; conforms to `datetime`. | yes | string | IndexUpdatedAt |
 | `description` | Selected revision's single-line CRAFT.md frontmatter description. | yes | string | min 1 character; max 1024 characters; pattern `^[^\n\u000B\u000C\r\u001C-\u001E\u0085\u2028\u2029]+(?![\s\S])` |
-| `authors` | Unique contributor credits from the selected revision's `provenance[].by`, in order of first appearance. The credited creator is first. | yes | string[] | min 1 item; unique items; each: UserUri |
+| `authors` | Unique actors from the selected revision's `provenance[].by`, in order of first appearance. The creator is first. | yes | string[] | min 1 item; unique items; each: UserUri |
+| `credits` | All `authors`, followed by unique additional contributors from the selected revision's `provenance[].sources[].credits[].to`, in order of first appearance. | yes | string[] | min 1 item; unique items; each: UserUri |
 | `kinds` | Selected revision's non-empty, unique semantic kinds; CSP-defined kinds or extension keys. | yes | string[] | min 1 item; unique items; each: additional rules in schema |
 | `tags` | Exact default revision's CRAFT.md frontmatter value when present. | no | string[] | unique items; each: Tag |
 | `applicability_contexts` | Exact applicability contexts from the selected revision's CRAFT.md frontmatter, preserving values, order, and presence. | no | string[] | min 1 item; max 32 items; unique items; each: min 1 character; max 512 characters |
@@ -1431,9 +1457,10 @@ Each key MUST conform to `craft_id` ([Lexical rules](#lexical-rules)) and is the
 - A Craft's unpinned address is `store_uri`, `#`, and its key. Appending `@` and `default_revision_digest` pins the selected revision.
 - The catalog MUST derive its entries from valid Craft indices and their selected, verified metadata. `default_revision_name` MUST equal the `name` of the selected revision.
 - The catalog MUST copy `tags`, `applicability_contexts`, and `exclusion_contexts` from the selected revision's `CRAFT.md`, preserving their values, order, and presence. Their meanings and constraints follow [Metadata](#craft-metadata) and [Applicability and exclusion contexts](#applicability-and-exclusion-contexts).
-- `authors` MUST include exactly the distinct creation and revision actors in the selected revision's provenance. Publication, evidence, and lifecycle actors MUST NOT be added solely for those roles.
+- `authors` MUST include exactly the distinct creation and revision actors in the selected revision's provenance. Publication, evidence, and lifecycle actors MUST NOT be added solely for those roles. Contributors credited only through `sources` MUST NOT be added.
+- `credits` MUST include exactly the selected revision's credits as defined in [Provenance](#provenance). It equals `authors` when no provenance event lists `sources`.
 
-For example, a Craft created by `example.com/alice`, revised by `example.com/bob`, then revised again by Alice has `"authors": ["example.com/alice", "example.com/bob"]`. An unchanged share preserves that list. Authorship claims retain the provenance trust limits in [Provenance](#provenance).
+For example, a Craft created by `example.com/alice`, revised by `example.com/bob`, then revised again by Alice has `"authors": ["example.com/alice", "example.com/bob"]`. An unchanged share preserves that list. If Bob's revision lists a source whose credits are `example.com/carol` and `example.com/alice`, `authors` is unchanged and `credits` is `["example.com/alice", "example.com/bob", "example.com/carol"]`. Authorship and credit claims retain the provenance trust limits in [Provenance](#provenance).
 
 <a id="conformance"></a>
 

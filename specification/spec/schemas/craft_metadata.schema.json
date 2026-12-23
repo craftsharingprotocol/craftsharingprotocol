@@ -247,6 +247,15 @@
           "$ref": "integrity_manifest.schema.json#/$defs/Digest",
           "description": "Digest of the revision this revision was made from. REQUIRED for revised events and forbidden for created events."
         },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/ProvenanceSource"
+          },
+          "description": "Pinned revisions of other Crafts that contributed knowledge to this revision, each with a snapshot of its credits. Omit when there are none."
+        },
         "environment": {
           "$ref": "evidence.schema.json#/$defs/Environment",
           "required": [
@@ -289,6 +298,42 @@
           }
         }
       ]
+    },
+    "ProvenanceSource": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "$ref": "common.schema.json#/$defs/PinnedCraftUri",
+          "description": "Pinned address of the source revision."
+        },
+        "credits": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Credit"
+          },
+          "description": "Snapshot of the source revision's complete credits, in order: its authors, then the credits it inherited from its own sources."
+        }
+      },
+      "required": [
+        "uri",
+        "credits"
+      ],
+      "additionalProperties": false
+    },
+    "Credit": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "$ref": "common.schema.json#/$defs/UserUri",
+          "description": "Person credited. Credit does not imply direct involvement or endorsement."
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "additionalProperties": false
     },
     "Effort": {
       "type": "object",
