@@ -1,0 +1,37 @@
+name: E2E harness checks
+
+on:
+  pull_request:
+    # The unit tier never loads the plugin or the real CLI, so changes there
+    # don't trigger it. A tier that runs the real CLI gets its own job, with
+    # its own path list.
+    paths: &unit-paths
+      - tools/e2e/**
+      - .github/workflows/e2e-checks.yml
+  push:
+    branches:
+      - main
+    paths: *unit-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  unit:
+    name: E2E harness unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+
+      - run: make test-e2e
