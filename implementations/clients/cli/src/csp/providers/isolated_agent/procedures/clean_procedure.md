@@ -22,7 +22,7 @@ Make the craft at `craft_path` useful and safe for every entry in `destinations`
 2. Generalize or remove unsafe details. Keep supporting files useful, deleting one only when it cannot be made safe. If useful cleaning depends on an unknown fact about recipients or source restrictions, add a concise question to `questions`. If destinations conflict, ask the user to narrow the selection or use separate sharing runs. Prefer useful generalization over unnecessary questions.
 3. For a nonsecret value needed by the technique, replace its occurrences in the body with `{{csp_pref.<key>}}` and save its value only at `preferences_path`. Declare it in `preferences: [{key, acquire}]`:
    - `key` matches `^[a-z][a-z0-9_]*$`.
-   - `acquire` tells another user how to obtain their own value, without revealing the original. Use plain text of at most 512 characters, without Markdown, links, or code.
+   - `acquire` tells another user how to obtain their own value, without revealing the original. Use plain prose of at most 512 characters. It must not contain a backtick, asterisk, underscore, square bracket, angle bracket, or `://`, and no line may start with `#`, `>`, `-`, `+`, or a number followed by a period. Describe identifiers and placeholders in words instead of writing them, for example "the app scope name, which starts with x and an underscore".
    - Tokens work only in the body. Generalize metadata and supporting files instead. For secrets, give instructions to use the reader's secret-management mechanism.
 4. Re-read the files. Check valid frontmatter, preserved editing boundaries, and safety for every destination. Every token must have one declaration, every declaration must be used, and every saved preference key must be declared.
 
