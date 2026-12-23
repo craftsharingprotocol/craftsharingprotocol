@@ -29,16 +29,18 @@ All calls below use JSON-RPC 2.0.
 Call [`crafts/fetch`](../spec/protocol.md#crafts-fetch) with a pinned URI to read the exact revision.
 In this example, you have a pin for an older revision. Since you saved it, the store has published a new default and deprecated the Craft.
 
+<!-- example: examples/minimal/fetch-request.json BEGIN -->
 ```json
 {
   "jsonrpc": "2.0",
   "id": 3,
   "method": "crafts/fetch",
   "params": {
-    "craft_uri": "csp+https://github.com/example/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:2968a53ca4e4204ade33c197f21dea72e49a75603efd996a3997bd1e63c91e5c"
+    "craft_uri": "csp+https://github.com/example/store#craft_4z3gq4mysx9j79mr9dby5grfgq@sha256:9526c8d70da8a8bb01b41f8f6e09bee063531e67acb42c95402ed2647c35d346"
   }
 }
 ```
+<!-- example END -->
 
 Validate the response shape, Craft ID, and revision selection.
 The returned index must list the selected digest.
@@ -52,9 +54,9 @@ The returned index must list the selected digest.
 <details>
 <summary>Fetch response</summary>
 
-The selected revision is the canonical publication of the fixture in `specification/conformance/fixtures/reference-revision/`.
-The illustrative index includes that revision and the newer default. The index digest is computed from the index shown.
+The illustrative index includes the selected revision and the newer default. The index digest is computed from the index shown.
 
+<!-- example: examples/minimal/fetch-response.json BEGIN -->
 ```json
 {
   "jsonrpc": "2.0",
@@ -62,7 +64,7 @@ The illustrative index includes that revision and the newer default. The index d
   "result": {
     "craft": {
       "revision": {
-        "digest": "sha256:2968a53ca4e4204ade33c197f21dea72e49a75603efd996a3997bd1e63c91e5c",
+        "digest": "sha256:9526c8d70da8a8bb01b41f8f6e09bee063531e67acb42c95402ed2647c35d346",
         "manifest": {
           "csp_spec": "0.19.0",
           "craft_document": {
@@ -100,7 +102,7 @@ The illustrative index includes that revision and the newer default. The index d
           "reason": "Maintenance paused"
         },
         "revisions": {
-          "sha256:2968a53ca4e4204ade33c197f21dea72e49a75603efd996a3997bd1e63c91e5c": {
+          "sha256:9526c8d70da8a8bb01b41f8f6e09bee063531e67acb42c95402ed2647c35d346": {
             "published_at": "2026-09-21T13:07:00.000Z",
             "by": "github.com/alice"
           },
@@ -110,11 +112,12 @@ The illustrative index includes that revision and the newer default. The index d
           }
         }
       },
-      "index_digest": "sha256:ed2e8b9699e2df724d2c1b4ec7ae74228b0e0afa639c0554b5e1b74b359ee67f"
+      "index_digest": "sha256:05a7adbb1f28e13de2e5161b487d4cdcba66c4d77a5b64fd5f4b047d65ca194f"
     }
   }
 }
 ```
+<!-- example END -->
 
 </details>
 
@@ -129,6 +132,7 @@ Verify its bytes against the manifest.
 If discovery advertises [`crafts/undeprecate`](../spec/protocol.md#crafts-undeprecate) and you have write access, you can clear this Craft's deprecation.
 Use its unpinned URI and the `index_digest` returned by Fetch.
 
+<!-- example: examples/minimal/undeprecate-request.json BEGIN -->
 ```json
 {
   "jsonrpc": "2.0",
@@ -136,11 +140,12 @@ Use its unpinned URI and the `index_digest` returned by Fetch.
   "method": "crafts/undeprecate",
   "params": {
     "craft_uri": "csp+https://github.com/example/store#craft_4z3gq4mysx9j79mr9dby5grfgq",
-    "expected_index_digest": "sha256:ed2e8b9699e2df724d2c1b4ec7ae74228b0e0afa639c0554b5e1b74b359ee67f",
+    "expected_index_digest": "sha256:05a7adbb1f28e13de2e5161b487d4cdcba66c4d77a5b64fd5f4b047d65ca194f",
     "reason": "Maintenance resumed"
   }
 }
 ```
+<!-- example END -->
 
 | Outcome | Next action |
 | --- | --- |

@@ -59,16 +59,20 @@ def configured_hosts() -> list[str]:
     return hosts
 
 
-def gh_run(args: list[str], *, host: str | None = None) -> bytes | None:
-    """Run a ``gh`` command and return raw stdout bytes, or ``None`` on failure."""
+def gh_run(args: list[str], *, host: str | None = None, timeout: float | None = None) -> bytes | None:
+    """Run a ``gh`` command and return raw stdout bytes, or ``None`` on failure.
+
+    *timeout* is in seconds; ``None`` waits indefinitely. A command that runs
+    past it is killed and counts as a failure.
+    """
     try:
-        return subprocess.check_output(args, stderr=subprocess.DEVNULL, env=gh_env(host))  # noqa: S603
-    except (subprocess.CalledProcessError, FileNotFoundError):
+        return subprocess.check_output(args, stderr=subprocess.DEVNULL, env=gh_env(host), timeout=timeout)  # noqa: S603
+    except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         return None
 
 
-def published_release_tags(slug: str, *, host: str | None = None) -> list[str] | None:
-    """List published stable release tags, or return None if GitHub is unavailable."""
+def published_release_tags(slug: str, *, host: str | None = None, timeout: float | None = None) -> list[str] | None:
+    """List published stable release tags, or return None if GitHub is unavailable or *timeout* expires."""
     out = gh_run(
         [
             "gh",
@@ -79,6 +83,7 @@ def published_release_tags(slug: str, *, host: str | None = None) -> list[str] |
             ".[] | select((.draft or .prerelease) | not) | .tag_name",
         ],
         host=host,
+        timeout=timeout,
     )
     return out.decode().splitlines() if out is not None else None
 

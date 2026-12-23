@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+# An unattended run (claude -p, SDK, CI) has no one to review crafts, and the extra
+# turn this hook requests would replace the answer as the run's result. Claude Code
+# sets CLAUDE_CODE_SESSION_ATTENDED=0 for these. CSP_STOP_HOOKS_HEADLESS=1 keeps the hook on.
+if [ "${CLAUDE_CODE_SESSION_ATTENDED:-}" = "0" ] && [ "${CSP_STOP_HOOKS_HEADLESS:-}" != "1" ]; then
+  exit 0
+fi
+
 # Validate the hook event before reading fields from it.
 if ! command -v jq &>/dev/null; then
   echo "csp craft_hint Stop hook requires jq" >&2
@@ -48,7 +55,8 @@ fi
 if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint"].enabled == false then false else true end')" = "false" ]; then
   exit 0
 fi
-if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint_reminder"].enabled == false then false else true end')" = "false" ]; then
+# The reminder costs an extra model call per turn, so it is opt-in: anything but an explicit true is off.
+if [ "$(printf '%s' "$CONFIG" | jq -r 'if .plugin["craft_hint_reminder"].enabled == true then true else false end')" = "false" ]; then
   exit 0
 fi
 

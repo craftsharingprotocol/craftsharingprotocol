@@ -33,6 +33,13 @@ pull request settings](https://docs.github.com/en/repositories/managing-your-rep
 * Creation requires the host to confirm the applicable settings. Rejection or
   an ignored update can leave an uninitialized repository for the operator to
   inspect.
+* GitHub Enterprise Server before 3.21 does not expose `has_pull_requests`, so
+  on those versions only, identified by the `X-GitHub-Enterprise-Version`
+  response header on the repository read-back, an absent field is accepted
+  after a successful settings update, and on a creation replay confirmed by
+  that read-back alone. GitHub Enterprise Cloud, GHES 3.21 and
+  later, and hosts that report no version must confirm the setting is
+  disabled; a reported enabled value is never accepted.
 * The controls reduce the ways new copies can be created inside GitHub. Anyone
   with read access can still retain a clone, and public stores can have forks.
 * Repository settings, audience, and existing refs can change after creation.

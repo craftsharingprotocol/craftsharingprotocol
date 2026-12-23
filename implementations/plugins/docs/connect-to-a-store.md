@@ -27,6 +27,10 @@ In your agent session, replace the example StoreUri with the one you want to use
 ⏺ Added csp+https://github.com/alice/crafts as the source crafts. CSP will include it when searching your sources.
 ```
 
+### A note on new stores
+
+When you add a remote store as a source, your agent reminds you that the store is new to you. Crafts can change your agent's behavior, so use caution when loading crafts from unknown stores. CSP audits crafts before use, but that check isn't infallible, so your own judgment matters too. Local `csp+file://` stores don't show the reminder.
+
 ## Add a publishing destination
 
 Register a store you can write to as a destination. For a local file store, [configure a write identity](../../backends/file/README.md#storage-and-access).

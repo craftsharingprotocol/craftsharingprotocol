@@ -39,6 +39,7 @@ class FakeGitHub(GitHubApi):
         self.uncertain = False
         self.search_stores = []
         self.graphql_supported = True
+        self.enterprise_version: str | None = None
         self.lock = RLock()
         self.sequence = 0
 
@@ -132,6 +133,15 @@ class FakeGitHub(GitHubApi):
                 snapshot, {**files, **removals}, require_admin=True
             )
 
+    def request_with_headers(
+        self, endpoint: str, method: str = "GET", body: dict | None = None
+    ) -> tuple[dict, dict[str, str]]:
+        """Dispatch a request and report the simulated enterprise version header, if any."""
+        headers = (
+            {"x-github-enterprise-version": self.enterprise_version} if self.enterprise_version is not None else {}
+        )
+        return self.request(endpoint, method, body), headers
+
     def request(self, endpoint: str, method: str = "GET", body: dict | None = None) -> dict:
         """Dispatch a simulated host request while holding the repository lock."""
         with self.lock:
@@ -195,7 +205,16 @@ class FakeGitHub(GitHubApi):
             ("private" if body.get("private", False) else "public") if endpoint == "user/repos" else body["visibility"]
         )
         self.seed(name, {"README.md": b"Store\n"}, visibility)
-        self.repos[name]["settings"] = {"allow_forking": True}
+        # github.com reports every has_* setting on a new repository; a host that
+        # ignores the disabling PATCH therefore reads back True, not absent.
+        self.repos[name]["settings"] = {
+            "allow_forking": True,
+            "has_pull_requests": True,
+            "has_issues": True,
+            "has_wiki": True,
+            "has_projects": True,
+            "has_discussions": False,
+        }
         return self._read(name, self.repos[name], "")
 
     def _search(self, endpoint: str) -> dict:

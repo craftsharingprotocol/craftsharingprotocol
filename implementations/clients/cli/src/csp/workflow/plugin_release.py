@@ -6,6 +6,7 @@ in the installed plugin's ``plugin.json``.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from pathlib import Path
@@ -19,6 +20,14 @@ from csp.workspace import Workspace
 from csp.workspace.cache import LatestReleaseCache
 from csp.workspace.env import resolve_plugin_root
 from csp.workspace.providers.plugins_fs import PluginsFileSystemProvider
+
+_log = logging.getLogger(__name__)
+
+FAILED_LOOKUP_TTL_SECONDS = 6 * 60 * 60
+"""How long a failed lookup is reused before GitHub is tried again (a successful one is reused 24h)."""
+
+RELEASE_CHECK_TIMEOUT_SECONDS = 3.0
+"""Seconds to wait for GitHub before giving up: the check runs on SessionStart, so a hung network must not stall it."""
 
 
 def _plugin_release_version(tag: str) -> str | None:
@@ -47,8 +56,10 @@ def check_latest_release(
 
     Only meaningful on the ``release`` channel: ``canary`` tracks ``main`` and
     ``dev`` is a local checkout, neither has a fixed release to fall behind.
-    The latest-release lookup is cached 24h (see ``Workspace.latest_release_cache``)
-    to stay well under GitHub's unauthenticated rate limit; pass *refresh* to
+    Every lookup is cached, a failed one too: a successful lookup for 24h
+    (see ``Workspace.latest_release_cache``), a failed one for
+    ``FAILED_LOOKUP_TTL_SECONDS`` (6h), so an offline session start does not
+    retry GitHub every time yet recovers within hours. Pass *refresh* to
     bypass the cache and check now.
     """
     provider = PluginsFileSystemProvider()
@@ -75,21 +86,18 @@ def check_latest_release(
 
     cache = ws.latest_release_cache()
     cached = None if refresh else cache.load()
-    latest_version = _plugin_release_version(cached.tag_name) if cached is not None else None
+    if cached is None or not _cached_lookup_usable(cached, now=ws.clock.timestamp()):
+        cached = _lookup_latest_release(slug, host=host, ts=ws.clock.timestamp())
+        try:
+            cache.save(cached)
+        except OSError:
+            # An unwritable cache costs a retry next time; it must not fail the check.
+            _log.debug("could not save latest-release cache", exc_info=True)
+    latest_version = _plugin_release_version(cached.tag_name) if cached.tag_name is not None else None
     if latest_version is None:
-        tags = published_release_tags(slug, host=host)
-        if tags is None:
-            return LatestReleaseStatus(
-                channel=channel, installed_version=installed_version, repo=repo, reason="network"
-            )
-        releases = {tag: version for tag in tags if (version := _plugin_release_version(tag)) is not None}
-        if not releases:
-            return LatestReleaseStatus(
-                channel=channel, installed_version=installed_version, repo=repo, reason="no plugin release"
-            )
-        tag_name = max(releases, key=lambda tag: tuple(map(int, releases[tag].split("."))))
-        latest_version = releases[tag_name]
-        cache.save(LatestReleaseCache(ts=ws.clock.timestamp(), tag_name=tag_name))
+        return LatestReleaseStatus(
+            channel=channel, installed_version=installed_version, repo=repo, reason=cached.reason or "network"
+        )
 
     return LatestReleaseStatus(
         checked=True,
@@ -99,3 +107,25 @@ def check_latest_release(
         update_available=semver_gt(latest_version, installed_version),
         repo=repo,
     )
+
+
+def _cached_lookup_usable(cached: LatestReleaseCache, *, now: float) -> bool:
+    """Whether a loaded (so under 24h old) cache entry can stand in for a lookup.
+
+    A failed lookup is reused only for ``FAILED_LOOKUP_TTL_SECONDS``.
+    """
+    if cached.tag_name is None:
+        return now - cached.ts <= FAILED_LOOKUP_TTL_SECONDS
+    return _plugin_release_version(cached.tag_name) is not None
+
+
+def _lookup_latest_release(slug: str, *, host: str, ts: float) -> LatestReleaseCache:
+    """Look up the latest plugin release tag on GitHub, recording a failure as ``tag_name=None``."""
+    tags = published_release_tags(slug, host=host, timeout=RELEASE_CHECK_TIMEOUT_SECONDS)
+    if tags is None:
+        return LatestReleaseCache(ts=ts, reason="network")
+    releases = {tag: version for tag in tags if (version := _plugin_release_version(tag)) is not None}
+    if not releases:
+        return LatestReleaseCache(ts=ts, reason="no plugin release")
+    tag_name = max(releases, key=lambda tag: tuple(map(int, releases[tag].split("."))))
+    return LatestReleaseCache(ts=ts, tag_name=tag_name)

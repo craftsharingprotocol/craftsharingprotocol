@@ -14,6 +14,7 @@ from csp.workspace import get_workspace
 
 app = typer.Typer(
     rich_markup_mode=RICH_MARKUP,
+    context_settings={"allow_interspersed_args": True},
     epilog=(
         "\b\nExamples\n"
         "  csp craft search 'retry timeout'\n"

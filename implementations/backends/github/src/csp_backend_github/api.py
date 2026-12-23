@@ -219,6 +219,16 @@ class GitHubApi(ABC):
     def request(self, endpoint: str, method: str = "GET", body: dict | None = None) -> dict:
         """Send a relative API request or raise a classified operation failure."""
 
+    def request_with_headers(
+        self, endpoint: str, method: str = "GET", body: dict | None = None
+    ) -> tuple[dict, Mapping[str, str]]:
+        """Send a request and return its response headers, keyed by lower-case name.
+
+        Transports that do not surface headers return none, which fails closed
+        wherever a header is required to confirm a result.
+        """
+        return self.request(endpoint, method, body), {}
+
     def read_blob(self, endpoint: str, maximum: int) -> bytes:
         """Read bounded Git blob bytes through an injected JSON transport."""
         if maximum < 0:
@@ -373,6 +383,12 @@ class GhApi(GitHubApi):
 
     def request(self, endpoint: str, method: str = "GET", body: dict | None = None) -> dict:
         """Execute an API request without a shell or ambient authentication overrides."""
+        return self.request_with_headers(endpoint, method, body)[0]
+
+    def request_with_headers(
+        self, endpoint: str, method: str = "GET", body: dict | None = None
+    ) -> tuple[dict, Mapping[str, str]]:
+        """Execute an API request and keep the headers gh prints with --include."""
         args = self._arguments(endpoint, method, body)
         try:
             process = subprocess.run(  # noqa: S603  Trusted executable; arguments bypass the shell.
@@ -392,7 +408,7 @@ class GhApi(GitHubApi):
                     "saved GitHub authentication is unavailable", backend=detail(GitHubReason.CREDENTIAL_UNAVAILABLE)
                 )
             if endpoint == "graphql" and (failure := _query_failure(response, status, headers)) is not None:
-                return failure
+                return failure, headers
             # The response status line is authoritative; gh's message is the fallback when none arrived.
             stderr = process.stderr.decode("utf-8", errors="replace")
             raise _rejection(
@@ -402,7 +418,7 @@ class GhApi(GitHubApi):
                 method=method,
                 creation=_repository_creation(endpoint, method),
             )
-        return _decode(response)
+        return _decode(response), headers
 
     def read_blob(self, endpoint: str, maximum: int) -> bytes:
         """Read raw blob bytes with memory bounded by the expected size."""
@@ -523,6 +539,12 @@ class HttpApi(GhApi):
 
     def request(self, endpoint: str, method: str = "GET", body: dict | None = None) -> dict:
         """Reuse HTTPS connections without redirects or automatic mutation retries."""
+        return self.request_with_headers(endpoint, method, body)[0]
+
+    def request_with_headers(
+        self, endpoint: str, method: str = "GET", body: dict | None = None
+    ) -> tuple[dict, Mapping[str, str]]:
+        """Reuse HTTPS connections and keep the response headers."""
         _check_endpoint(endpoint)
         mutation = _mutation(endpoint, method, body)
         credential = self._token.get() or self._saved_token()
@@ -551,7 +573,7 @@ class HttpApi(GhApi):
             ) from None
         # GitHub reports GraphQL errors, including rate limits, with any status.
         if endpoint == "graphql" and (failure := _query_failure(bytes(raw), status, received)):
-            return failure
+            return failure, received
         if not httpx.codes.is_success(status):
             message = bytes(raw[:_MESSAGE_BYTES]).decode("utf-8", errors="replace")
             raise _rejection(
@@ -563,8 +585,8 @@ class HttpApi(GhApi):
             )
         result = _decode(bytes(raw))
         if _contents_request(endpoint, method):
-            return {key: result.get(key) for key in ("type", "sha", "size", "download_url")}
-        return result
+            result = {key: result.get(key) for key in ("type", "sha", "size", "download_url")}
+        return result, received
 
     def read_blob(self, endpoint: str, maximum: int) -> bytes:
         """Stream raw blob bytes through the pool, bounded by the expected size."""

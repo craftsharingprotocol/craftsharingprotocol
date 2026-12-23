@@ -109,6 +109,49 @@ def test_prints_version_on_dev_channel(run_script, fake_cmd):
     assert payload["hookSpecificOutput"]["additionalContext"] == payload["systemMessage"]
 
 
+def test_prints_installed_version_when_release_check_failed(run_script, fake_cmd):
+    _csp_stub(
+        fake_cmd,
+        response={
+            "checked": False,
+            "reason": "network",
+            "channel": "release",
+            "installed_version": "0.15.0",
+            "latest_version": "",
+            "update_available": False,
+            "repo": "github.com/craftsharingprotocol/craftsharingprotocol",
+        },
+    )
+
+    result = run_script("hooks/check_latest_release.sh")
+
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert payload["systemMessage"] == "csp plugin: v0.15.0"
+    assert payload["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    assert payload["hookSpecificOutput"]["additionalContext"] == payload["systemMessage"]
+
+
+def test_silent_on_release_channel_without_installed_version(run_script, fake_cmd):
+    _csp_stub(
+        fake_cmd,
+        response={
+            "checked": False,
+            "reason": "plugin.json unreadable",
+            "channel": "release",
+            "installed_version": "",
+            "latest_version": "",
+            "update_available": False,
+            "repo": "",
+        },
+    )
+
+    result = run_script("hooks/check_latest_release.sh")
+
+    assert result.returncode == 0
+    assert result.stdout.strip() == ""
+
+
 def test_silent_on_dev_channel_without_installed_version(run_script, fake_cmd):
     _csp_stub(
         fake_cmd,

@@ -1,0 +1,59 @@
+name: Specification checks
+
+on:
+  pull_request:
+    # Every file `make check-spec` reads must match a path here, or a change to
+    # it skips this check. Update the list when a check starts reading
+    # somewhere new (for example, more generated files under sdk/).
+    paths: &spec-paths
+      - specification/**
+      - sdk/scripts/generate-errors.js
+      - sdk/error_codes.json
+      - sdk/src/csp_sdk/errors/_codes.py
+      - sdk/src/csp_sdk/errors/_classes.py
+      - sdk/src/csp_sdk/errors/__init__.py
+      - sdk/docs/errors.md
+      - Makefile
+      - .nvmrc
+      - uv.toml
+      - .github/workflows/specification-checks.yml
+  push:
+    branches:
+      - main
+    paths: *spec-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-spec:
+    name: Specification checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: specification/package-lock.json
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+
+      - run: npm ci --no-audit --prefix specification
+      # UV_LOCKED only rejects a stale lock: with no lock, uv re-resolves.
+      # --check also fails when conformance/check.py.lock is missing.
+      - run: uv lock --script specification/conformance/check.py --check
+      - run: make check-spec
+        env:
+          # Fail instead of re-resolving if conformance/check.py.lock is stale.
+          UV_LOCKED: "1"
