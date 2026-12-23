@@ -105,7 +105,7 @@ def test_the_walkthrough_shows_each_session_using_its_own_bearer_through_the_pro
 
 
 def test_the_live_walkthrough_needs_a_key_file_and_never_falls_back_to_the_dummy_key(tmp_path: Path) -> None:
-    env = {name: value for name, value in os.environ.items() if name != "CSP_E2E_KEY_FILE"}
+    env = {name: value for name, value in os.environ.items() if name != "CSP_E2E_LLM_PROVIDER_KEY_FILE"}
     done = subprocess.run(
         [sys.executable, str(WALKTHROUGH), "--live", "--results", str(tmp_path)],
         capture_output=True,
@@ -116,7 +116,7 @@ def test_the_live_walkthrough_needs_a_key_file_and_never_falls_back_to_the_dummy
 
     # The proxy reads the key before it listens, so nothing ran and nothing was sent anywhere.
     assert done.returncode == 2
-    assert "CSP_E2E_KEY_FILE is not set" in done.stderr
+    assert "CSP_E2E_LLM_PROVIDER_KEY_FILE is not set" in done.stderr
     assert done.stdout == ""
     assert [path.name for path in tmp_path.rglob("*") if path.is_file()] == []
 
@@ -131,7 +131,7 @@ def test_the_live_walkthrough_never_sends_a_key_to_the_other_service(tmp_path: P
         capture_output=True,
         text=True,
         timeout=60,
-        env={**os.environ, "CSP_E2E_KEY_FILE": str(key_file)},
+        env={**os.environ, "CSP_E2E_LLM_PROVIDER_KEY_FILE": str(key_file)},
     )
 
     # The proxy checks the key before it listens, so nothing ran and nothing was sent anywhere.
@@ -148,7 +148,8 @@ def load_walkthrough(monkeypatch: pytest.MonkeyPatch) -> Any:
     walkthrough = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, spec.name, walkthrough)  # @dataclass looks its module up there
     spec.loader.exec_module(walkthrough)
-    monkeypatch.setenv("CSP_E2E_KEY_FILE", "restored after the test")  # main() points it at its dummy key file
+    # main() points the variable at its dummy key file; monkeypatch restores it after the test.
+    monkeypatch.setenv("CSP_E2E_LLM_PROVIDER_KEY_FILE", "restored after the test")
     return walkthrough
 
 

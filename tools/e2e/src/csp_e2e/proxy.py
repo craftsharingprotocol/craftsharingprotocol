@@ -3,7 +3,7 @@
 The proxy runs as an asyncio HTTP server inside the harness process, bound to 127.0.0.1 on a random port.
 Each session is registered for a random bearer, which the agent sends as its ``ANTHROPIC_AUTH_TOKEN``;
 the proxy swaps it for the real key and forwards the request. The key is read once, at start, from the
-0600 file named by ``CSP_E2E_KEY_FILE``, so it stays out of every environment in the launch chain.
+0600 file named by ``CSP_E2E_LLM_PROVIDER_KEY_FILE``, so it stays out of every environment in the launch chain.
 
 The upstream is Anthropic's API by default, or OpenRouter's Anthropic-compatible endpoint (``OPENROUTER``),
 which takes the same requests but wants the key as a bearer token.
@@ -64,7 +64,7 @@ from aiohttp import web
 from multidict import CIMultiDict, CIMultiDictProxy
 from yarl import URL
 
-KEY_FILE_ENV = "CSP_E2E_KEY_FILE"
+KEY_FILE_ENV = "CSP_E2E_LLM_PROVIDER_KEY_FILE"
 
 
 @dataclass(frozen=True)
@@ -114,11 +114,11 @@ def system_tls() -> ssl.SSLContext:
 
 
 class KeyFileError(RuntimeError):
-    """CSP_E2E_KEY_FILE is unset, or names a file the proxy won't take the key from."""
+    """CSP_E2E_LLM_PROVIDER_KEY_FILE is unset, or names a file the proxy won't take the key from."""
 
 
 def read_api_key() -> str:
-    """Return the real API key from the file named by CSP_E2E_KEY_FILE.
+    """Return the real API key from the file named by CSP_E2E_LLM_PROVIDER_KEY_FILE.
 
     The file must be a regular file owned by this user, with no group or other permissions (0600 or
     0400). There is deliberately no way to pass the key in an environment variable.

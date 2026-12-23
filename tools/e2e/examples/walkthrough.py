@@ -20,15 +20,15 @@ unread. Everything else is the harness's own code:
 
 What PR 2 adds: each session is registered with a localhost AuthProxy before its host opens, and gets a random
 bearer of its own. The agent's environment holds only the proxy's URL and that bearer. The proxy swaps the
-bearer for the real key, read from the 0600 file that CSP_E2E_KEY_FILE names, lets the session call only its
-pinned models, and logs each call's route, model, status, tokens and its own overhead. The bearer is revoked
-when the session closes, so anything the agent left running can't spend.
+bearer for the real key, read from the 0600 file that CSP_E2E_LLM_PROVIDER_KEY_FILE names, lets the session
+call only its pinned models, and logs each call's route, model, status, tokens and its own overhead. The bearer
+is revoked when the session closes, so anything the agent left running can't spend.
 
 Live runs: --live sends the model calls to Anthropic's Messages API, and --live openrouter to OpenRouter's
-Anthropic-compatible one. Either way the key comes from the file CSP_E2E_KEY_FILE names; without --live, the
-key is a dummy. A live run makes a dozen or so short model calls. It stops after the first one if that call
-fails in a way every later call would: the API refuses the key, its account (credits, model access) or the
-request, or the proxy can't connect at all.
+Anthropic-compatible one. Either way the key comes from the file CSP_E2E_LLM_PROVIDER_KEY_FILE names; without
+--live, the key is a dummy. A live run makes a dozen or so short model calls. It stops after the first one if
+that call fails in a way every later call would: the API refuses the key, its account (credits, model access)
+or the request, or the proxy can't connect at all.
 
 The stand-in agent is scripted, so each session ends the way its scenario says. One scenario per outcome
 shows how the session loop and the scenario's named checks decide it. craft_question makes several checks,
@@ -94,7 +94,7 @@ MODEL_PINS = {
     },
 }
 # Stand-in: the key the offline walkthrough gives the proxy, which the stand-in API accepts. With --live, and in
-# live runs from PR 3, the proxy reads the real key from the file CSP_E2E_KEY_FILE names.
+# live runs from PR 3, the proxy reads the real key from the file CSP_E2E_LLM_PROVIDER_KEY_FILE names.
 DUMMY_KEY = "walkthrough-dummy-key"
 
 # Stand-in until PR 3: the script the stand-in agent follows, one AgentTurn per message it receives. From PR 3 a
@@ -519,8 +519,8 @@ def main(argv: list[str] | None = None) -> int:
 
     with tempfile.TemporaryDirectory(prefix="csp-e2e-run-") as scratch:
         if not args.live:
-            # The proxy reads the key only from this file. This overrides any CSP_E2E_KEY_FILE you have set, so a
-            # real key never goes to the stand-in API.
+            # The proxy reads the key only from this file. This overrides any CSP_E2E_LLM_PROVIDER_KEY_FILE you have
+            # set, so a real key never goes to the stand-in API.
             key_file = Path(scratch) / "api.key"
             key_file.touch(mode=0o600)
             key_file.write_text(DUMMY_KEY)
