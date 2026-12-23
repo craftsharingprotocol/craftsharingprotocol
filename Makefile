@@ -2,11 +2,11 @@
 
 .PHONY: help bootstrap check check-secrets check-spec check-sdk check-backend-file check-backend-github
 .PHONY: test-spec test-csp-cli test-tox test-sdk test-python-sdk-conformance
-.PHONY: test-backend-file test-backend-conformance test-inspector test-plugin
+.PHONY: test-backend-file test-backend-conformance test-inspector test-plugin test-e2e
 .PHONY: docs-dev docs-build cli-reference plugin-package schemas error-contract spec-examples openrpc-bundle spec-tables spec-glossary spec-uri-schemas
 
 help: ## List public development commands
-	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z-]*:.*## / {printf "  %-30s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z][a-z0-9-]*:.*## / {printf "  %-30s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 bootstrap: ## Install locked CLI, plugin test, specification, and website dependencies
 	./scripts/require_node.sh .
@@ -15,7 +15,7 @@ bootstrap: ## Install locked CLI, plugin test, specification, and website depend
 	npm ci --no-audit --prefix specification
 	npm ci --no-audit --prefix website
 
-check: check-secrets check-spec test-csp-cli check-sdk test-python-sdk-conformance check-backend-file check-backend-github test-backend-conformance test-inspector test-plugin ## Run public validation after bootstrap
+check: check-secrets check-spec test-csp-cli check-sdk test-python-sdk-conformance check-backend-file check-backend-github test-backend-conformance test-inspector test-plugin test-e2e ## Run public validation after bootstrap
 
 check-secrets: ## Scan the checkout with Gitleaks
 	gitleaks dir --config .gitleaks.toml --redact --no-banner .
@@ -59,6 +59,9 @@ test-inspector: ## Run Inspector Python and JavaScript tests
 
 test-plugin: ## Run plugin tests that require no live agent sessions
 	cd implementations/plugins/tests && uv run --locked pytest -n 4
+
+test-e2e: ## Run the e2e harness unit tests (no model, key or agent CLI)
+	cd tools/e2e && uv run --locked pytest tests/unit -q
 
 docs-dev: ## Start a local documentation preview after bootstrap
 	npm --prefix website run start
