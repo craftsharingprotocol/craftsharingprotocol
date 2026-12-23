@@ -284,11 +284,28 @@ def _entry(run, name: str = "candidate") -> Path:
 
 
 def test_discarding_the_last_entry_releases_the_run(scratch: ScratchFileSystemProvider) -> None:
+    run = scratch.allocate(ScratchKind.CRAFTS)
+    entry = _entry(run)
+
+    assert scratch.discard_entry(entry) is True
+
+    assert not run.path.exists()
+
+
+def test_discarding_the_last_candidate_keeps_the_run_until_it_is_released(
+    scratch: ScratchFileSystemProvider,
+) -> None:
     run = scratch.allocate(ScratchKind.CANDIDATES)
     entry = _entry(run)
 
     assert scratch.discard_entry(entry) is True
 
+    assert not entry.exists()
+    assert (run.path / ".run.json").is_file() and (run.path / ".run.lock").is_file()
+    # A later batch can still use the same run, and releasing it removes what is left.
+    later = _entry(run, "later")
+    assert scratch.discard_entry(later) is True
+    scratch.release(ScratchKind.CANDIDATES, run.id)
     assert not run.path.exists()
 
 
@@ -343,10 +360,11 @@ def test_discard_ignores_an_entry_of_a_run_that_was_never_allocated(
 
 
 def test_discard_does_not_release_a_run_another_command_holds(scratch: ScratchFileSystemProvider) -> None:
-    run = scratch.allocate(ScratchKind.CANDIDATES)
+    run = scratch.allocate(ScratchKind.CRAFTS)
     entry = _entry(run)
 
-    with scratch.use(ScratchKind.CANDIDATES, run.id):
+    with scratch.use(ScratchKind.CRAFTS, run.id):
         assert scratch.discard_entry(entry) is True
 
     assert not entry.exists()
+    assert run.path.is_dir()

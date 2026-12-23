@@ -25,15 +25,17 @@ def start_candidates(ws: Workspace) -> CandidateRun:
 def finish_candidates(ws: Workspace, run: str) -> None:
     """Remove a candidates folder and anything left in it.
 
-    Creating the last candidate already removes its run, so finishing one that is gone succeeds.
+    The run lives until this is called, however often it empties between batches; finishing one
+    that is already gone still succeeds.
     """
     ws.scratch_fs_provider().release(ScratchKind.CANDIDATES, run, missing_ok=True)
 
 
 def discard_candidate(ws: Workspace, path: Path) -> bool:
-    """Remove *path* after its craft was created, when it is a candidate folder, and the run once it is empty.
+    """Remove *path* after its craft was created, when it is a candidate folder.
 
-    Any other folder is left unchanged.
+    The run itself stays until it is finished, so later batches can still use it. Any other folder
+    is left unchanged.
     """
     return ws.scratch_fs_provider().discard_entry(path)
 

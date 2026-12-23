@@ -111,8 +111,8 @@ class ScratchFileSystemProvider:
     def release(self, kind: ScratchKind, run_id: str, *, missing_ok: bool = False) -> None:
         """Remove a run now. Raises when another command holds it.
 
-        With *missing_ok*, a well-formed run id that names no run is not an error, so the caller can finish
-        a run that was removed when its last entry was.
+        With *missing_ok*, a well-formed run id that names no run is not an error, so finishing a run that
+        was already finished or swept still succeeds.
         """
         if missing_ok and _RUN_ID.fullmatch(run_id) and not os.path.lexists(self._root / kind.value / run_id):
             return
@@ -122,6 +122,9 @@ class ScratchFileSystemProvider:
 
     def discard_entry(self, path: Path) -> bool:
         """Remove a directory a run holds, and release the run once nothing else is left in it.
+
+        A candidates run is the exception: it is finished explicitly and may be refilled in a later
+        batch, so emptying it leaves the run (its file and lock included) in place until ``release``.
 
         Returns ``False`` without touching anything unless *path* is a real directory directly inside
         one of this provider's runs. A run another command holds is left for that command or a sweep.
@@ -136,7 +139,7 @@ class ScratchFileSystemProvider:
                 empty = not any(item.name not in (_RUN_FILE, _LOCK_FILE) for item in run.path.iterdir())
         except ScratchRunError:
             return False
-        if empty:
+        if empty and run.kind is not ScratchKind.CANDIDATES:
             try:
                 self.release(run.kind, run.id)
             except ScratchRunError:
