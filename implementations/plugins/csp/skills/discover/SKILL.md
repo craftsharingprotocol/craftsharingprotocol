@@ -1,6 +1,6 @@
 ---
 name: discover
-description: Searches configured stores for a need, ranks results, and loads an audited craft on demand. Use proactively before starting non-trivial work, and especially right after hitting an error, a failing test, or a stuck point, to check for a known resolution or technique before improvising one. Triggers on "discover crafts", "find crafts", "search for crafts", "csp discover", "is there a craft for this", "have we seen this before", "known issue", "known resolution", "workaround", "similar problem".
+description: Searches configured stores for a need, ranks results, and loads an audited craft on demand. Triggers on "discover crafts", "find crafts", "search for crafts", "csp discover", "is there a craft for this", "have we seen this before", "known issue", "known resolution", "workaround", "similar problem".
 argument-hint: "<need or query>"
 allowed-tools: Bash(csp craft search *), Bash(csp --output * craft search *), Bash(csp craft show *), Bash(csp --output * craft show *), Bash(csp craft preferences set *), Bash(csp --output * craft preferences set *), Bash(csp craft declines *), Bash(csp --output * craft declines *), Bash(csp --output plain config get*), Bash(csp validate *), Bash(csp --output * validate *), Bash(csp status access *), Bash(csp --output * status access *), Bash(printenv SANDBOX_RUNTIME), Read, Write, Agent, AskUserQuestion, exec, edit
 ---
@@ -25,6 +25,8 @@ If multiple topics are plausible, extract 2-4 short phrases and present them via
 Options: each topic, plus "Something else (custom query)".
 
 If the user picks a topic, use it as the query. If they pick "Something else", or no topic can be inferred at all, ask directly what to search for -- a query is required.
+
+Use a few keywords for the task and its key constraint. For a failure, pair the operation's exact name with a brief symptom or error code. Search again if new evidence changes what to look for.
 
 Expand the query into 2-4 keyword variants. Example: "retry logic" → ["retry", "backoff", "rate-limit", "resilience"].
 
