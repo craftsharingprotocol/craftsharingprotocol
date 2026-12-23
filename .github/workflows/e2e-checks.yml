@@ -8,8 +8,6 @@ on:
     paths: &unit-paths
       - tools/e2e/**
       - .github/workflows/e2e-checks.yml
-      - Makefile
-      - uv.toml
   push:
     branches:
       - main
