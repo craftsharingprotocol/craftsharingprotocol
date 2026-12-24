@@ -297,7 +297,22 @@ class TestGetReadsTheDraftStore:
 
         result = self._get(tmp_path, "--output", "json", "config", "get")
 
-        assert json.loads(result.stdout)["draft_store"] == {"store_uri": None, "user_uri": "github.com/alice"}
+        default = (tmp_path / "vault/data/drafts/store").resolve().as_uri()
+        assert json.loads(result.stdout)["draft_store"] == {
+            "store_uri": f"csp+{default}",
+            "user_uri": "github.com/alice",
+        }
+
+    def test_unset_draft_store_uri_reads_the_default_in_use(self, tmp_path: Path) -> None:
+        key = "draft_store.store_uri"
+        default = f"csp+{(tmp_path / 'vault/data/drafts/store').resolve().as_uri()}"
+
+        assert self._get(tmp_path, "config", "get", key).stdout.strip() == default
+        assert f"{key}: {default}\n" in self._get(tmp_path, "--output", "plain", "config", "get").stdout
+
+        configured = f"csp+{(tmp_path / 'elsewhere').resolve().as_uri()}"
+        assert self._get(tmp_path, "config", "set", key, configured).exit_code == 0
+        assert self._get(tmp_path, "config", "get", key).stdout.strip() == configured
 
     def test_undeclared_key_is_still_unknown(self, tmp_path: Path) -> None:
         assert self._get(tmp_path, "config", "get", "draft_store.nope").exit_code == 2
