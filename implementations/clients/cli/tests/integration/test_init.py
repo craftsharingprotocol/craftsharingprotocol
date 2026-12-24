@@ -215,6 +215,22 @@ class TestRunPluginInit:
         assert ws.claude_settings.read_bytes() == before
         assert result.model_dump(mode="json")["steps"][0]["error"]
 
+    def test_configuring_permissions_replaces_an_earlier_decline(self, monkeypatch, tmp_path):
+        from csp.workflow.config import set_value
+        from csp.workflow.health import run_plugin_checks
+
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        ws = Workspace(root=tmp_path / ".csp")
+        assert run_workspace_init(ws).success
+        set_value(ws, "plugin.workspace_permissions.enabled", "false")
+
+        assert run_plugin_init(ws).success
+        assert "Read(~/.csp/**)" in json.loads(ws.claude_settings.read_text())["permissions"]["allow"]
+
+        # Permissions lost after that are reported again.
+        ws.claude_settings.write_text("{}")
+        assert "workspace-permissions" in {finding.id for finding in run_plugin_checks(ws)}
+
     def test_does_not_choose_missing_draft_identity(self, monkeypatch, tmp_path):
         monkeypatch.setattr(Path, "home", lambda: tmp_path)
         ws = Workspace(root=tmp_path / ".csp")

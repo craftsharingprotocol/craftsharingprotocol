@@ -18,6 +18,7 @@ _SETTABLE_KEYS = frozenset(
         "plugin.craft_hint.enabled",
         "plugin.craft_hint_reminder.enabled",
         "plugin.craft_used_notice.enabled",
+        "plugin.workspace_permissions.enabled",
         "draft_store.store_uri",
         "draft_store.user_uri",
     }

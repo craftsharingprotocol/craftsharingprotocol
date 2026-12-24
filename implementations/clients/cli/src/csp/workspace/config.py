@@ -49,6 +49,12 @@ class PluginConfig(BaseModel):
         alias="craft_used_notice",
         description="The line crediting the crafts used in a turn, appended to the response by the Stop hook",
     )
+    workspace_permissions: FeatureToggle = Field(
+        default_factory=FeatureToggle,
+        alias="workspace_permissions",
+        description="The check for CSP's workspace permissions in Claude Code. Set to false when the user declines "
+        "them, so setup is not reported as incomplete. csp init plugin turns it back on",
+    )
 
 
 class DraftStoreConfig(BaseModel):

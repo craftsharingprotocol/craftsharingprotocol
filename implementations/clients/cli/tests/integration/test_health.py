@@ -313,6 +313,24 @@ class TestWorkspacePermissionsCheck:
 
         assert _by_id(run_health_checks(ws, plugin=True), "workspace-permissions") is None
 
+    def test_declined_permissions_report_nothing(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        ws = _minimal_workspace(tmp_path)
+        (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"plugins": ["csp"]}))
+        set_value(ws, "plugin.workspace_permissions.enabled", "false")
+
+        assert _by_id(run_health_checks(ws, plugin=True), "workspace-permissions") is None
+
+    def test_unreadable_config_does_not_count_as_declined(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        ws = _minimal_workspace(tmp_path)
+        (tmp_path / ".claude" / "settings.json").write_text(json.dumps({"plugins": ["csp"]}))
+        ws.config_fs_provider().path.write_text("plugin:\n  workspace_permissions: false\n")
+
+        assert _by_id(run_health_checks(ws, plugin=True), "workspace-permissions") is not None
+
 
 class TestHealthyWorkspace:
     def test_core_health_does_not_require_plugin_integration(self, monkeypatch, tmp_path: Path) -> None:

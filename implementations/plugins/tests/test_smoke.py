@@ -12,6 +12,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from conftest import PLUGIN_ROOT, _filtered_system_path, json_payload
 
 
@@ -125,6 +127,40 @@ def test_session_start_after_real_init_reports_active_with_valid_hook_json(
     }
 
 
+@pytest.mark.parametrize(
+    "choice,status",
+    [
+        ("never asked", "setup incomplete; run /csp:setup. Missing: workspace-permissions"),
+        ("declined", "active (dev)"),
+        ("declined then configured", "active (dev)"),
+    ],
+)
+def test_session_start_respects_the_workspace_permissions_choice(
+    isolated_home, real_csp, run_script, csp_env, csp_workspace, choice, status
+):
+    """Only a user who never answered the optional permissions step is told that setup is incomplete."""
+    import json
+
+    from csp.workflow.config import set_value
+    from csp.workflow.init import run_plugin_init, run_workspace_init
+    from csp.workspace import Workspace
+
+    ws = Workspace(root=csp_workspace, claude_config_dir=isolated_home / ".claude")
+    assert run_workspace_init(ws).success
+    ws.claude_settings.parent.mkdir(parents=True, exist_ok=True)
+    ws.claude_settings.write_text(json.dumps({"plugins": ["csp"]}))
+    if choice != "never asked":
+        set_value(ws, "plugin.workspace_permissions.enabled", "false")
+    if choice == "declined then configured":
+        assert run_plugin_init(ws).success
+    csp_env["CLAUDE_CONFIG_DIR"] = str(ws.claude_settings.parent)
+
+    result = run_script("hooks/session_start.sh", stdin="{}", env=csp_env)
+
+    assert result.returncode == 0
+    assert json_payload(result.stdout)["systemMessage"] == f"csp plugin: {status}"
+
+
 def test_session_start_includes_the_discover_hint(real_csp, run_script, csp_workspace: Path) -> None:
     """Session start always includes the reminder to check `/csp:discover`."""
     result = run_script(
@@ -171,3 +207,17 @@ def test_isolated_path_excludes_jq_even_though_two_real_jqs_exist_on_this_machin
         ["bash", "-c", "command -v jq"], env={"PATH": path_with_jq}, capture_output=True, text=True
     )
     assert result2.returncode == 0
+
+
+def test_setup_skill_may_read_and_save_a_declined_permissions_choice():
+    skill = PLUGIN_ROOT / "skills" / "setup"
+    header = (skill / "SKILL.md").read_text(encoding="utf-8").splitlines()
+    allowed_tools = next(line for line in header if line.startswith("allowed-tools:"))
+    steps = (skill / "init.md").read_text(encoding="utf-8")
+
+    for command in (
+        "csp config get plugin.workspace_permissions.enabled",
+        "csp config set plugin.workspace_permissions.enabled false",
+    ):
+        assert command in steps
+        assert f"Bash({command})" in allowed_tools
