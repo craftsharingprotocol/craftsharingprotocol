@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
+from csp.formats.craft_state import StageAuditOutput
 from csp.providers.isolated_agent.runner import IsolatedAgentError
 from csp.workflow.security_auditor import AuditCollectResult, _audit_verdict, run_audit_agent
 from csp.workspace import Workspace
@@ -85,6 +88,57 @@ def test_a_reply_without_a_verdict_is_rejected(tmp_path: Path) -> None:
         pytest.raises(RuntimeError, match="invalid audit-agent response"),
     ):
         run_audit_agent(tmp_path / "craft", AuditCollectResult(content=""))
+
+
+def _audit_claude_reply(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reply: str) -> StageAuditOutput:
+    """Audit a craft through the real runner, with *reply* as the final message of a stand-in ``claude``."""
+    craft_path = tmp_path / "craft"
+    craft_path.mkdir()
+    (craft_path / "CRAFT.md").write_text("---\nname: demo\n---\nBody\n")
+    envelope = tmp_path / "envelope.json"
+    envelope.write_text(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": reply}))
+    claude = tmp_path / "bin" / "claude"
+    claude.parent.mkdir()
+    claude.write_text(f"#!/bin/sh\ncat >/dev/null\ncat '{envelope}'\n")
+    claude.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{claude.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("CSP_AGENT_HOST", "claude")
+    monkeypatch.setenv("CSP_WORKSPACE", str(tmp_path / ".csp"))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "unused")
+    return _audit_verdict(craft_path, None, {})
+
+
+def _finding_json(severity: str, description: str) -> str:
+    return json.dumps(
+        {"file": "CRAFT.md", "severity": severity, "category": "credential-access", "description": description}
+    )
+
+
+def test_a_blocking_verdict_closed_early_still_blocks_with_every_finding(tmp_path, monkeypatch):
+    reply = (
+        f'{{"cleared": false, "findings": [{_finding_json("critical", "password")}]}}, '
+        f'{_finding_json("warning", "host")}, {_finding_json("warning", "path")}], "message": "Blocked."}}'
+    )
+    verdict = _audit_claude_reply(tmp_path, monkeypatch, reply)
+
+    assert verdict.cleared is False
+    assert [item.description for item in verdict.findings] == ["password", "host", "path"]
+
+
+def test_a_critical_finding_after_an_early_close_blocks_a_cleared_verdict(tmp_path, monkeypatch):
+    reply = (
+        f'{{"cleared": true, "findings": [{_finding_json("warning", "host")}]}}, '
+        f'{_finding_json("critical", "password")}], "message": ""}}'
+    )
+    verdict = _audit_claude_reply(tmp_path, monkeypatch, reply)
+
+    assert verdict.cleared is False
+    assert [item.description for item in verdict.findings] == ["host", "password"]
+
+
+def test_an_object_after_the_verdict_that_is_not_a_finding_is_rejected(tmp_path, monkeypatch):
+    with pytest.raises(RuntimeError, match="invalid audit-agent response"):
+        _audit_claude_reply(tmp_path, monkeypatch, '{"cleared": true, "findings": []} {"note": "one more thing"}')
 
 
 def test_a_failed_isolated_run_surfaces_its_detail(tmp_path: Path) -> None:

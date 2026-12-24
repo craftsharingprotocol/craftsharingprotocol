@@ -112,3 +112,46 @@ def test_unbalanced_braces_do_not_crash() -> None:
     candidate, ok = ria._extract_json('{"cleared": true')
     assert not ok
     assert candidate == '{"cleared": true'
+
+
+# ---------------------------------------------------------------------------
+# An audit verdict closed early, with findings written after it
+# ---------------------------------------------------------------------------
+
+
+def _finding(severity: str, description: str) -> dict:
+    return {"file": "CRAFT.md", "severity": severity, "category": "credential-access", "description": description}
+
+
+def _split_reply(cleared: bool, first: dict, *rest: object) -> str:
+    """A reply in the shape a real audit returned: ``]}`` too soon, then the other findings, then the message."""
+    verdict = json.dumps({"cleared": cleared, "findings": [first]})
+    return f'{verdict}, {", ".join(json.dumps(item) for item in rest)}], "message": "Summary."}}'
+
+
+@pytest.mark.parametrize("wrap", ["{}", "```json\n{}\n```", "Here is the verdict: {}"])
+def test_findings_after_an_early_close_are_kept_with_the_audit_verdict(wrap: str) -> None:
+    findings = [_finding("critical", "a password"), _finding("warning", "a host"), _finding("warning", "a path")]
+    candidate, ok = ria._extract_json(wrap.replace("{}", _split_reply(False, *findings)), "audit")
+    assert ok
+    assert json.loads(candidate) == {"cleared": False, "findings": findings}
+
+
+def test_the_last_audit_verdict_wins_and_keeps_only_what_follows_it() -> None:
+    draft = json.dumps({"cleared": True, "findings": [_finding("warning", "draft")]})
+    final, stray = _finding("critical", "final"), _finding("warning", "stray")
+    candidate, _ = ria._extract_json(f"{draft}\n{_split_reply(False, final, stray)}", "audit")
+    assert json.loads(candidate) == {"cleared": False, "findings": [final, stray]}
+
+
+def test_an_audit_reply_without_a_verdict_keeps_its_last_object() -> None:
+    first, last = _finding("warning", "first"), _finding("critical", "last")
+    candidate, ok = ria._extract_json(f"{json.dumps(first)}, {json.dumps(last)}", "audit")
+    assert ok
+    assert json.loads(candidate) == last
+
+
+def test_only_an_audit_reply_is_rejoined() -> None:
+    stray = _finding("warning", "stray")
+    candidate, _ = ria._extract_json(_split_reply(True, _finding("warning", "first"), stray), "clean")
+    assert json.loads(candidate) == stray
