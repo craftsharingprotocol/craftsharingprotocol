@@ -207,3 +207,17 @@ def test_isolated_path_excludes_jq_even_though_two_real_jqs_exist_on_this_machin
         ["bash", "-c", "command -v jq"], env={"PATH": path_with_jq}, capture_output=True, text=True
     )
     assert result2.returncode == 0
+
+
+def test_setup_skill_may_read_and_save_a_declined_permissions_choice():
+    skill = PLUGIN_ROOT / "skills" / "setup"
+    header = (skill / "SKILL.md").read_text(encoding="utf-8").splitlines()
+    allowed_tools = next(line for line in header if line.startswith("allowed-tools:"))
+    steps = (skill / "init.md").read_text(encoding="utf-8")
+
+    for command in (
+        "csp config get plugin.workspace_permissions.enabled",
+        "csp config set plugin.workspace_permissions.enabled false",
+    ):
+        assert command in steps
+        assert f"Bash({command})" in allowed_tools
