@@ -391,7 +391,7 @@ def _read_auth_from_store() -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 
 
-def _extract_json(text: str) -> tuple[str, bool]:
+def _extract_json(text: str, operation: str = "") -> tuple[str, bool]:
     """Return (candidate, parsed_ok). Strips ANSI, tries fence strip, then a
     JSON-aware scan for objects.
 
@@ -411,27 +411,59 @@ def _extract_json(text: str) -> tuple[str, bool]:
     finding's text do not end an object early. An object nested in a decoded
     one is skipped with it. Anything that merely looks brace-shaped fails to
     decode and is ignored.
+
+    An ``audit`` reply that closes its verdict early is put back together first:
+    see ``_rejoin_verdict``.
     """
     stripped = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text).strip()
     # 1. Entire response is a code fence.
     m = re.match(r"^```(?:json)?\s*\n?(.*?)\n?```\s*$", stripped, re.DOTALL)
     if m:
-        return m.group(1).strip(), True
+        stripped = m.group(1).strip()
+        try:
+            json.loads(stripped)
+        except json.JSONDecodeError:
+            pass
+        else:
+            return stripped, True
     # 2. Decode an object at each "{"; keep the last top-level one.
     decoder = json.JSONDecoder()
-    best: str | None = None
+    objects: list[tuple[str, dict[str, Any]]] = []
     start = stripped.find("{")
     while start != -1:
         try:
-            _, end = decoder.raw_decode(stripped, start)
+            value, end = decoder.raw_decode(stripped, start)
         except json.JSONDecodeError:
             start = stripped.find("{", start + 1)
             continue
-        best = stripped[start:end]
+        objects.append((stripped[start:end], value))
         start = stripped.find("{", end)
-    if best is not None:
-        return best, True
-    return stripped, False
+    if not objects:
+        return stripped, False
+    if operation == "audit":
+        return _rejoin_verdict(objects), True
+    return objects[-1][0], True
+
+
+def _rejoin_verdict(objects: list[tuple[str, dict[str, Any]]]) -> str:
+    """Return the last audit verdict in *objects*, with any object after it added to its findings.
+
+    The audit agent can close its verdict early and keep writing findings after
+    it. Those findings are kept, not dropped, because a critical one must still
+    block a verdict that says ``cleared: true``. An object that is not a finding
+    then fails the caller's validation, so the audit still errors. Without a
+    verdict, this is the last object.
+    """
+    for index in range(len(objects) - 1, -1, -1):
+        text, verdict = objects[index]
+        if "cleared" not in verdict:
+            continue
+        stray = [value for _, value in objects[index + 1 :]]
+        findings = verdict.get("findings", [])
+        if not stray or not isinstance(findings, list):
+            return text
+        return json.dumps({**verdict, "findings": [*findings, *stray]})
+    return objects[-1][0]
 
 
 def run_one(
@@ -625,7 +657,7 @@ def _run_one_claude(
         return {"exit": 1, "error": error, "add_dirs": add_dirs}
 
     result_text = data.get("result", "")
-    candidate, _found = _extract_json(result_text)
+    candidate, _found = _extract_json(result_text, job.get("agent", ""))
     try:
         result = json.loads(candidate)
     except json.JSONDecodeError:
@@ -849,7 +881,7 @@ def _run_one_scratch(
 
     if host == "codex" and not proc.stdout.strip():
         return {"exit": 1, "error": "codex returned no result", "add_dirs": add_dirs}
-    candidate, _found = _extract_json(proc.stdout)
+    candidate, _found = _extract_json(proc.stdout, job.get("agent", ""))
     try:
         result = json.loads(candidate)
     except json.JSONDecodeError:
