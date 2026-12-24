@@ -230,7 +230,7 @@ def test_plain_output_reports_location_and_next_command(tmp_path: Path, backend_
 
 def test_empty_federated_search_suggests_setup(tmp_path: Path) -> None:
     result = runner.invoke(app, ["--workspace", str(tmp_path), "craft", "search", "retry"])
-    assert result.exit_code == 1
+    assert result.exit_code == 2
     assert "csp servers add github" in result.stderr
 
 

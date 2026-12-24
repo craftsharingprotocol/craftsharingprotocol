@@ -12,6 +12,9 @@ from csp.ops.federated_search import federated_search
 from csp.workflow.search import prepare_search
 from csp.workspace import get_workspace
 
+NO_MATCHES = 1
+SEARCH_FAILED = 2
+
 app = typer.Typer(
     rich_markup_mode=RICH_MARKUP,
     context_settings={"allow_interspersed_args": True},
@@ -56,6 +59,7 @@ def search_cmd(
     revision declines apply in both cases. Backend errors and result_limit
     warnings remain visible. Return at most 100 results ranked across all sources.
     An empty browse succeeds. A text or ID search with no matches exits 1.
+    With no hits to return, a failed or incomplete search exits 2.
     """
     apply_global_overrides(ctx, output, debug)
     if ctx.invoked_subcommand:
@@ -87,17 +91,16 @@ def search_cmd(
         except InvalidParameterError as exc:
             raise typer.BadParameter("expected a nonempty, bounded single-line query", param_hint="PATTERN") from exc
 
+    from csp_sdk.model.errors import CspError
+
     try:
         inputs = prepare_search(get_workspace(ctx), store)
-    except RuntimeError as exc:
+    except (CspError, RuntimeError, ValueError) as exc:
         emit_error(ctx, exc)
-        raise typer.Exit(1) from exc
-    except ValueError as exc:
-        emit_error(ctx, exc)
-        raise typer.Exit(2) from exc
+        raise typer.Exit(SEARCH_FAILED) from exc
     if not inputs.servers:
         emit_error(ctx, "No backend servers configured. Run: csp servers add github")
-        raise typer.Exit(1)
+        raise typer.Exit(SEARCH_FAILED)
     report = federated_search(
         inputs.servers,
         text,
@@ -110,5 +113,9 @@ def search_cmd(
     )
     report.pattern = pattern
     render(report, get_mode(ctx))
-    browse = pattern is None and craft_id is None
-    raise typer.Exit(0 if report.hits or (browse and not report.errors and not report.skipped) else 1)
+    if report.hits:
+        return
+    if report.errors or report.skipped:
+        raise typer.Exit(SEARCH_FAILED)
+    if pattern is not None or craft_id is not None:
+        raise typer.Exit(NO_MATCHES)

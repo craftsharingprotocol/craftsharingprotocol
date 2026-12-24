@@ -48,6 +48,7 @@ instead of your sources. Name the draft store to search it. Local craft and
 revision declines apply in both cases. Backend errors and result_limit
 warnings remain visible. Return at most 100 results ranked across all sources.
 An empty browse succeeds. A text or ID search with no matches exits 1.
+With no hits to return, a failed or incomplete search exits 2.
 
 ```
 csp craft search [OPTIONS] [PATTERN]
