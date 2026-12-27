@@ -1,11 +1,9 @@
-"""Deterministic local redaction of craft content before an isolated clean agent reads it.
+"""Deterministic local redaction of craft content before the clean agent reads it.
 
-The clean agent runs using an LLM call to the model provider, so every value it reads
-leaves the machine, whatever the destination's audience. ``Redactor`` replaces
-known secret and private patterns with placeholders such as ``⟦csp-host-1⟧`` and
-keeps the map from placeholder to value locally. ``restore`` puts back only the
-categories the caller allows and fails on any placeholder it may not put back, or
-that it never issued, so a redacted value is never published by accident.
+``csp craft clean`` sends what its agent reads to the model provider. ``Redactor``
+replaces known secret and private values with placeholders such as ``⟦csp-host-1⟧`` and
+keeps the map in memory. ``restore`` puts back only the allowed categories and fails on
+any other placeholder, so a redacted value is never published.
 """
 
 from __future__ import annotations
@@ -16,15 +14,15 @@ from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from typing import Any
 
-#: Categories restored for audiences that may keep private details: every destination is
-#: ``personal``, ``shared`` or ``organization``. Every other category is a secret or a
-#: per-user value, unsafe for every audience.
+#: Restorable when every destination is ``personal``, ``shared`` or ``organization``.
+#: Secret categories are never restorable.
 PRIVATE_CATEGORIES = frozenset({"email", "host", "ip"})
 SECRET_CATEGORIES = frozenset({"key", "token", "credential", "user"})
 ALL_CATEGORIES = PRIVATE_CATEGORIES | SECRET_CATEGORIES
 
 _KEEPS_PRIVATE = frozenset({"personal", "shared", "organization"})
-_PLACEHOLDER = re.compile(r"⟦?csp-(?:" + "|".join(sorted(ALL_CATEGORIES)) + r")-\d+⟧?")
+_PLACEHOLDER_BODY = r"csp-(?:" + "|".join(sorted(ALL_CATEGORIES)) + r")-\d+"
+_PLACEHOLDER = re.compile(rf"⟦{_PLACEHOLDER_BODY}⟧?|{_PLACEHOLDER_BODY}⟧")
 
 
 class RedactionError(RuntimeError):
@@ -36,9 +34,12 @@ def restorable(scopes: Iterable[str | None]) -> frozenset[str]:
     return PRIVATE_CATEGORIES if all(scope in _KEEPS_PRIVATE for scope in scopes) else frozenset()
 
 
+_CONSTANT = re.compile(r"[A-Z][A-Z0-9_]*")
+
+
 def _is_reference(value: str) -> bool:
-    """A preference token, variable, template or earlier placeholder, not a literal value."""
-    return value.startswith(("{{", "$", "<", "%")) or "⟦" in value
+    """A preference token, variable, template, constant-style placeholder or earlier placeholder."""
+    return value.startswith(("{{", "$", "<", "%")) or "⟦" in value or _CONSTANT.fullmatch(value) is not None
 
 
 def _looks_secret(value: str) -> bool:
@@ -166,11 +167,10 @@ _RULES = (
 
 
 class Redactor:
-    """Replace secret and private values with placeholders, and put back the ones a caller allows.
+    """Replace secret and private values with placeholders, and put back the allowed ones.
 
-    The same value always gets the same placeholder within one redactor. Placeholders are
-    numbered per category in the order values are first seen, so the same content redacts
-    the same way on every run.
+    One value gets one placeholder, numbered per category in first-seen order, so the same
+    content always redacts the same way.
     """
 
     def __init__(self) -> None:

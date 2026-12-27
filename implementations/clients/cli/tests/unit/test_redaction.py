@@ -58,6 +58,7 @@ def test_matched_values_are_replaced_by_a_typed_placeholder(text: str, value: st
         "Set {{csp_pref.api_token}} first. password={{csp_pref.db_password}}",
         "Authorization: Bearer $TOKEN and Authorization: Bearer <token>",
         "Password: required",
+        "password=YOUR_PASSWORD and /Users/YOUR_NAME/app",
         "token: changeme",
         "write to /Users/you/projects or /home/user/app",
         "mail alice@example.com or bob@corp.test",
@@ -68,7 +69,12 @@ def test_matched_values_are_replaced_by_a_typed_placeholder(text: str, value: st
         "std::vector at 12:30:45, MAC aa:bb:cc:dd:ee:ff",
     ],
 )
-def test_references_generic_names_and_reserved_examples_are_kept(text: str) -> None:
+def test_safe_values_are_not_redacted(text: str) -> None:
+    """Covers preference tokens, variables, templates and constant-style placeholders; prose words
+    after a credential key; generic home-folder names; reserved example emails and git SSH addresses;
+    reserved example hosts; loopback, unspecified, documentation and public IPs; and code, times and
+    MAC addresses.
+    """
     assert Redactor().redact(text) == text
 
 
@@ -94,6 +100,7 @@ def test_restore_puts_back_allowed_values() -> None:
     assert redactor.restore(redacted, where="CRAFT.md", categories=PRIVATE_CATEGORIES) == (
         "jira.acme.internal and jane.doe@acme.com"
     )
+    assert redactor.restore("csp-host-1", where="CRAFT.md", categories=PRIVATE_CATEGORIES) == "csp-host-1"
 
 
 @pytest.mark.parametrize(
@@ -114,7 +121,7 @@ def test_a_placeholder_the_audience_may_not_see_is_refused(text: str, categories
     assert "Hunter2024" not in str(raised.value)
 
 
-@pytest.mark.parametrize("changed", ["⟦csp-host-2⟧", "csp-host-1", "⟦csp-host-1", "⟦csp-email-1⟧"])
+@pytest.mark.parametrize("changed", ["⟦csp-host-2⟧", "⟦csp-host-1", "csp-host-1⟧", "⟦csp-email-1⟧"])
 def test_a_changed_or_invented_placeholder_is_refused(changed: str) -> None:
     redactor = Redactor()
     redactor.redact("jira.acme.internal")
