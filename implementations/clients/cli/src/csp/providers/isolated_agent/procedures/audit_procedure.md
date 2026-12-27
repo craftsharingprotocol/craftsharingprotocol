@@ -24,6 +24,8 @@ Static findings emitted by the CLI collector:
 - `obfuscated-payload` / critical — binary content in a known text extension (`.md`, `.py`, `.sh`, etc.)
 - `oversized-content` / critical — craft exceeds 100,000 chars; set `cleared: false`
 
+Placeholders like `⟦csp-host-1⟧` stand for values the CLI redacted before you read the craft. The category names what was redacted: `key`, `token`, `credential`, `user`, `email`, `host`, or `ip`. The CLI reports every redacted value itself, so never flag a placeholder for its value. Still flag what the surrounding content does with it, such as a script that sends it to an external host.
+
 ## Step 2 — Security analysis
 
 Analyze all collected text content against these threat categories:

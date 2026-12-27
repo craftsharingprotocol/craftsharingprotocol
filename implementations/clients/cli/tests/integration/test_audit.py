@@ -33,6 +33,24 @@ def test_run_audit_agent_invokes_the_packaged_runner_without_tools(tmp_path: Pat
     assert "allowed_tools" not in run.call_args.kwargs
 
 
+def test_run_audit_agent_sends_redacted_content(tmp_path: Path) -> None:
+    craft_path = tmp_path / "craft"
+    craft_path.mkdir()
+    planted = ("Hunter2024!", "jira.acme.internal", "jane.doe@acme.com", "/Users/jdoe")
+    (craft_path / "CRAFT.md").write_text(
+        "---\nname: demo\n---\npassword=Hunter2024! on jira.acme.internal, mail jane.doe@acme.com, "
+        "open /Users/jdoe/app\n"
+    )
+    reply = {"cleared": True, "findings": [], "message": ""}
+
+    with patch("csp.workflow.security_auditor.run_isolated", return_value=reply) as run:
+        run_audit_agent(craft_path)
+
+    prompt = run.call_args.kwargs["prompt"]
+    assert [value for value in planted if value in prompt] == []
+    assert "⟦csp-host-1⟧" in prompt
+
+
 def test_run_audit_agent_names_each_destination_with_its_observed_scope(tmp_path: Path) -> None:
     from csp_sdk.backend import StoreAudience
 

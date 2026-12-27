@@ -1,9 +1,9 @@
-"""Deterministic local redaction of craft content before the clean agent reads it.
+"""Deterministic local redaction of craft content before the clean and audit agents read it.
 
-``csp craft clean`` sends what its agent reads to the model provider. ``Redactor``
-replaces known secret and private values with placeholders such as ``⟦csp-host-1⟧`` and
-keeps the map in memory. ``restore`` puts back only the allowed categories and fails on
-any other placeholder, so a redacted value is never published.
+``csp craft clean`` and ``csp craft audit`` send what their agent reads to the model
+provider. ``Redactor`` replaces known secret and private values with placeholders such
+as ``⟦csp-host-1⟧`` and keeps the map in memory. ``restore`` puts back only the allowed
+categories and fails on any other placeholder, so a redacted value is never published.
 """
 
 from __future__ import annotations
@@ -208,6 +208,14 @@ class Redactor:
     def restore_data(self, value: Any, *, where: str, categories: Collection[str]) -> Any:
         """Restore every string in a YAML-like structure, as ``restore`` does."""
         return _walk(value, lambda text: self.restore(text, where=where, categories=categories))
+
+    def count_redactions(self, text: str) -> dict[str, int]:
+        """Count the placeholders this redactor issued that occur in *text*, by category."""
+        counts: dict[str, int] = {}
+        for placeholder in _PLACEHOLDER.findall(text):
+            if entry := self._values.get(placeholder):
+                counts[entry[0]] = counts.get(entry[0], 0) + 1
+        return counts
 
     def _replace(self, rule: _Rule, match: re.Match[str]) -> str:
         value = match.group("value")

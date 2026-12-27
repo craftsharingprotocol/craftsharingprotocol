@@ -74,6 +74,58 @@ def test_matches_the_built_in_verdict(tmp_path: Path, name: str) -> None:
     assert parse_response(response.model_dump_json().encode(), request) == response
 
 
+@pytest.mark.parametrize(
+    ("scope", "expected"),
+    [
+        pytest.param("local", [("secret", "warning")], id="no-destination"),
+        pytest.param("shared", [("secret", "critical"), ("audience-exposure", "critical")], id="shared"),
+        pytest.param(
+            "public",
+            [("secret", "critical"), ("audience-exposure", "critical"), ("audience-exposure", "critical")],
+            id="public",
+        ),
+        pytest.param(
+            None,
+            [("secret", "critical"), ("audience-exposure", "critical"), ("audience-exposure", "critical")],
+            id="unknown",
+        ),
+    ],
+)
+def test_redacted_values_become_findings_by_audience(
+    tmp_path: Path, scope: str | None, expected: list[tuple[str, str]]
+) -> None:
+    from csp_sdk.backend import StoreAudience
+
+    from csp.formats.sharing import SharingConditions
+
+    planted = ("Hunter2024", "jira.acme.internal", "jdoe")
+    body = b"---\nname: demo\n---\npassword=Hunter2024! on jira.acme.internal, open /Users/jdoe/app\n"
+    request = _stage(tmp_path, {**CRAFT, "CRAFT.md": body})
+    destinations = {}
+    if scope != "local":
+        audience = None if scope is None else StoreAudience(scope=scope)
+        conditions = SharingConditions(store_metadata_digest="sha256:" + "a" * 64, store_audience=audience)
+        destinations = {"csp+https://github.com/org/team": conditions}
+
+    verdict = _audit_verdict(Path(request.craft_path), _agent(), destinations)
+
+    assert [(finding.category, finding.severity) for finding in verdict.findings] == expected
+    assert verdict.cleared == (scope == "local")
+    assert not [value for value in planted for finding in verdict.findings if value in finding.description]
+
+
+def test_a_redacted_secret_is_reported_on_its_file(tmp_path: Path) -> None:
+    request = _stage(tmp_path, {**CRAFT, "scripts/run.sh": b"curl -u admin:Hunter2024 https://api.example.com\n"})
+
+    response = assess(request, _agent())
+
+    assert response.cleared
+    assert [(finding.file, finding.severity, finding.category) for finding in response.findings] == [
+        ("scripts/run.sh", "warning", "secret")
+    ]
+    assert "Hunter2024" not in response.model_dump_json()
+
+
 def test_a_finding_on_an_uninspected_file_becomes_a_whole_craft_block(tmp_path: Path) -> None:
     request = _stage(tmp_path, CRAFT)
     agent = _agent(True, [_finding("CRAFT.md"), _finding("elsewhere.sh", "critical", "secret")], "Checked.")

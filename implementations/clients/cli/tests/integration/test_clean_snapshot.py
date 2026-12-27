@@ -2154,3 +2154,105 @@ class TestRedactionBeforeCleaning:
         assert message in result.output
         assert [value for value in self.PLANTED if value in result.output] == []
         assert _craft_runs(ws) == []
+
+
+def _capture_audit(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record every audit agent prompt and clear the craft, so only the CLI's own findings remain."""
+    prompts: list[str] = []
+
+    def isolated(_operation: str, *, prompt: str, **_: object) -> dict:
+        prompts.append(prompt)
+        return {"cleared": True, "findings": [], "message": ""}
+
+    monkeypatch.setattr("csp.workflow.security_auditor.run_isolated", isolated)
+    return prompts
+
+
+def _findings(result) -> list[tuple[str, str, str, str]]:  # noqa: ANN001
+    return [
+        (item["auditor"], item["file"], item["severity"], item["category"])
+        for item in json.loads(result.stdout)["findings"]
+    ]
+
+
+class TestRedactionBeforeAuditing:
+    PLANTED = TestRedactionBeforeCleaning.PLANTED
+
+    def test_a_cleaned_copy_is_redacted_again_before_the_audit_agent_reads_it(
+        self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        created = _planted_draft(ws, tmp_path)
+        _scoped(monkeypatch, "organization")
+        monkeypatch.setattr("csp.workflow.clean.run_clean_agent", agent(_generalize_secrets))
+        cleaned = _cli(ws, "craft", "clean", created["craft_uri"], "--store", _target(ws))
+        assert cleaned.exit_code == 0, cleaned.output
+        craft_path = Path(json.loads(cleaned.stdout)["craft_path"])
+        assert "jira.acme.internal" in (craft_path / "CRAFT.md").read_text()
+        prompts = _capture_audit(monkeypatch)
+
+        result = _cli(ws, "craft", "audit", str(craft_path))
+
+        assert result.exit_code == 0, result.output
+        assert [value for value in self.PLANTED if value in "".join(prompts)] == []
+        assert "⟦csp-host-1⟧" in "".join(prompts)
+        report = json.loads(result.stdout)
+        assert report["cleared"] is True
+        assert report["findings"] == []
+        assert report["destinations"] == [_target(ws)]
+
+    def test_a_raw_draft_is_audited_for_local_use_without_its_values(
+        self, ws: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        created = _planted_draft(ws, tmp_path)
+        prompts = _capture_audit(monkeypatch)
+
+        result = _cli(ws, "craft", "audit", created["craft_uri"])
+
+        assert result.exit_code == 0, result.output
+        assert [value for value in self.PLANTED if value in "".join(prompts)] == []
+        report = json.loads(result.stdout)
+        assert report["cleared"] is True
+        assert report["destinations"] == []
+        assert _findings(result) == [
+            ("security", "CRAFT.md", "warning", "secret"),
+            ("security", "CRAFT.md", "warning", "secret"),
+        ]
+        assert [value for value in self.PLANTED if value in result.stdout] == []
+
+    def test_a_fetched_craft_with_an_example_token_is_released(self, ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        token = "AKIA" + "IOSFODNN7EXAMPLE"
+        body = f"# Rotate keys\n\nAn access key looks like `{token}`.\n"
+        target = StoreUri(_target(ws))
+        uri = CraftUri(target, new_craft_id())
+        environment = {"csp.client.name": "cli", "csp.client.version": __version__}
+        draft = complete_authored_revision(
+            RevisionFiles((File("CRAFT.md", join_craft_document(FIELDS, body)),)),
+            identity=uri.id,
+            by=str(Workspace(root=ws).identity.draft()),
+            at="2026-01-01T00:00:00.000Z",
+            environment=environment,
+        )
+        fields = draft.metadata.document()
+        fields["provenance"].append(
+            {
+                "action": "revised",
+                "at": "2026-01-02T00:00:00.000Z",
+                "by": USER,
+                "parent": draft.digest,
+                "environment": environment,
+            }
+        )
+        files = build_authored_revision(RevisionFiles((File("CRAFT.md", join_craft_document(fields, body)),))).files
+        backend = BackendFactory().file(roots=(ws.parent / "stores",), user_uri=USER)
+        publisher = Client(backend, MemoryIndexState()).publisher
+        assert publisher is not None
+        publisher.publish(uri, files)
+        prompts = _capture_audit(monkeypatch)
+
+        result = _cli(ws, "craft", "audit", str(uri))
+
+        assert result.exit_code == 0, result.output
+        assert token not in "".join(prompts)
+        assert json.loads(result.stdout)["cleared"] is True
+        assert _findings(result) == [("security", "CRAFT.md", "warning", "secret")]
+        assert token not in result.stdout
