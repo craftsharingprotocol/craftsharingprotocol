@@ -79,9 +79,6 @@ class AuditCollectResult(BaseModel):
 
 def collect(files: Iterable[CraftFileEntry], redactor: Redactor | None = None) -> AuditCollectResult:
     """Collect content and warnings from a craft's files.
-
-    With *redactor*, each file's text is redacted before it joins the content, and
-    ``redacted`` counts the values redacted in each file by category.
     """
     parts: list[str] = []
     warnings: list[AuditFinding] = []
@@ -228,7 +225,6 @@ def run_audit_agent(
     """Invoke the installed isolated audit agent and parse the verdict it returns.
 
     The agent has no tools. It reads the collected content and destinations in its prompt and writes nothing.
-    The content is redacted, so the secret and private values the CLI matches never reach the model provider.
     """
     collected = collected or collect_at(craft_path)
     targets = [
