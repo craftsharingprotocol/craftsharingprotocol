@@ -12,9 +12,13 @@ Make the craft at `craft_path` useful and safe for every entry in `destinations`
 
 `CRAFT.md` contains YAML metadata followed by a Markdown body.
 
+The CLI redacts known secrets and private values before you read the craft. Each one appears as a placeholder such as `⟦csp-host-1⟧`, whose category is `key`, `token`, `credential`, `user`, `email`, `host`, or `ip`. Treat a placeholder as the value it replaces.
+
 - You may clean `description`, `applicability_contexts`, `exclusion_contexts`, `tags`, `evidence[].summary`, and `extensions.<key>.value`. Keep the description one line and semantically equivalent. You may remove unsafe evidence entries, but never reorder them.
 - Never change `csp_spec`, `id`, `name`, or `provenance`. Preserve unrelated metadata and preferences.
 - Never create `craft_manifest.json` or put `preferences.yml` inside the craft folder.
+- Keep a placeholder only where its value is safe for every destination. Otherwise generalize it, or move it to a preference as in step 3, saving the placeholder as the value; the CLI saves the real one.
+- Copy placeholders exactly. Never alter, split, or invent one, and never put one in `acquire`. The CLI refuses a craft that keeps a placeholder its destinations may not see.
 
 ## Process
 
