@@ -43,10 +43,11 @@ from csp.store_uri import parse_store_input
 from csp.workflow.isolated_agent import run_isolated
 from csp.workflow.preferences import requests_secret
 from csp.workflow.publication import require_active_draft
+from csp.workflow.redaction import ALL_CATEGORIES, Redactor, restorable
 from csp.workflow.unknown_fields import unknown_fields_warning
 from csp.workspace import Workspace
 from csp.workspace.backend_connection import connect_store as _connect
-from csp.workspace.providers.craft_scratch_fs import Preparation
+from csp.workspace.providers.craft_scratch_fs import CraftCopy, CraftScratchFileSystemProvider, Preparation
 from csp.workspace.providers.craft_state_fs import (
     CraftStateFileSystemProvider,
     read_preferences_file,
@@ -232,7 +233,9 @@ def prepare_snapshot(
     cannot share one copy and are refused.
     Saved preference values are updated last.
     The agent never sees unknown top-level CRAFT.md fields; they are restored unchanged
-    afterwards. Any failure removes the working copy.
+    afterwards. Nor does it see the secret and private values that ``redaction`` matches in
+    the copy, the saved preferences and *context*: it reads placeholders, and only the values
+    every destination's readers may see are put back. Any failure removes the working copy.
 
     With *revision_path*, *craft_uri* is the pinned revision of a published craft that the
     folder was copied from and then edited. The folder supplies the starting files, the
@@ -344,13 +347,24 @@ def prepare_snapshot(
                 if not requests_secret(item["key"], item["acquire"])
             }
             saved_prefs = state_provider.read_preferences(fetched.canonical_uri, acquisitions=acquisitions)
+            redactor = Redactor()
+            _redact_copy(staging, copy, redactor)
             with tempfile.TemporaryDirectory(prefix="csp-clean-") as tmp:
                 preferences_path = Path(tmp) / PREFERENCES_FILE
-                write_preferences_file(preferences_path, craft_id, saved_prefs)
+                write_preferences_file(preferences_path, craft_id, redactor.redact_data(saved_prefs))
                 response = (run_agent or partial(run_clean_agent, workspace=ws.root))(
-                    craft_path, destinations, preferences_path, context
+                    craft_path, destinations, preferences_path, redactor.redact(context)
                 )
-                agent_prefs = read_preferences_file(preferences_path)
+                # Saved preferences stay on this machine, so every value the agent kept goes back.
+                agent_prefs = redactor.restore_data(
+                    read_preferences_file(preferences_path), where=PREFERENCES_FILE, categories=ALL_CATEGORIES
+                )
+            _restore_copy(
+                staging,
+                copy,
+                redactor,
+                restorable(None if item.store_audience is None else item.store_audience.scope for item in destinations),
+            )
             save_preferences = partial(
                 _save_preferences, state_provider, fetched.canonical_uri, saved_prefs, agent_prefs, before
             )
@@ -486,6 +500,60 @@ def _restore_unknown_fields(edited: dict[str, Any], original: dict[str, Any], un
             result[key] = edited[key]
     result.update((key, value) for key, value in edited.items() if key not in result)
     return result
+
+
+def _redact_copy(staging: CraftScratchFileSystemProvider, copy: CraftCopy, redactor: Redactor) -> None:
+    """Replace secret and private values in the working copy, so the clean agent never reads them."""
+    for file in read_files(copy.path).files:
+        if file.path == CRAFT_DOCUMENT_FILENAME:
+            fields, body = _frontmatter(file.content)
+            content = join_craft_document(redactor.redact_data(fields), redactor.redact(body))
+        else:
+            try:
+                content = redactor.redact(file.content.decode("utf-8")).encode("utf-8")
+            except UnicodeDecodeError:
+                continue
+        if content != file.content:
+            staging.write_file(copy, file.path, content)
+
+
+def _restore_copy(
+    staging: CraftScratchFileSystemProvider, copy: CraftCopy, redactor: Redactor, categories: frozenset[str]
+) -> None:
+    """Put back the redacted values the destinations' readers may see, and refuse any other placeholder left."""
+    for file in read_files(copy.path).files:
+        if file.path == CRAFT_DOCUMENT_FILENAME:
+            fields, body = _frontmatter(file.content)
+            restored = {
+                key: redactor.restore_data(
+                    value, where=f"{CRAFT_DOCUMENT_FILENAME} {key}", categories=_field_categories(key, categories)
+                )
+                for key, value in fields.items()
+            }
+            body = redactor.restore(body, where=CRAFT_DOCUMENT_FILENAME, categories=categories)
+            content = join_craft_document(restored, body)
+        else:
+            try:
+                text = file.content.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            content = redactor.restore(text, where=file.path, categories=categories).encode("utf-8")
+        if content != file.content:
+            staging.write_file(copy, file.path, content)
+
+
+def _field_categories(key: str, categories: frozenset[str]) -> frozenset[str]:
+    """Return the redacted categories that may be restored in the CRAFT.md frontmatter field *key*.
+
+    Fields only the CLI may change get every value back, since the agent may not edit them.
+    Preference declarations get none, so ``acquire`` never reveals an original value. Every
+    other field gets *categories*, the ones every destination's readers may see.
+    """
+    if key in _FIXED_FIELDS:
+        return ALL_CATEGORIES
+    if key == "preferences":
+        return frozenset()
+    return categories
 
 
 def _frontmatter(document: bytes) -> tuple[dict[str, Any], str]:

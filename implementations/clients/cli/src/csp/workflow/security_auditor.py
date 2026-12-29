@@ -20,6 +20,7 @@ from csp.formats.auditors import AuditorFinding, AuditorRegistry, AuditorRequest
 from csp.formats.craft_state import AuditFinding, StageAuditOutput
 from csp.formats.sharing import SharingConditions
 from csp.workflow.isolated_agent import run_isolated
+from csp.workflow.redaction import SECRET_CATEGORIES, Redactor, restorable
 from csp.workspace.providers.craft_submission_fs import CraftFileEntry, iter_craft_files
 
 DEFAULT_AUDITOR = "security"
@@ -73,12 +74,15 @@ class AuditCollectResult(BaseModel):
 
     content: str
     warnings: list[AuditFinding] = Field(default_factory=list)
+    redacted: dict[str, dict[str, int]] = Field(default_factory=dict, exclude=True)
 
 
-def collect(files: Iterable[CraftFileEntry]) -> AuditCollectResult:
-    """Collect content and warnings from a craft's files."""
+def collect(files: Iterable[CraftFileEntry], redactor: Redactor | None = None) -> AuditCollectResult:
+    """Collect content and warnings from a craft's files.
+    """
     parts: list[str] = []
     warnings: list[AuditFinding] = []
+    redacted: dict[str, dict[str, int]] = {}
     total_chars = 0
     truncated = False
 
@@ -116,7 +120,12 @@ def collect(files: Iterable[CraftFileEntry]) -> AuditCollectResult:
         if truncated:
             continue
 
-        part = f"--- file: {rel} ---\n{raw.decode('utf-8', errors='replace')}\n"
+        text = raw.decode("utf-8", errors="replace")
+        if redactor is not None:
+            text = redactor.redact(text)
+            if counts := redactor.count_redactions(text):
+                redacted[rel] = counts
+        part = f"--- file: {rel} ---\n{text}\n"
         if total_chars + len(part) > MAX_CONTENT_CHARS:
             remaining = MAX_CONTENT_CHARS - total_chars
             if remaining > 0:
@@ -137,12 +146,58 @@ def collect(files: Iterable[CraftFileEntry]) -> AuditCollectResult:
         parts.append(part)
         total_chars += len(part)
 
-    return AuditCollectResult(content="".join(parts), warnings=warnings)
+    return AuditCollectResult(content="".join(parts), warnings=warnings, redacted=redacted)
 
 
 def collect_at(craft_path: Path) -> AuditCollectResult:
-    """Collect content and warnings for the craft directory at *craft_path*."""
-    return collect(iter_craft_files(craft_path))
+    """Collect the redacted content and warnings for the craft directory at *craft_path*."""
+    return collect(iter_craft_files(craft_path), Redactor())
+
+
+_SECRETS = SECRET_CATEGORIES - {"user"}
+_REDACTED_LABELS = {
+    "key": "private key",
+    "token": "service token",
+    "credential": "credential",
+    "user": "home-folder username",
+    "email": "email address",
+    "host": "private hostname",
+    "ip": "private IP address",
+}
+
+
+def _redaction_findings(
+    redacted: Mapping[str, Mapping[str, int]], destinations: Mapping[str, SharingConditions]
+) -> list[AuditFinding]:
+    """Report the values the audit agent never saw, since only the CLI can judge them.
+
+    A secret blocks any publication and is a warning for local use. Any other value blocks
+    publication to each store whose audience may not see it, and is not checked for local use.
+    """
+    scopes = {
+        store: conditions.store_audience.scope if conditions.store_audience else None
+        for store, conditions in sorted(destinations.items())
+    }
+    findings: list[AuditFinding] = []
+    for rel, counts in redacted.items():
+        for category, count in sorted(counts.items()):
+            note = (
+                f"The local scan redacted {count} {_REDACTED_LABELS[category]} occurrence(s) "
+                "before the audit agent saw them"
+            )
+            if category in _SECRETS:
+                severity = "critical" if destinations else "warning"
+                findings.append(_finding(rel, severity, "secret", f"{note}. Remove it from the craft."))
+                continue
+            exposed = [
+                f"{store} ({scope or 'unknown'})"
+                for store, scope in scopes.items()
+                if category not in restorable([scope])
+            ]
+            if exposed:
+                description = f"{note}. Its audience may not see it: {', '.join(exposed)}."
+                findings.append(_finding(rel, "critical", "audience-exposure", description))
+    return findings
 
 
 class AuditAgentResponse(StageAuditOutput):
@@ -205,7 +260,7 @@ def _audit_verdict(
     response = run_agent(craft_path) if run_agent else run_audit_agent(craft_path, static, destinations=destinations)
     if response.error:
         raise RuntimeError(f"audit agent infrastructure failure: {response.error}")
-    return _enforce_static_findings(response, static.warnings)
+    return _enforce_static_findings(response, [*static.warnings, *_redaction_findings(static.redacted, destinations)])
 
 
 def _enforce_static_findings(agent: StageAuditOutput, findings: list[AuditFinding]) -> StageAuditOutput:
