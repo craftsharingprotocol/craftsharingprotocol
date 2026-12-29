@@ -50,7 +50,7 @@ FIELDS = {
         {"summary": "Team postmortem on the outage.", "allowed_audience": {"scope": "organization"}},
     ],
 }
-PLANTED_TOKEN = "ghp_" + "A1b2C3d4" * 5
+FAKE_GITHUB_TOKEN = "ghp_" + "x7Kq2LmP9vR4tW8nB3cY6hJ1dF5gS0aZeU2o"
 BODY = "# Retry with backoff\n\nCall build.corp.example before retrying. See [notes](references/notes.md).\n"
 
 
@@ -2057,7 +2057,7 @@ def _planted_draft(ws: Path, tmp_path: Path) -> dict:
         tmp_path,
         body=(
             "Open jira.acme.internal and mail jane.doe@acme.com from {{csp_pref.build_host}}.\n"
-            f"export GITHUB_TOKEN={PLANTED_TOKEN}\n"
+            f"export GITHUB_TOKEN={FAKE_GITHUB_TOKEN}\n"
             "Run /Users/jdoe/bin/deploy with password=Hunter2024!\n"
         ),
         notes="Escalate to jane.doe@acme.com.\n",
@@ -2097,7 +2097,7 @@ def _invent_placeholder(craft_path: Path, preferences: Path) -> None:
 
 class TestRedactionBeforeCleaning:
     PLANTED = (
-        PLANTED_TOKEN,
+        FAKE_GITHUB_TOKEN,
         "Hunter2024!",
         "jdoe",
         "jira.acme.internal",

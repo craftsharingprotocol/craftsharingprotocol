@@ -518,42 +518,44 @@ def _redact_copy(staging: CraftScratchFileSystemProvider, copy: CraftCopy, redac
 
 
 def _restore_copy(
-    staging: CraftScratchFileSystemProvider, copy: CraftCopy, redactor: Redactor, categories: frozenset[str]
+    staging: CraftScratchFileSystemProvider, copy: CraftCopy, redactor: Redactor, audience_allows: frozenset[str]
 ) -> None:
     """Put back the redacted values the destinations' readers may see, and refuse any other placeholder left."""
     for file in read_files(copy.path).files:
         if file.path == CRAFT_DOCUMENT_FILENAME:
             fields, body = _frontmatter(file.content)
             restored = {
-                key: redactor.restore_data(
-                    value, where=f"{CRAFT_DOCUMENT_FILENAME} {key}", categories=_field_categories(key, categories)
+                field: redactor.restore_data(
+                    value,
+                    where=f"{CRAFT_DOCUMENT_FILENAME} {field}",
+                    categories=_restorable_field(field, audience_allows),
                 )
-                for key, value in fields.items()
+                for field, value in fields.items()
             }
-            body = redactor.restore(body, where=CRAFT_DOCUMENT_FILENAME, categories=categories)
+            body = redactor.restore(body, where=CRAFT_DOCUMENT_FILENAME, categories=audience_allows)
             content = join_craft_document(restored, body)
         else:
             try:
                 text = file.content.decode("utf-8")
             except UnicodeDecodeError:
                 continue
-            content = redactor.restore(text, where=file.path, categories=categories).encode("utf-8")
+            content = redactor.restore(text, where=file.path, categories=audience_allows).encode("utf-8")
         if content != file.content:
             staging.write_file(copy, file.path, content)
 
 
-def _field_categories(key: str, categories: frozenset[str]) -> frozenset[str]:
-    """Return the redacted categories that may be restored in the CRAFT.md frontmatter field *key*.
+def _restorable_field(field: str, audience_allows: frozenset[str]) -> frozenset[str]:
+    """Return the redacted categories that may be restored in the CRAFT.md frontmatter *field*.
 
     Fields only the CLI may change get every value back, since the agent may not edit them.
-    Preference declarations get none, so ``acquire`` never reveals an original value. Every
-    other field gets *categories*, the ones every destination's readers may see.
+    ``preferences`` gets none, so ``acquire`` never reveals an original value. Every other
+    field gets *audience_allows*, the categories every destination's readers may see.
     """
-    if key in _FIXED_FIELDS:
+    if field in _FIXED_FIELDS:
         return ALL_CATEGORIES
-    if key == "preferences":
+    if field == "preferences":
         return frozenset()
-    return categories
+    return audience_allows
 
 
 def _frontmatter(document: bytes) -> tuple[dict[str, Any], str]:
