@@ -66,6 +66,7 @@ csp craft search [OPTIONS] [PATTERN]
 | `--store` | Search this store URI or known alias instead of configured sources (repeatable) [default: `[]`] |
 | `--include-content` | Search revision content as well as metadata |
 | `--craft-id` | Match a complete Craft ID exactly |
+| `--candidates` | Print the JSON ranking payload for csp validate |
 
 ## `csp craft list`
 

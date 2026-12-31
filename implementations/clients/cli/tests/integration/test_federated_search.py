@@ -786,6 +786,57 @@ def test_json_hits_report_update_time_and_deprecation(capsys) -> None:
     assert (bare["updated_at"], bare["deprecated"]) == (None, None)
 
 
+def test_search_candidates_print_a_ranking_payload_that_validates(tmp_path, monkeypatch) -> None:
+    from csp_sdk.backend.search import MetadataMatch, ResultLimit, SearchHit
+    from typer.testing import CliRunner
+
+    from csp.cli import app
+    from csp.ops.federated_search import FederatedHit, FederatedSearchReport, FederatedSkip
+    from csp.ops.results import BackendFailure
+
+    revision = "sha256:" + "a" * 64
+    summary = {"updated_at": "2026-11-06T15:00:00.000Z", "deprecated": True, "authors": ["example.com/\u202ealice"]}
+    entry = _entry(default_revision_digest=revision, raw=json.dumps(summary).encode())
+    matches = tuple(MetadataMatch(field, "ret\u202ery") for field in ("name", "description", "tags"))
+    failure = BackendFailure("two", TransportError("connection refused"))
+    report = FederatedSearchReport(
+        pattern="retry",
+        hits=[FederatedHit("one", SearchHit(entry, matches))],
+        errors=[failure],
+        skipped=[FederatedSkip("one", ResultLimit())],
+    )
+    write_config(tmp_path, "servers.yml", "servers:\n  demo:\n    uri_prefixes: [csp+demo://]\n    command: [serve]\n")
+    monkeypatch.setattr("csp.commands.search_cmd.federated_search", lambda *args, **kwargs: report)
+
+    args = ["--workspace", str(tmp_path), "craft", "search", "--candidates", "--store", "csp+demo://team/crafts"]
+    result = CliRunner().invoke(app, [*args, "retry", "--output", "json"])
+
+    assert result.exit_code == 0, result.output
+    assert '\n"candidates":[\n' in result.stdout  # one value per line, so a reader can page it
+    payload = json.loads(result.stdout)
+    assert payload == {
+        "query": "retry",
+        "candidates": [
+            {
+                "uri": str(entry.uri),
+                "revision": revision,
+                "name": "sample-craft",
+                "description": "a sample craft",
+                "deprecated": True,
+                "authors": ["example.com/alice"],
+                "matches": ['tags: "retry"'],
+            }
+        ],
+        "errors": [failure.document()],
+        "skipped": [{"server": "one", "detail": str(ResultLimit())}],
+    }
+    ranked = {"ranked": [{"uri": str(entry.uri), "revision": revision, "score": 0.9, "reason": "fits"}]}
+    (tmp_path / "ranked.json").write_text(json.dumps(ranked))
+    piped = ["validate", str(tmp_path / "ranked.json"), "--candidates", "-"]
+    checked = CliRunner().invoke(app, ["--workspace", str(tmp_path), *piped], input=result.stdout)
+    assert checked.exit_code == 0, checked.output
+
+
 @pytest.mark.parametrize("problem", ["fault", "limit"])
 def test_empty_browse_does_not_hide_failures_or_limits(tmp_path, monkeypatch, problem: str) -> None:
     from csp_sdk.backend.search import ResultLimit

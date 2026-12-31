@@ -38,6 +38,7 @@ def search_cmd(
         False, "--include-content", help="Search revision content as well as metadata"
     ),
     craft_id: str | None = typer.Option(None, "--craft-id", help="Match a complete Craft ID exactly"),
+    candidates: bool = typer.Option(False, "--candidates", help="Print the JSON ranking payload for csp validate"),
     output: str = typer.Option(MODE, "--output", hidden=True, help="Output format: rich, plain, or json"),
     debug: bool = typer.Option(False, "--debug", hidden=True, help="Write debug logs"),
 ) -> None:
@@ -109,6 +110,6 @@ def search_cmd(
         store_users=inputs.store_users,
     )
     report.pattern = pattern
-    render(report, get_mode(ctx))
+    render(report, "candidates" if candidates else get_mode(ctx))
     browse = pattern is None and craft_id is None
     raise typer.Exit(0 if report.hits or (browse and not report.errors and not report.skipped) else 1)
