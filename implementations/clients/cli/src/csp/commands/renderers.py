@@ -500,9 +500,8 @@ def _contributor_credits(authors: list[str] | tuple[str, ...]) -> str:
     return "Contributor credits: " + ", ".join(map(json.dumps, authors))
 
 
-@_register(FederatedSearchReport, "json")
-def _render_federated_json(report: FederatedSearchReport) -> None:
-    out = {
+def _federated_document(report: FederatedSearchReport) -> dict:
+    return {
         "pattern": report.pattern,
         "total_hits": report.total_hits,
         "hits": [
@@ -522,7 +521,25 @@ def _render_federated_json(report: FederatedSearchReport) -> None:
         "errors": [failure.document() for failure in report.errors],
         "skipped": [{"server": s.server, "detail": str(s.detail)} for s in report.skipped],
     }
-    typer.echo(json.dumps(out, separators=(",", ":")))
+
+
+@_register(FederatedSearchReport, "json")
+def _render_federated_json(report: FederatedSearchReport) -> None:
+    typer.echo(json.dumps(_federated_document(report), separators=(",", ":")))
+
+
+@_register(FederatedSearchReport, "candidates")
+def _render_federated_candidates(report: FederatedSearchReport) -> None:
+    """Print the ranking payload, without excerpts that repeat the name or description."""
+    full = _federated_document(report)
+    candidates = [
+        {key: hit[key] for key in ("uri", "revision", "name", "description", "deprecated", "authors") if key in hit}
+        | {"matches": [m for m in hit["matches"] if not m.startswith(("name: ", "description: "))]}
+        for hit in full["hits"]
+    ]
+    out = {"query": report.pattern, "candidates": candidates, "errors": full["errors"], "skipped": full["skipped"]}
+    # One value per line, so a reader can page through a payload too large to show at once.
+    typer.echo(json.dumps(out, indent=0, separators=(",", ":")))
 
 
 @_register(FederatedSearchReport, "rich")

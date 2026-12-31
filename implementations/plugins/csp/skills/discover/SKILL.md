@@ -32,42 +32,48 @@ Expand the query into 2-4 keyword variants. Example: "retry logic" → ["retry",
 
 Before the first search, run the preflight in [the shared sandbox procedure](../../instructions/sandbox.md#preflight).
 
-Search configured sources with each keyword variant. Search covers every
+Search configured sources once, with the distinctive words of every variant in
+one query. It matches any word, so do not quote phrases inside it. Search covers every
 configured source, trusted or not, so never skip a source for being untrusted.
 If a store returns nothing, report what the CLI printed for it and do not guess a reason:
 
 ```bash
-csp craft search "<keyword>" --output json
+csp craft search "<words>" --candidates --output json
 ```
 
-Add `--include-content` when metadata is insufficient. If the user names a store,
+The output is the ranking payload. Read all of it, even if the host saves it to a
+file, and do not rebuild or edit it. If `skipped` reports `result_limit`, search
+once more with fewer, more distinctive words. A later search that returns candidates
+replaces the earlier payload; never combine two.
+
+Add `--include-content` when metadata is insufficient, keeping the same
+words. If the user names a store,
 use `--store <StoreUri>` for a one-off search without registering it. Explicit
 stores replace configured sources. Report backend faults and truncated or skipped
 results, including when other backends return matches. If no store was named
 and no sources are configured, hand off to `/csp:connect` so the user can find and add a source.
-If all searches return no candidates, stop.
-
-Merge `hits` across queries by `uri` and `revision`, retaining the result metadata,
-including `deprecated`, and matching excerpts.
+If no search returns candidates, stop.
 
 ## Step 3: Rank
 
 Read [the ranking procedure](ranking.md) and [the search-craft rubric](../../rankers/search-craft.md),
-and build the payload from all merged hits.
-Include each hit's `deprecated` flag in its candidate. Keep the original payload for validation. Rank in the current agent by default.
+and rank the candidates in the payload. Rank in the current agent by default.
 When delegation is permitted and useful, give a child agent the complete
-procedure, rubric, and payload. Let the host choose the child agent.
+procedure, rubric, payload, and working context. Let the host choose the child agent.
 If delegation is unavailable, apply the same procedure in the current agent.
 
-Validate the JSON result against the original payload before presenting it:
+Validate the JSON result before presenting it. Write `<ranked.json>`, a temporary
+file, with the host's file tools, then pipe the search that produced the payload,
+with the same options, into validation:
 
 ```bash
-csp validate <ranked.json> --candidates <payload.json> --output json
+csp craft search "<words>" --candidates --output json | csp validate <ranked.json> --candidates - --output json
 ```
 
-Use temporary files written with the host's file tools. Stop on validation
-failure. Present only validated matches, each as its name from the original hits and a short
-description of what it does. Retain all backend faults and truncation warnings, and
+If validation fails, run the search again without the pipe, report the validation
+message and any errors the search prints, and stop. Present only validated matches,
+each as its name from the payload and a short description of what it does. Retain
+all backend faults and truncation warnings, and
 label every deprecated result as deprecated. Ask which craft to use, and offer more
 detail on request, including `authors` as contributor credits from the revision's provenance.
 No answer means no selection. Ranking does not replace Step 4's audited load.
